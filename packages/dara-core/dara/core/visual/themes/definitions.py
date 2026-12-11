@@ -23,7 +23,10 @@ from dara.core.interactivity.client_variable import ClientVariable
 
 class ThemeColors(BaseModel):
     """
-    Expected colors in a theme
+    Expected colors in a theme.
+
+    Every colour is optional so a custom theme can override a few; the rest come
+    from the base theme. Use `Palette` when you need every colour present.
     """
 
     primary: str | None = None
@@ -65,6 +68,13 @@ class ThemeColors(BaseModel):
     modalBg: str | None = None
     shadowLight: str | None = None
     shadowMedium: str | None = None
+    onPrimary: str | None = None
+    """
+    Text and icons drawn on a `primary` (or `error`) fill, such as a filled button's label.
+
+    When a custom light theme leaves this out, its `blue1` is used, which is what
+    those labels used before this colour existed.
+    """
 
 
 class ThemeFont(BaseModel):
@@ -102,3 +112,28 @@ class BaseTheme(BaseModel):
 
     main: ThemeDef | ClientVariable | Literal['light'] | Literal['dark']
     base: Literal['light'] | Literal['dark'] | None = None
+
+
+ThemeMode = Literal['light', 'dark', 'system']
+"""A person's appearance choice: a fixed colour scheme, or whatever their OS uses."""
+
+ColorScheme = Literal['light', 'dark']
+"""The colour scheme a page is showing."""
+
+
+class ThemeModes(BaseModel):
+    """
+    A light and a dark theme that the person viewing the app can switch between.
+
+    Set it with `ConfigurationBuilder.set_theme(light=..., dark=..., default_mode=...)`.
+    The app's root resolves the mode (following the OS for `'system'`), remembers
+    the person's choice in their browser, and sets `color-scheme` and `data-theme`
+    on `<html>` so CSS colours from `CurrentTheme` follow along.
+    """
+
+    light: ThemeDef
+    """Theme used in light mode; colours it leaves out come from `Light`."""
+    dark: ThemeDef
+    """Theme used in dark mode; colours it leaves out come from `Dark`."""
+    default_mode: ThemeMode
+    """Mode used until the person picks one."""

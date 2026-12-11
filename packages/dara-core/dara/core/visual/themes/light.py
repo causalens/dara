@@ -63,6 +63,7 @@ Light = ThemeDef(
         modalBg='rgba(19, 25, 35, 0.5)',
         shadowLight='rgba(0, 0, 0, 0.1)',
         shadowMedium='rgba(0, 0, 0, 0.1)',
+        onPrimary='#FBFCFF',
     ),
     font=ThemeFont(size='16px'),
     shadow=ThemeShadows(light='0px 2px 4px rgba(0, 0, 0, 0.1)', medium='0px 2px 10px rgba(0, 0, 0, 0.1)'),

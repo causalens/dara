@@ -33,4 +33,6 @@ class SideBarFrame(ComponentInstance):
     side_bar_position: str | None = None
     side_bar_width: str | None = None
     powered_by_causalens: bool | None = False
+    theme_switch: bool = False
+    """Show a `ThemeSwitch` above the logout button; needs an app with light and dark themes."""
     model_config = ConfigDict(extra='forbid')

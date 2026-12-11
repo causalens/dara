@@ -74,6 +74,9 @@ interface Theme {
         modalBg: string;
         shadowLight: string;
         shadowMedium: string;
+
+        /** Text and icons drawn on a `primary` (or `error`) fill, such as a filled button's label */
+        onPrimary: string;
     };
     font: {
         size: string;
@@ -145,6 +148,8 @@ const theme: Theme = {
         modalBg: 'rgba(19, 25, 35, 0.5)',
         shadowLight: 'rgba(0, 0, 0, 0.1)',
         shadowMedium: 'rgba(0, 0, 0, 0.1)',
+
+        onPrimary: '#FBFCFF',
     },
     font: {
         size: '16px',
@@ -158,9 +163,9 @@ const theme: Theme = {
 
 const darkTheme: Theme = {
     colors: {
-        primary: '#2485E8',
-        primaryHover: '#4799EB',
-        primaryDown: '#5EA3E9',
+        primary: '#1C74D6',
+        primaryHover: '#2A80E0',
+        primaryDown: '#3389E6',
 
         secondary: '#BEC5EE',
         secondaryHover: '#CAD0F4',
@@ -181,19 +186,19 @@ const darkTheme: Theme = {
         blue3: '#203750',
         blue4: '#204368',
 
-        violet: '#5E31DC',
+        violet: '#8466F0',
         turquoise: '#109C41',
         purple: '#D96FFF',
-        teal: '#00849F',
+        teal: '#119AB8',
         orange: '#DB6D5E',
-        plum: '#AB2178',
+        plum: '#D24A9E',
         carrot: '#E48015',
-        kale: '#277357',
-        chestnut: '#974741',
+        kale: '#3E9C78',
+        chestnut: '#C26A60',
 
-        error: '#CA456F',
-        errorHover: '#D1567E',
-        errorDown: '#D7688B',
+        error: '#D9577F',
+        errorHover: '#DC6187',
+        errorDown: '#E06A8F',
 
         success: '#1A9FAC',
         successHover: '#27A9B6',
@@ -203,16 +208,18 @@ const darkTheme: Theme = {
         warningHover: '#D7A526',
         warningDown: '#E2B235',
 
-        modalBg: 'rgba(19, 25, 35, 0.5)',
-        shadowLight: 'rgba(0, 0, 0, 0.1)',
-        shadowMedium: 'rgba(0, 0, 0, 0.1)',
+        modalBg: 'rgba(0, 0, 0, 0.6)',
+        shadowLight: 'rgba(0, 0, 0, 0.3)',
+        shadowMedium: 'rgba(0, 0, 0, 0.4)',
+
+        onPrimary: '#FFFFFF',
     },
     font: {
         size: '16px',
     },
     shadow: {
-        light: '0px 2px 4px rgba(0, 0, 0, 0.1)',
-        medium: '0px 2px 10px rgba(0, 0, 0, 0.1)',
+        light: '0px 2px 4px rgba(0, 0, 0, 0.3)',
+        medium: '0px 2px 10px rgba(0, 0, 0, 0.4)',
     },
     themeType: 'dark',
 };

@@ -61,7 +61,7 @@ from dara.core.internal.scheduler import ScheduledJob, ScheduledJobFactory
 from dara.core.logging import dev_logger
 from dara.core.router import Router
 from dara.core.visual.components import RawString
-from dara.core.visual.themes import BaseTheme, ThemeDef
+from dara.core.visual.themes import BaseTheme, Dark, Light, ThemeDef, ThemeMode, ThemeModes
 
 
 class Configuration(BaseModel):
@@ -90,7 +90,7 @@ class Configuration(BaseModel):
     task_module: str | None = None
     template: str
     template_renderers: dict[str, Callable[..., Template]]
-    theme: BaseTheme | str
+    theme: BaseTheme | ThemeModes | str
     title: str
     ws_handlers: dict[str, Callable[[str, Any], Any]]
     encoders: dict[type[Any], Encoder]
@@ -164,7 +164,7 @@ class ConfigurationBuilder:
     context_components: list[ComponentInstance]
     task_module: str | None
     _template: str
-    theme: BaseTheme
+    theme: BaseTheme | ThemeModes
     title: str
 
     def __init__(self):
@@ -537,22 +537,67 @@ class ConfigurationBuilder:
         self,
         main_theme: ThemeDef | ClientVariable | Literal['light'] | Literal['dark'] | None = None,
         base_theme: Literal['light'] | Literal['dark'] | None = None,
+        *,
+        light: ThemeDef | None = None,
+        dark: ThemeDef | None = None,
+        default_mode: ThemeMode | None = None,
     ):
         """
         Sets the color theme of the app. Takes ThemeDef models for the app, and reverts
         to the default themes if they are not supplied.
 
+        There are two ways to theme an app:
+
+        - A single theme, the default: pass `main_theme` (and `base_theme` for a partial custom theme).
+          The app shows that theme; a `Variable` lets the app swap it at runtime.
+        - A light and a dark theme the viewer can switch between: pass any of `light`, `dark` and
+          `default_mode`. The app's root picks the theme for the viewer's mode, follows their OS
+          when the mode is `'system'`, and remembers their choice in the browser. Add a
+          `ThemeSwitch` (or `theme_switch=True` on `SideBarFrame`/`TopBarFrame`) to let them pick.
+
+        ```python
+        from dara.core.visual.themes import Dark, Light
+
+        # Follow the OS until the viewer picks a mode
+        config.set_theme(default_mode='system')
+
+        # Custom pair, light until the viewer picks
+        config.set_theme(light=MyLight, dark=MyDark)
+        ```
+
         :param main_theme: ThemeDef defining colors for the app, a string 'light' or 'dark' to use default Dara colors, or a Variable containing one of the before
+        :param base_theme: Theme that fills colours a custom `main_theme` leaves out
+        :param light: Theme for light mode; colours it leaves out come from `Light`. Defaults to `Light`.
+        :param dark: Theme for dark mode; colours it leaves out come from `Dark`. Defaults to `Dark`.
+        :param default_mode: Mode used until the viewer picks one: 'light' (the default), 'dark',
+            or 'system' to follow their OS
         """
+        if light is not None or dark is not None or default_mode is not None:
+            if main_theme is not None or base_theme is not None:
+                raise ValueError(
+                    'set_theme takes either main_theme/base_theme or light/dark/default_mode, not both'
+                )
+            current = self.theme if isinstance(self.theme, ThemeModes) else None
+            self.theme = ThemeModes(
+                light=light if light is not None else (current.light if current else Light),
+                dark=dark if dark is not None else (current.dark if current else Dark),
+                default_mode=default_mode
+                if default_mode is not None
+                else (current.default_mode if current else 'light'),
+            )
+            return
+
+        current_base = self.theme if isinstance(self.theme, BaseTheme) else BaseTheme(main='light')
+
         if isinstance(main_theme, str):
             if main_theme in ('dark', 'light'):
-                self.theme.main = main_theme
+                self.theme = BaseTheme(main=main_theme, base=current_base.base)
                 return
             raise ValueError(f'Got string for main_theme: {main_theme}. Must be equal to "dark" or "light"')
 
         self.theme = BaseTheme(
-            main=main_theme if main_theme is not None else self.theme.main,
-            base=base_theme if base_theme is not None else self.theme.base,
+            main=main_theme if main_theme is not None else current_base.main,
+            base=base_theme if base_theme is not None else current_base.base,
         )
 
     def on_startup(self, startup_function: Callable):

@@ -16,7 +16,43 @@ limitations under the License.
 """
 
 from dara.core.visual.themes.dark import Dark
-from dara.core.visual.themes.definitions import BaseTheme, ThemeDef
+from dara.core.visual.themes.definitions import (
+    BaseTheme,
+    ColorScheme,
+    ThemeColors,
+    ThemeDef,
+    ThemeFont,
+    ThemeMode,
+    ThemeModes,
+    ThemeShadows,
+)
 from dara.core.visual.themes.light import Light
+from dara.core.visual.themes.palette import (
+    AdaptiveTheme,
+    CurrentTheme,
+    DarkPalette,
+    LightPalette,
+    Palette,
+    light_dark,
+    tint,
+)
 
-__all__ = ['BaseTheme', 'ThemeDef', 'Light', 'Dark']
+__all__ = [
+    'AdaptiveTheme',
+    'BaseTheme',
+    'ColorScheme',
+    'CurrentTheme',
+    'Dark',
+    'DarkPalette',
+    'Light',
+    'LightPalette',
+    'Palette',
+    'ThemeColors',
+    'ThemeDef',
+    'ThemeFont',
+    'ThemeMode',
+    'ThemeModes',
+    'ThemeShadows',
+    'light_dark',
+    'tint',
+]

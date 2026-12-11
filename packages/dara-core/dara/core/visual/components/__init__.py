@@ -45,6 +45,7 @@ from .raw_string import RawString
 from .router_content import RouterContent, RouterContentDef
 from .sidebar_frame import SideBarFrame, SideBarFrameDef
 from .theme_provider import ThemeProvider, ThemeProviderDef
+from .theme_switch import ThemeSwitch, ThemeSwitchDef
 from .topbar_frame import TopBarFrame, TopBarFrameDef
 
 __all__ = [
@@ -73,6 +74,8 @@ __all__ = [
     'PoweredByCausalensDef',
     'ThemeProvider',
     'ThemeProviderDef',
+    'ThemeSwitch',
+    'ThemeSwitchDef',
 ]
 
 for symbol in list(globals().values()) + [Fallback.Default, Fallback.Row]:

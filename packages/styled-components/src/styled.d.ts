@@ -74,6 +74,8 @@ declare module 'styled-components' {
             modalBg: string;
             shadowLight: string;
             shadowMedium: string;
+
+            onPrimary: string;
         };
         font: {
             size: string;
