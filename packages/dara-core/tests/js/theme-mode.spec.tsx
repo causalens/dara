@@ -50,9 +50,9 @@ describe('resolveTheme', () => {
     });
 
     it('prefers an explicit onPrimary, and does not borrow blue1 for dark themes', () => {
-        expect(resolveTheme({ colors: { blue1: '#ABCDEF', onPrimary: '#000000' } } as any, 'light').colors.onPrimary).toBe(
-            '#000000'
-        );
+        expect(
+            resolveTheme({ colors: { blue1: '#ABCDEF', onPrimary: '#000000' } } as any, 'light').colors.onPrimary
+        ).toBe('#000000');
         expect(resolveTheme({ colors: { blue1: '#ABCDEF' } } as any, 'dark').colors.onPrimary).toBe('#FFFFFF');
     });
 });
@@ -93,9 +93,12 @@ describe('useStoredThemeMode', () => {
 describe('useDocumentScheme', () => {
     it('puts the scheme on <html> and freezes transitions only when it changes', () => {
         const root = document.documentElement;
-        const { rerender } = renderHook(({ scheme }) => useDocumentScheme(scheme, scheme === 'dark' ? '#111' : '#fff'), {
-            initialProps: { scheme: 'light' as 'light' | 'dark' },
-        });
+        const { rerender } = renderHook(
+            ({ scheme }) => useDocumentScheme(scheme, scheme === 'dark' ? '#111' : '#fff'),
+            {
+                initialProps: { scheme: 'light' as 'light' | 'dark' },
+            }
+        );
         expect(root.dataset.theme).toBe('light');
         expect(root.style.colorScheme).toBe('light');
         expect(root.hasAttribute(THEME_CHANGING_ATTRIBUTE)).toBe(false);
@@ -108,9 +111,18 @@ describe('useDocumentScheme', () => {
     });
 });
 
-function SwitchableHarness(props: { children: ReactNode; mode: ThemeMode; setMode: (mode: ThemeMode) => void }): JSX.Element {
+function SwitchableHarness(props: {
+    children: ReactNode;
+    mode: ThemeMode;
+    setMode: (mode: ThemeMode) => void;
+}): JSX.Element {
     const state = useMemo<ThemeModeState>(
-        () => ({ switchable: true, mode: props.mode, scheme: props.mode === 'dark' ? 'dark' : 'light', setMode: props.setMode }),
+        () => ({
+            switchable: true,
+            mode: props.mode,
+            scheme: props.mode === 'dark' ? 'dark' : 'light',
+            setMode: props.setMode,
+        }),
         [props.mode, props.setMode]
     );
     return (
@@ -146,5 +158,11 @@ describe('ThemeSwitch', () => {
 
         fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
         expect(setMode).toHaveBeenCalledWith('dark');
+
+        // One tab stop, and arrow keys move the selection
+        expect(screen.getByRole('radio', { name: 'System' })).toHaveAttribute('tabindex', '0');
+        expect(screen.getByRole('radio', { name: 'Light' })).toHaveAttribute('tabindex', '-1');
+        fireEvent.keyDown(screen.getByRole('radio', { name: 'System' }), { key: 'ArrowLeft' });
+        expect(setMode).toHaveBeenLastCalledWith('light');
     });
 });

@@ -574,9 +574,7 @@ class ConfigurationBuilder:
         """
         if light is not None or dark is not None or default_mode is not None:
             if main_theme is not None or base_theme is not None:
-                raise ValueError(
-                    'set_theme takes either main_theme/base_theme or light/dark/default_mode, not both'
-                )
+                raise ValueError('set_theme takes either main_theme/base_theme or light/dark/default_mode, not both')
             current = self.theme if isinstance(self.theme, ThemeModes) else None
             self.theme = ThemeModes(
                 light=light if light is not None else (current.light if current else Light),

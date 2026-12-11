@@ -2,6 +2,11 @@
 title: Changelog
 ---
 
+## NEXT
+
+- Labels on primary and error fills (`Button`, `ButtonBar`, `Switch`, `ProgressBar`, `DatePicker`, error `Tooltip`) use the theme's new `onPrimary` colour, so they stay light in dark themes.
+- `CodeViewer` follows a dark app theme with a recessed panel and GitHub-dark token colours when no `codeTheme` is set; explicit `codeTheme` values keep their look.
+
 ## 1.29.3
 
 - Internal: Upgraded build tooling to Vite 8 for faster builds.

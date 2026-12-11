@@ -73,7 +73,14 @@ def _accents() -> ComponentInstance:
 def theme_page() -> ComponentInstance:
     choice = Variable('one')
     return Stack(
-        Stack(Heading('Theme QA'), ThemeSwitch(), direction='horizontal', justify='space-between', align='center', hug=True),
+        Stack(
+            Heading('Theme QA'),
+            ThemeSwitch(),
+            direction='horizontal',
+            justify='space-between',
+            align='center',
+            hug=True,
+        ),
         Card(
             Stack(
                 Stack(
@@ -97,7 +104,9 @@ def theme_page() -> ComponentInstance:
                     align='center',
                 ),
                 ButtonBar(items=[Item(label='Day', value='d'), Item(label='Week', value='w')]),
-                Paragraph(Text('Body text in the theme text colour, with a '), Text('grey caption', raw_css='color: #8D9199')),
+                Paragraph(
+                    Text('Body text in the theme text colour, with a '), Text('grey caption', raw_css='color: #8D9199')
+                ),
                 hug=True,
             ),
             title='Controls',

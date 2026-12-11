@@ -78,7 +78,9 @@ def test_adaptive_theme_reads_the_dark_side_as_dark():
 
 def test_tint():
     assert tint('#3796F6', 12.5) == 'color-mix(in srgb, #3796F6 12.5%, transparent)'
-    assert tint(CurrentTheme.colors.primary, 10) == f'color-mix(in srgb, {CurrentTheme.colors.primary} 10%, transparent)'
+    assert (
+        tint(CurrentTheme.colors.primary, 10) == f'color-mix(in srgb, {CurrentTheme.colors.primary} 10%, transparent)'
+    )
     with pytest.raises(ValueError):
         tint('#000000', 120)
 

@@ -93,7 +93,6 @@ export interface CodeViewerProps extends InteractiveComponentProps<string> {
 
 const StyledPre = styled.pre<{ $look: CodeLook }>`
     overflow-x: auto;
-
     margin: 0;
     padding: 1rem;
     border-radius: 0 0 0.25rem 0.25rem;

@@ -1,3 +1,5 @@
+import { type KeyboardEvent } from 'react';
+
 import styled from '@darajs/styled-components';
 
 import { injectCss, useComponentStyles, useThemeMode } from '@/shared';
@@ -109,6 +111,20 @@ function ThemeSwitch(props: StyledComponentProps): JSX.Element | null {
     if (!themeMode.switchable) {
         return null;
     }
+    const { mode, setMode } = themeMode;
+
+    // Radio-group keyboard behaviour: one tab stop, arrow keys move the selection
+    const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>): void => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+        if (step === undefined) {
+            return;
+        }
+        event.preventDefault();
+        const current = OPTIONS.findIndex((option) => option.mode === mode);
+        const next = (current + step + OPTIONS.length) % OPTIONS.length;
+        setMode(OPTIONS[next]!.mode);
+        event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role=radio]')[next]?.focus();
+    };
 
     return (
         <Track id={props.id_} role="radiogroup" aria-label="Appearance" style={style} $rawCss={css}>
@@ -117,11 +133,13 @@ function ThemeSwitch(props: StyledComponentProps): JSX.Element | null {
                     key={option.mode}
                     type="button"
                     role="radio"
-                    aria-checked={themeMode.mode === option.mode}
+                    tabIndex={mode === option.mode ? 0 : -1}
+                    aria-checked={mode === option.mode}
                     aria-label={option.label}
                     title={option.label}
-                    $selected={themeMode.mode === option.mode}
-                    onClick={() => themeMode.setMode(option.mode)}
+                    $selected={mode === option.mode}
+                    onClick={() => setMode(option.mode)}
+                    onKeyDown={onKeyDown}
                 >
                     <option.icon />
                 </Segment>

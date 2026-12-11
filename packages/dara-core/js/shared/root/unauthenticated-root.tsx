@@ -49,10 +49,7 @@ function ModesThemeRoot(props: { children: ReactNode; configTheme: ModesConfigTh
         () => ({ ...resolveTheme(configTheme[scheme] as DefaultTheme, scheme), themeType: scheme }),
         [configTheme, scheme]
     );
-    const state = useMemo<ThemeModeState>(
-        () => ({ switchable: true, mode, scheme, setMode }),
-        [mode, scheme, setMode]
-    );
+    const state = useMemo<ThemeModeState>(() => ({ switchable: true, mode, scheme, setMode }), [mode, scheme, setMode]);
     useDocumentScheme(scheme, theme.colors.background);
 
     return (
