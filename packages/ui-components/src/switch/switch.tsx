@@ -43,12 +43,12 @@ const SwitchWrapper = styled.div<EnabledProp>`
     border-radius: 0.75rem;
 
     font-size: ${(props) => props.theme.font.size};
-    color: ${(props) => props.theme.colors.blue1};
+    color: ${(props) => (props.enabled ? props.theme.colors.onPrimary : props.theme.colors.blue1)};
 
     background-color: ${(props) => (props.enabled ? props.theme.colors.primary : props.theme.colors.secondary)};
 
     svg {
-        color: ${(props) => props.theme.colors.blue1};
+        color: ${(props) => (props.enabled ? props.theme.colors.onPrimary : props.theme.colors.blue1)};
     }
 `;
 

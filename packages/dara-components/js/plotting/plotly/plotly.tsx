@@ -26,9 +26,11 @@ import {
     useAction,
     useComponentStyles,
 } from '@darajs/core';
+import { useTheme } from '@darajs/styled-components';
 
 // eslint-disable-next-line import/extensions
 import createPlotlyComponent from './plotly-factory';
+import { themedLayout } from './themed-layout';
 
 const PLOTLY_URL = `${window.dara.base_url}/static/dara.components/plotly.min.js`;
 
@@ -318,6 +320,9 @@ function Plotly(props: PlotlyProps): JSX.Element {
     );
     const [style, css] = useComponentStyles(props);
     const [figure, setFigure] = React.useState(() => JSON.parse(props.figure));
+    const theme = useTheme();
+    // figure is untyped JSON from Python, as figure.layout was before theming
+    const layout: any = React.useMemo(() => themedLayout(figure.layout, theme), [figure.layout, theme]);
     const eventActions = new Map<string, Array<ActionEvent>>();
 
     if (props.events) {
@@ -411,7 +416,7 @@ function Plotly(props: PlotlyProps): JSX.Element {
                                 config={{ responsive: true }}
                                 data={figure.data}
                                 frames={figure.frames}
-                                layout={figure.layout}
+                                layout={layout}
                                 {...eventHandlers}
                                 style={{ height, width }}
                                 useResizeHandler

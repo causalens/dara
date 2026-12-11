@@ -49,7 +49,7 @@ const AddFilterButton = styled(Button)`
 
     svg {
         margin-right: 0.5rem;
-        color: ${(props) => props.theme.colors.blue1};
+        color: ${(props) => props.theme.colors.onPrimary};
     }
 `;
 

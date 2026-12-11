@@ -27,6 +27,7 @@ export default function resolveTheme(
 
     if (isTheme(configTheme)) {
         const original: DefaultTheme = baseTheme === 'dark' ? darkTheme : theme;
+        const colors = omitBy(configTheme.colors, isNull) as Partial<DefaultTheme['colors']>;
 
         return {
             // Here we spread both first to pick up anything missing from the default theme and anything new/extra in
@@ -35,7 +36,9 @@ export default function resolveTheme(
             ...omitBy(configTheme, isNull),
             colors: {
                 ...original.colors,
-                ...omitBy(configTheme.colors, isNull),
+                // Custom light themes from before `onPrimary` existed drew labels on primary fills in their `blue1`
+                ...(baseTheme !== 'dark' && colors.blue1 ? { onPrimary: colors.blue1 } : {}),
+                ...colors,
             },
             font: {
                 ...original.font,

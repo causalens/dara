@@ -84,7 +84,7 @@ function getOutlinedButtonStyle(buttonColor: string, disabled: boolean | undefin
  * @param clickColor background color when clicking
  * @param disabled whether button is disabled
  * @param theme the current theme being used by the app
- * @param textColor optional text color to use instead of the default
+ * @param textColor optional text color to use instead of the default `onPrimary`
  */
 function getFilledButtonStyle(
     buttonColor: string,
@@ -94,7 +94,9 @@ function getFilledButtonStyle(
     theme: DefaultTheme,
     textColor?: string
 ): string {
-    const color = textColor ?? theme.colors.blue1;
+    // A disabled fill keeps the muted blue1 label it always had, so it reads as disabled in both schemes
+    const defaultColor = disabled ? theme.colors.blue1 : theme.colors.onPrimary;
+    const color = textColor ?? defaultColor;
 
     return `
         color: ${color};
@@ -137,7 +139,9 @@ const SecondaryButton = styled(BaseButton)<StyledButtonProps>`
                   props.theme.colors.secondaryHover,
                   props.theme.colors.secondaryDown,
                   props.disabled,
-                  props.theme
+                  props.theme,
+                  // secondary flips between dark (light theme) and light (dark theme), and blue1 flips with it
+                  props.theme.colors.blue1
               )}
 `;
 
@@ -267,7 +271,7 @@ function Button(
     const currentTheme = useTheme();
     const Component = stylingMap[styling];
     const content = loading ? (
-        <StyledLoading color={outline ? currentTheme.colors.grey2 : currentTheme.colors.blue1} />
+        <StyledLoading color={outline ? currentTheme.colors.grey2 : currentTheme.colors.onPrimary} />
     ) : (
         children
     );

@@ -9,6 +9,8 @@ import { DirectionCtx, DynamicComponent, Wrapper, getIcon } from '@/shared';
 import { type ComponentInstance } from '@/types';
 import { prependBaseUrl } from '@/utils';
 
+import ThemeSwitch from './theme-switch';
+
 interface TopBarProps {
     height?: string;
 }
@@ -71,14 +73,14 @@ const LogoutButton = styled(Button)`
     border-radius: 1rem;
 
     a {
-        color: ${(props) => props.theme.colors.blue1};
+        color: ${(props) => props.theme.colors.onPrimary};
         text-decoration: none;
     }
 
     svg {
         cursor: pointer;
         margin-right: 1rem;
-        color: ${(props) => props.theme.colors.blue1};
+        color: ${(props) => props.theme.colors.onPrimary};
     }
 `;
 
@@ -112,6 +114,7 @@ interface TopBarFrameProps {
     top_bar: ComponentInstance;
     top_bar_height?: string;
     top_bar_padding?: string;
+    theme_switch?: boolean;
 }
 
 const LogoutArrow = getIcon('fa-solid fa-arrow-right-from-bracket');
@@ -139,6 +142,7 @@ function TopBarFrame(props: TopBarFrameProps): JSX.Element {
                             </DirectionCtx.Provider>
                         </RouteButtons>
                     )}
+                    {props.theme_switch && <ThemeSwitch style={{ marginLeft: '0.5rem' }} />}
                     <LogoutButton href="/logout" styling="error">
                         <LogoutArrow style={{ marginRight: '0.5rem' }} />
                         Logout

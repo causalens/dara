@@ -75,7 +75,7 @@ const Text = styled.span<ProgressProp>`
     height: 100%;
 
     font-size: 0.75rem;
-    color: ${(props) => props.theme.colors.blue1};
+    color: ${(props) => props.theme.colors.onPrimary};
     text-align: end;
 `;
 

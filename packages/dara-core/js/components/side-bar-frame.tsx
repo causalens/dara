@@ -10,6 +10,7 @@ import { type ComponentInstance } from '@/types';
 import { prependBaseUrl } from '@/utils';
 
 import PoweredByCausalens from './powered-by-causalens';
+import ThemeSwitch from './theme-switch';
 
 interface SideBarProps {
     width?: string;
@@ -67,14 +68,14 @@ const LogoutButton = styled(Button)`
     border-radius: 1rem;
 
     a {
-        color: ${(props) => props.theme.colors.blue1};
+        color: ${(props) => props.theme.colors.onPrimary};
         text-decoration: none;
     }
 
     svg {
         cursor: pointer;
         margin-right: 1rem;
-        color: ${(props) => props.theme.colors.blue1};
+        color: ${(props) => props.theme.colors.onPrimary};
     }
 `;
 
@@ -113,6 +114,7 @@ interface SideBarFrameProps {
     side_bar_position?: 'left' | 'right';
     side_bar_width?: string;
     powered_by_causalens?: boolean;
+    theme_switch?: boolean;
 }
 
 const LogoutArrow = getIcon('fa-solid fa-arrow-right-from-bracket');
@@ -147,6 +149,7 @@ function SideBarFrame(props: SideBarFrameProps): JSX.Element {
                     </DirectionCtx.Provider>
                 </Wrapper>
                 {!props.hide_logo && props.logo_position === 'bottom' && logo}
+                {props.theme_switch && <ThemeSwitch style={{ marginBottom: '1rem' }} />}
                 <LogoutButton href="/logout" styling="error">
                     <LogoutArrow style={{ marginRight: '0.5rem' }} />
                     Logout

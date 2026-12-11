@@ -204,7 +204,7 @@ const DatepickerWrapper = styled.div<DatepickerWrapperProps>`
                     }
 
                     &.react-datepicker__day--selected {
-                        color: ${(props) => props.theme.colors.blue1};
+                        color: ${(props) => props.theme.colors.onPrimary};
                         background-color: ${(props) => props.theme.colors.primary};
 
                         :hover {
@@ -223,18 +223,18 @@ const DatepickerWrapper = styled.div<DatepickerWrapperProps>`
                     }
 
                     &.react-datepicker__day--in-range {
-                        color: ${(props) => props.theme.colors.blue1};
+                        color: ${(props) => props.theme.colors.onPrimary};
                         background-color: ${(props) => transparentize(0.2, props.theme.colors.primary)};
                     }
 
                     &.react-datepicker__day--in-selecting-range {
-                        color: ${(props) => props.theme.colors.blue1};
+                        color: ${(props) => props.theme.colors.onPrimary};
                         background-color: ${(props) => props.theme.colors.primary};
                     }
 
                     &.react-datepicker__day--selecting-range-end {
                         font-weight: normal;
-                        color: ${(props) => props.theme.colors.blue1};
+                        color: ${(props) => props.theme.colors.onPrimary};
                         background-color: ${(props) => props.theme.colors.primary};
                     }
 

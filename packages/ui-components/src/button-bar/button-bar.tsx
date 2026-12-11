@@ -53,11 +53,13 @@ const shouldForwardProp = (prop: any): boolean => !['selected'].includes(prop);
  * Gets style for default button
  *
  * @param buttonColor background color for button
+ * @param selectedTextColor text color of the selected button, drawn on `buttonColor`
  * @param disabled whether button is disabled
  * @param theme the current theme being used by the app
  */
 function getButtonStyle(
     buttonColor: string,
+    selectedTextColor: string,
     disabled: boolean | undefined,
     selected: boolean,
     theme: DefaultTheme
@@ -65,7 +67,7 @@ function getButtonStyle(
     let color = buttonColor;
     let backgroundColor = 'transparent';
     if (selected) {
-        color = theme.colors.background;
+        color = selectedTextColor;
         backgroundColor = buttonColor;
     }
     if (disabled) {
@@ -116,11 +118,11 @@ function getButtonStyle(
 }
 
 const PrimaryButton = styled(BaseButton).withConfig({ shouldForwardProp })<PrimaryButtonProps>`
-    ${(props) => getButtonStyle(props.theme.colors.primary, props.disabled, props.selected, props.theme)}
+    ${(props) => getButtonStyle(props.theme.colors.primary, props.theme.colors.onPrimary, props.disabled, props.selected, props.theme)}
 `;
 
 const SecondaryButton = styled(BaseButton).withConfig({ shouldForwardProp })<PrimaryButtonProps>`
-    ${(props) => getButtonStyle(props.theme.colors.secondary, props.disabled, props.selected, props.theme)}
+    ${(props) => getButtonStyle(props.theme.colors.secondary, props.theme.colors.background, props.disabled, props.selected, props.theme)}
 `;
 
 export interface ButtonProps extends InteractiveComponentProps<Item> {

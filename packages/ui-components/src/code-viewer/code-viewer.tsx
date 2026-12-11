@@ -17,7 +17,7 @@
 import Highlight, { type Language, defaultProps } from 'prism-react-renderer';
 import nightOwlLight from 'prism-react-renderer/themes/nightOwlLight';
 import vsDark from 'prism-react-renderer/themes/vsDark';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import styled, { darkTheme, theme, useTheme } from '@darajs/styled-components';
 import { Check, Copy } from '@darajs/ui-icons';
@@ -103,18 +103,10 @@ function CodeViewer(props: CodeViewerProps): JSX.Element {
         }
     }
 
-    const viewerTheme = useMemo(() => {
-        if (props.codeTheme) {
-            if (props.codeTheme === CodeComponentThemes.LIGHT) {
-                return nightOwlLight;
-            }
-            return vsDark;
-        }
-        if (themeCtx.themeType === 'dark') {
-            return vsDark;
-        }
-        return nightOwlLight;
-    }, [props.codeTheme, themeCtx.themeType]);
+    // An explicit codeTheme wins; otherwise follow the app's theme
+    const isLightTheme =
+        props.codeTheme ? props.codeTheme === CodeComponentThemes.LIGHT : themeCtx.themeType !== 'dark';
+    const viewerTheme = isLightTheme ? nightOwlLight : vsDark;
 
     return (
         <CodeViewerContainer
@@ -124,7 +116,7 @@ function CodeViewer(props: CodeViewerProps): JSX.Element {
             className={props.className}
             id={props.id}
         >
-            <TopBar $isLightTheme={props.codeTheme !== 'dark'}>
+            <TopBar $isLightTheme={isLightTheme}>
                 <span>{props.language}</span>
                 {isCopied ? (
                     <CopyToClipboardContainer>
@@ -145,7 +137,7 @@ function CodeViewer(props: CodeViewerProps): JSX.Element {
                 {({ className, style, tokens, getLineProps, getTokenProps }) => (
                     <StyledPre
                         className={className}
-                        $isLightTheme={props.codeTheme !== 'dark'}
+                        $isLightTheme={isLightTheme}
                         style={{
                             ...style,
                         }}
