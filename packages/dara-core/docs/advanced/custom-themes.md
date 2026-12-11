@@ -120,4 +120,81 @@ config.router.add_page(path='theme', content=ThemePage())
 ```
 
 The above example renders a `/theme` page with an `Input` component that dynamically updates the base font size on the page.
-The same mechanism can also be used to achieve e.g. light/dark mode switching.
+
+## Light and Dark Mode
+
+An app can give its viewers a light and a dark theme to switch between. Pass any of `light`, `dark` and `default_mode`
+to `set_theme`; `light` defaults to `Light` and `dark` to `Dark`, and colours a custom theme leaves out come from those.
+
+```python
+from dara.core import ConfigurationBuilder
+
+config = ConfigurationBuilder()
+
+# Follow the viewer's OS until they pick a mode
+config.set_theme(default_mode='system')
+
+# Or: a custom pair, light until the viewer picks
+config.set_theme(light=MyLightTheme, dark=MyDarkTheme)
+```
+
+The mode is one of `'light'`, `'dark'` or `'system'`. Apps that do not pass these arguments keep a single theme and look
+exactly as before; in particular the default stays light rather than following the OS.
+
+With modes enabled, the app:
+
+- resolves the mode at its root, so every page (including login pages) follows it, and follows OS changes live in `'system'` mode;
+- remembers the viewer's choice in their browser (`localStorage`, key `dara-theme-mode`) and keeps open tabs in step;
+- sets `data-theme` and `color-scheme` on `<html>`, and applies them from an inline script before the app loads, so neither the
+  loading screen nor the first paint flashes the wrong theme.
+
+To let viewers switch, add a `ThemeSwitch` anywhere, or turn on the slot built into the frames:
+
+```python
+from dara.core import SideBarFrame, ThemeSwitch, TopBarFrame
+
+SideBarFrame(content=..., side_bar=..., theme_switch=True)
+TopBarFrame(content=..., top_bar=..., theme_switch=True)
+Stack(Heading('Settings'), ThemeSwitch())
+```
+
+`ThemeSwitch` renders nothing in an app with a single theme. Custom JavaScript components can read or change the mode with
+`useThemeMode()` from `@darajs/core`.
+
+### Colours in Python-built styles
+
+Styles built in Python with values such as `Light.colors.grey5` are fixed hex and stay light when the viewer switches to dark.
+Use `CurrentTheme` instead: it has the same shape, and each colour is a CSS `light-dark()` expression that the browser
+resolves from the page's `color-scheme`.
+
+```python
+from dara.core.visual.themes import CurrentTheme, light_dark, tint
+
+Stack(
+    Text('Saved'),
+    raw_css={
+        'background': CurrentTheme.surface,  # cards and panels: white in light, raised grey in dark
+        'color': CurrentTheme.colors.text,
+        'border': f'1px solid {tint(CurrentTheme.colors.success, 40)}',  # 40% of the colour over what is behind it
+    },
+)
+
+# A colour of your own for each mode
+Text('Note', raw_css={'color': light_dark('#5E62E2', '#8466F0')})
+```
+
+`tint` uses CSS `color-mix`, which replaces lightening colours in Python and works on `CurrentTheme` colours too.
+
+Values from `CurrentTheme.colors` are CSS expressions, not hex. Where you need real values (colour maths, or libraries such
+as Plotly and matplotlib that parse colours themselves) use `CurrentTheme.light`, `CurrentTheme.dark` or
+`CurrentTheme.palette(scheme)`, which are `Palette`s of hex. For a custom pair, build the equivalent with
+`AdaptiveTheme.from_themes(MyLightTheme, MyDarkTheme)`. `Palette.from_theme(theme)` reads any theme into a `Palette` with every
+colour present, filling gaps from `Light` or `Dark`.
+
+The built-in `Plotly` component restyles chart text, grid, axes and background for dark themes in the browser; trace colours
+are left as the figure sets them.
+
+### Text on primary
+
+`ThemeColors.onPrimary` is the colour for text and icons on a `primary` or `error` fill, such as a filled button's label. It
+is white in `Dark`. A custom light theme that does not set it keeps using its `blue1`, which is what those labels used before.

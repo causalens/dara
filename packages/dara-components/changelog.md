@@ -2,6 +2,11 @@
 title: Changelog
 ---
 
+## NEXT
+
+- `Plotly` restyles chart text, grid, axes, legend, mode bar and background for dark themes in the browser, leaving trace colours alone.
+- `Code` follows the app's dark theme when no `theme` is set.
+
 ## 1.30.0
 
 - Breaking: dropped support for Python 3.10 and now require Python `>=3.11,<3.15`, matching `dara-core`.

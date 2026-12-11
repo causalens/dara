@@ -24,15 +24,32 @@ import { Check, Copy } from '@darajs/ui-icons';
 import { copyToClipboard } from '@darajs/ui-utils';
 
 import { type InteractiveComponentProps } from '../types';
+import githubDark from './github-dark';
 
-const CodeViewerContainer = styled.div`
+/**
+ * How the block is drawn: `light` and `dark` are the fixed looks for an explicit `codeTheme`; `app-dark` follows a dark
+ * app theme, as a recessed panel in the page's own colours (after Nara) instead of a fixed grey box.
+ */
+type CodeLook = 'light' | 'dark' | 'app-dark';
+
+const CodeViewerContainer = styled.div<{ $look: CodeLook }>`
     display: flex;
     flex: 1 1 100%;
     flex-direction: column;
     color: ${(props) => props.theme.colors.grey4};
+
+    ${(props) =>
+        props.$look === 'app-dark'
+            ? `
+        overflow: hidden;
+        border: 1px solid ${props.theme.colors.grey1};
+        border-radius: 0.25rem;
+        background-color: ${props.theme.colors.background};
+    `
+            : ''}
 `;
 
-const TopBar = styled.div<{ $isLightTheme?: boolean }>`
+const TopBar = styled.div<{ $look: CodeLook }>`
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -42,7 +59,12 @@ const TopBar = styled.div<{ $isLightTheme?: boolean }>`
 
     font-size: 0.875rem;
 
-    background-color: ${(props) => (props.$isLightTheme ? theme.colors.blue2 : darkTheme.colors.blue2)} !important;
+    ${(props) => {
+        if (props.$look === 'app-dark') {
+            return `border-bottom: 1px solid ${props.theme.colors.grey1};`;
+        }
+        return `background-color: ${props.$look === 'light' ? theme.colors.blue2 : darkTheme.colors.blue2} !important;`;
+    }}
 `;
 
 const CopyToClipboardContainer = styled.span`
@@ -69,14 +91,19 @@ export interface CodeViewerProps extends InteractiveComponentProps<string> {
     id?: string;
 }
 
-const StyledPre = styled.pre<{ $isLightTheme?: boolean }>`
+const StyledPre = styled.pre<{ $look: CodeLook }>`
     overflow-x: auto;
 
     margin: 0;
     padding: 1rem;
     border-radius: 0 0 0.25rem 0.25rem;
 
-    background-color: ${(props) => (props.$isLightTheme ? theme.colors.blue1 : darkTheme.colors.blue1)} !important;
+    ${(props) => {
+        if (props.$look === 'app-dark') {
+            return 'background-color: transparent !important;';
+        }
+        return `background-color: ${props.$look === 'light' ? theme.colors.blue1 : darkTheme.colors.blue1} !important;`;
+    }}
 `;
 
 function CodeViewer(props: CodeViewerProps): JSX.Element {
@@ -103,20 +130,23 @@ function CodeViewer(props: CodeViewerProps): JSX.Element {
         }
     }
 
-    // An explicit codeTheme wins; otherwise follow the app's theme
-    const isLightTheme =
-        props.codeTheme ? props.codeTheme === CodeComponentThemes.LIGHT : themeCtx.themeType !== 'dark';
-    const viewerTheme = isLightTheme ? nightOwlLight : vsDark;
+    // An explicit codeTheme keeps its fixed look; otherwise follow the app's theme
+    let look: CodeLook = themeCtx.themeType === 'dark' ? 'app-dark' : 'light';
+    if (props.codeTheme) {
+        look = props.codeTheme === CodeComponentThemes.LIGHT ? 'light' : 'dark';
+    }
+    const viewerTheme = { light: nightOwlLight, dark: vsDark, 'app-dark': githubDark }[look];
 
     return (
         <CodeViewerContainer
+            $look={look}
             style={{
                 ...props.style,
             }}
             className={props.className}
             id={props.id}
         >
-            <TopBar $isLightTheme={isLightTheme}>
+            <TopBar $look={look}>
                 <span>{props.language}</span>
                 {isCopied ? (
                     <CopyToClipboardContainer>
@@ -137,7 +167,7 @@ function CodeViewer(props: CodeViewerProps): JSX.Element {
                 {({ className, style, tokens, getLineProps, getTokenProps }) => (
                     <StyledPre
                         className={className}
-                        $isLightTheme={isLightTheme}
+                        $look={look}
                         style={{
                             ...style,
                         }}
