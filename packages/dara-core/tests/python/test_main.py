@@ -767,3 +767,37 @@ async def test_startup_no_cleanup_when_none_returned(config: Configuration):
         await client.get('/api/core/config', headers=await _get_auth_headers())
 
     mock_startup.assert_called_once()
+
+
+@pytest.mark.parametrize('with_modes', [False, True])
+async def test_theme_bootstrap_script(monkeypatch: pytest.MonkeyPatch, with_modes: bool):
+    """
+    Apps with light/dark modes get an inline script that applies the viewer's mode before the app
+    loads; apps with a single theme are served exactly as before.
+    """
+    builder = ConfigurationBuilder()
+    builder.add_component(component=LocalJsComponent, local=True)
+    builder.add_page(name='Js Test', content=LocalJsComponent(), icon='Hdd')
+    if with_modes:
+        builder.set_theme(default_mode='system')
+    config = create_app(builder)
+
+    with monkeypatch.context() as m:
+        m.delenv('DARA_DOCKER_MODE', raising=False)
+        with patch('dara.core.main.rebuild_js'):
+            app = _start_application(config)
+            async with AsyncClient(app) as client:
+                response = await client.get('/')
+
+    parser = DaraDataParser()
+    parser.feed(response.text)
+    assert parser.dara_data is not None
+
+    if with_modes:
+        assert parser.dara_data['theme']['default_mode'] == 'system'
+        assert parser.dara_data['theme']['dark']['themeType'] == 'dark'
+        assert '"key": "dara-theme-mode"' in response.text
+        assert '"defaultMode": "system"' in response.text
+    else:
+        assert parser.dara_data['theme'] == {'main': 'light', 'base': None}
+        assert 'dara-theme-mode' not in response.text

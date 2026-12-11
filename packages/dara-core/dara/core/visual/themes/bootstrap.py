@@ -53,5 +53,5 @@ def theme_bootstrap_script(theme: BaseTheme | ThemeModes | str) -> str:
         'background': {'light': adaptive.light.background, 'dark': adaptive.dark.background},
     }
     # Escape HTML delimiters so a colour string can never close the <script> element
-    payload = json.dumps(data).translate(str.maketrans({'<': r'<', '>': r'>', '&': r'&'}))
+    payload = json.dumps(data).translate(str.maketrans({'<': r'\u003c', '>': r'\u003e', '&': r'\u0026'}))
     return _SCRIPT % payload
