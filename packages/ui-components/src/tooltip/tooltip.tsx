@@ -61,7 +61,7 @@ const TooltipWrapper = styled.div<StylingProp>`
     ${(props) => {
         if (!props.$hidden) {
             return `
-            color: ${props.styling === 'default' ? props.theme.colors.grey5 : props.theme.colors.onPrimary};
+            color: ${props.styling === 'default' ? props.theme.colors.grey5 : props.theme.colors.errorForeground};
             font-size: ${props.theme.font.size};
             border: 1px solid ${props.styling === 'default' ? props.theme.colors.grey5 : props.theme.colors.errorDown};
 

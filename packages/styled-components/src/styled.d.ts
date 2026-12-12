@@ -27,6 +27,7 @@ declare module 'styled-components' {
     export interface DefaultTheme {
         colors: {
             primary: string;
+            primaryForeground: string;
             primaryHover: string;
             primaryDown: string;
 
@@ -56,26 +57,28 @@ declare module 'styled-components' {
             chestnut: string;
 
             error: string;
+            errorForeground: string;
             errorHover: string;
             errorDown: string;
 
             secondary: string;
+            secondaryForeground: string;
             secondaryHover: string;
             secondaryDown: string;
 
             success: string;
+            successForeground: string;
             successHover: string;
             successDown: string;
 
             warning: string;
+            warningForeground: string;
             warningHover: string;
             warningDown: string;
 
             modalBg: string;
             shadowLight: string;
             shadowMedium: string;
-
-            onPrimary: string;
         };
         font: {
             size: string;

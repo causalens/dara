@@ -33,7 +33,7 @@ def test_builtin_themes_stay_hex():
 def test_light_palette_matches_light():
     assert Light.colors is not None
     assert LightPalette.model_dump() == Light.colors.model_dump()
-    assert LightPalette.onPrimary == Light.colors.blue1
+    assert LightPalette.primaryForeground == Light.colors.blue1
 
 
 def test_palette_fills_gaps_from_the_base_theme():
@@ -47,16 +47,18 @@ def test_palette_fills_gaps_from_the_base_theme():
     assert Palette.from_theme(ThemeDef()) == LightPalette
 
 
-def test_custom_light_theme_keeps_blue1_labels():
-    """A light theme from before onPrimary existed drew primary-fill labels in its blue1"""
-    custom = Palette.from_theme(ThemeDef(colors=ThemeColors(blue1='#ABCDEF')))
-    assert custom.onPrimary == '#ABCDEF'
+@pytest.mark.parametrize('role', ['primary', 'secondary', 'error', 'success', 'warning'])
+def test_fill_foregrounds(role):
+    field = f'{role}Foreground'
+    legacy = ThemeColors(blue1='#ABCDEF')
+    assert getattr(Palette.from_theme(ThemeDef(colors=legacy)), field) == '#ABCDEF'
 
-    explicit = Palette.from_theme(ThemeDef(colors=ThemeColors(blue1='#ABCDEF', onPrimary='#000000')))
-    assert explicit.onPrimary == '#000000'
+    dark = Palette.from_theme(ThemeDef(colors=legacy, themeType='dark'))
+    assert getattr(dark, field) == ('#ABCDEF' if role == 'secondary' else getattr(DarkPalette, field))
 
-    dark = Palette.from_theme(ThemeDef(colors=ThemeColors(blue1='#ABCDEF'), themeType='dark'))
-    assert dark.onPrimary == DarkPalette.onPrimary
+    explicit = ThemeColors(blue1='#ABCDEF', **{field: '#123456'})
+    adaptive = AdaptiveTheme.from_themes(ThemeDef(colors=explicit), ThemeDef(colors=legacy))
+    assert getattr(adaptive.colors, field) == light_dark('#123456', getattr(dark, field))
 
 
 def test_current_theme_follows_the_scheme():

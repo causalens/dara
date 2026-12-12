@@ -1,4 +1,5 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { getContrast } from 'polished';
 import { type ReactNode, useMemo } from 'react';
 
 import { ThemeProvider, darkTheme, theme } from '@darajs/styled-components';
@@ -40,20 +41,27 @@ describe('resolveTheme', () => {
     it('keeps the built-in themes as they are', () => {
         expect(resolveTheme('light')).toBe(theme);
         expect(resolveTheme('dark')).toBe(darkTheme);
-        expect(theme.colors.onPrimary).toBe('#FBFCFF');
-        expect(darkTheme.colors.onPrimary).toBe('#FFFFFF');
+        expect(theme.colors.primaryForeground).toBe('#FBFCFF');
+        expect(darkTheme.colors.primaryForeground).toBe('#FFFFFF');
     });
 
-    it("uses a custom light theme's blue1 for text on primary, as before onPrimary existed", () => {
-        const custom = { colors: { blue1: '#ABCDEF', onPrimary: null } } as any;
-        expect(resolveTheme(custom, 'light').colors.onPrimary).toBe('#ABCDEF');
+    const fills = ['primary', 'secondary', 'error', 'success', 'warning'] as const;
+    it.each(fills)('keeps text legible on the default dark %s fill', (role) => {
+        const { colors } = darkTheme;
+        expect(getContrast(colors[role], colors[`${role}Foreground`])).toBeGreaterThanOrEqual(4.5);
     });
 
-    it('prefers an explicit onPrimary, and does not borrow blue1 for dark themes', () => {
-        expect(
-            resolveTheme({ colors: { blue1: '#ABCDEF', onPrimary: '#000000' } } as any, 'light').colors.onPrimary
-        ).toBe('#000000');
-        expect(resolveTheme({ colors: { blue1: '#ABCDEF' } } as any, 'dark').colors.onPrimary).toBe('#FFFFFF');
+    it.each(fills)('resolves legacy and explicit %s foregrounds', (role) => {
+        const field = `${role}Foreground` as const;
+        const legacy = { colors: { blue1: '#ABCDEF', [field]: null } } as any;
+        expect(resolveTheme(legacy, 'light').colors[field]).toBe('#ABCDEF');
+        expect(resolveTheme(legacy, 'dark').colors[field]).toBe(
+            role === 'secondary' ? '#ABCDEF' : darkTheme.colors[field]
+        );
+
+        const custom = { colors: { blue1: '#ABCDEF', [field]: '#123456' } } as any;
+        expect(resolveTheme(custom, 'light').colors[field]).toBe('#123456');
+        expect(resolveTheme(custom, 'dark').colors[field]).toBe('#123456');
     });
 });
 

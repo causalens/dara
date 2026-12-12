@@ -40,7 +40,7 @@ const ErrorInfo = styled.div`
     margin: 2rem 0;
     padding: 0.5rem;
 
-    color: ${(props) => props.theme.colors.background};
+    color: ${(props) => props.theme.colors.errorForeground};
 
     background-color: ${(props) => props.theme.colors.errorHover};
 `;

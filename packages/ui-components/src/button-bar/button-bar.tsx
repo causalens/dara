@@ -118,11 +118,11 @@ function getButtonStyle(
 }
 
 const PrimaryButton = styled(BaseButton).withConfig({ shouldForwardProp })<PrimaryButtonProps>`
-    ${(props) => getButtonStyle(props.theme.colors.primary, props.theme.colors.onPrimary, props.disabled, props.selected, props.theme)}
+    ${(props) => getButtonStyle(props.theme.colors.primary, props.theme.colors.primaryForeground, props.disabled, props.selected, props.theme)}
 `;
 
 const SecondaryButton = styled(BaseButton).withConfig({ shouldForwardProp })<PrimaryButtonProps>`
-    ${(props) => getButtonStyle(props.theme.colors.secondary, props.theme.colors.background, props.disabled, props.selected, props.theme)}
+    ${(props) => getButtonStyle(props.theme.colors.secondary, props.theme.colors.secondaryForeground, props.disabled, props.selected, props.theme)}
 `;
 
 export interface ButtonProps extends InteractiveComponentProps<Item> {

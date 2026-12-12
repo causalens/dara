@@ -194,7 +194,20 @@ colour present, filling gaps from `Light` or `Dark`.
 The built-in `Plotly` component restyles chart text, grid, axes and background for dark themes in the browser; trace colours
 are left as the figure sets them.
 
-### Text on primary
+### Text and icons on solid fills
 
-`ThemeColors.onPrimary` is the colour for text and icons on a `primary` or `error` fill, such as a filled button's label. It
-is white in `Dark`. A custom light theme that does not set it keeps using its `blue1`, which is what those labels used before.
+Pair a fill with its `Foreground` colour. For example, a primary button uses `primary` for its
+background and `primaryForeground` for its label and icon. The foreground stays the same on
+`primaryHover` and `primaryDown`, so choose a colour that works on all three fills.
+
+```python
+colors = CurrentTheme.colors
+Text('Failed', raw_css={'background': colors.error, 'color': colors.errorForeground})
+```
+
+`ThemeColors` accepts `primaryForeground`, `secondaryForeground`, `errorForeground`,
+`successForeground` and `warningForeground` independently. Use `text` for ordinary page content.
+
+When a custom light theme supplies `blue1`, it remains the fallback for unspecified foregrounds.
+In a custom dark theme, this fallback applies only to `secondaryForeground`. Other missing
+values come from the base theme.

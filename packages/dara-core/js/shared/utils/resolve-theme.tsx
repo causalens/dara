@@ -29,17 +29,21 @@ export default function resolveTheme(
         const original: DefaultTheme = baseTheme === 'dark' ? darkTheme : theme;
         const colors = omitBy(configTheme.colors, isNull) as Partial<DefaultTheme['colors']>;
 
+        // Match Palette.from_theme for older custom themes that styled filled controls via blue1.
+        if (colors.blue1) {
+            colors.secondaryForeground ??= colors.blue1;
+            if (baseTheme !== 'dark') {
+                colors.primaryForeground ??= colors.blue1;
+                colors.errorForeground ??= colors.blue1;
+                colors.successForeground ??= colors.blue1;
+                colors.warningForeground ??= colors.blue1;
+            }
+        }
+
         return {
-            // Here we spread both first to pick up anything missing from the default theme and anything new/extra in
-            // the new theme.
             ...original,
             ...omitBy(configTheme, isNull),
-            colors: {
-                ...original.colors,
-                // Custom light themes from before `onPrimary` existed drew labels on primary fills in their `blue1`
-                ...(baseTheme !== 'dark' && colors.blue1 ? { onPrimary: colors.blue1 } : {}),
-                ...colors,
-            },
+            colors: { ...original.colors, ...colors },
             font: {
                 ...original.font,
                 ...omitBy(configTheme.font, isNull),

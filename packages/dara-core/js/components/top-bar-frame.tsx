@@ -73,14 +73,14 @@ const LogoutButton = styled(Button)`
     border-radius: 1rem;
 
     a {
-        color: ${(props) => props.theme.colors.onPrimary};
+        color: inherit;
         text-decoration: none;
     }
 
     svg {
         cursor: pointer;
         margin-right: 1rem;
-        color: ${(props) => props.theme.colors.onPrimary};
+        color: inherit;
     }
 `;
 

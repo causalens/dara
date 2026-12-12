@@ -84,7 +84,7 @@ function getOutlinedButtonStyle(buttonColor: string, disabled: boolean | undefin
  * @param clickColor background color when clicking
  * @param disabled whether button is disabled
  * @param theme the current theme being used by the app
- * @param textColor optional text color to use instead of the default `onPrimary`
+ * @param textColor foreground for this fill
  */
 function getFilledButtonStyle(
     buttonColor: string,
@@ -92,14 +92,10 @@ function getFilledButtonStyle(
     clickColor: string,
     disabled: boolean | undefined,
     theme: DefaultTheme,
-    textColor?: string
+    textColor: string
 ): string {
-    // A disabled fill keeps the muted blue1 label it always had, so it reads as disabled in both schemes
-    const defaultColor = disabled ? theme.colors.blue1 : theme.colors.onPrimary;
-    const color = textColor ?? defaultColor;
-
     return `
-        color: ${color};
+        color: ${textColor};
 
         background-color: ${disabled ? theme.colors.grey2 : buttonColor};
 
@@ -117,33 +113,21 @@ interface StyledButtonProps {
     outline?: boolean;
 }
 
-const PrimaryButton = styled(BaseButton)<StyledButtonProps>`
-    ${(props) =>
-        props.outline
-            ? getOutlinedButtonStyle(props.theme.colors.primary, props.disabled, props.theme)
-            : getFilledButtonStyle(
-                  props.theme.colors.primary,
-                  props.theme.colors.primaryHover,
-                  props.theme.colors.primaryDown,
-                  props.disabled,
-                  props.theme
-              )}
-`;
-
-const SecondaryButton = styled(BaseButton)<StyledButtonProps>`
-    ${(props) =>
-        props.outline
-            ? getOutlinedButtonStyle(props.theme.colors.secondary, props.disabled, props.theme)
-            : getFilledButtonStyle(
-                  props.theme.colors.secondary,
-                  props.theme.colors.secondaryHover,
-                  props.theme.colors.secondaryDown,
-                  props.disabled,
-                  props.theme,
-                  // secondary flips between dark (light theme) and light (dark theme), and blue1 flips with it
-                  props.theme.colors.blue1
-              )}
-`;
+function filledButton(role: 'primary' | 'secondary' | 'error') {
+    return styled(BaseButton)<StyledButtonProps>`
+        ${({ theme, disabled, outline }) =>
+            outline
+                ? getOutlinedButtonStyle(theme.colors[role], disabled, theme)
+                : getFilledButtonStyle(
+                      theme.colors[role],
+                      theme.colors[`${role}Hover`],
+                      theme.colors[`${role}Down`],
+                      disabled,
+                      theme,
+                      disabled ? theme.colors.blue1 : theme.colors[`${role}Foreground`]
+                  )}
+    `;
+}
 
 const GhostButton = styled(BaseButton)<StyledButtonProps>`
     ${(props) =>
@@ -155,19 +139,6 @@ const GhostButton = styled(BaseButton)<StyledButtonProps>`
             props.theme,
             props.theme.colors.grey4
         )}
-`;
-
-const ErrorButton = styled(BaseButton)<StyledButtonProps>`
-    ${(props) =>
-        props.outline
-            ? getOutlinedButtonStyle(props.theme.colors.error, props.disabled, props.theme)
-            : getFilledButtonStyle(
-                  props.theme.colors.error,
-                  props.theme.colors.errorHover,
-                  props.theme.colors.errorDown,
-                  props.disabled,
-                  props.theme
-              )}
 `;
 
 const PlainButton = styled(BaseButton)<StyledButtonProps>`
@@ -210,11 +181,11 @@ type Styling = 'primary' | 'secondary' | 'error' | 'ghost' | 'plain';
 
 /** Map of styling -> Button subclass */
 const stylingMap = {
-    error: ErrorButton,
+    error: filledButton('error'),
     ghost: GhostButton,
     plain: PlainButton,
-    primary: PrimaryButton,
-    secondary: SecondaryButton,
+    primary: filledButton('primary'),
+    secondary: filledButton('secondary'),
 } as const;
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -270,11 +241,9 @@ function Button(
 ): JSX.Element {
     const currentTheme = useTheme();
     const Component = stylingMap[styling];
-    const content = loading ? (
-        <StyledLoading color={outline ? currentTheme.colors.grey2 : currentTheme.colors.onPrimary} />
-    ) : (
-        children
-    );
+    // Loading disables the button, so the spinner sits on grey2 regardless of the selected fill.
+    const spinnerColor = currentTheme.themeType === 'dark' ? currentTheme.colors.text : currentTheme.colors.blue1;
+    const content = loading ? <StyledLoading color={outline ? currentTheme.colors.grey2 : spinnerColor} /> : children;
     const wrappedContent = href ? (
         <AnchorWrapper download={download} href={href}>
             {content}

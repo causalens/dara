@@ -25,14 +25,19 @@ class ThemeColors(BaseModel):
     """
     Expected colors in a theme.
 
+    Each `Foreground` colour applies to text and icons on the corresponding solid
+    fill, including its hover and pressed states.
+
     Every colour is optional so a custom theme can override a few; the rest come
     from the base theme. Use `Palette` when you need every colour present.
     """
 
     primary: str | None = None
+    primaryForeground: str | None = None
     primaryHover: str | None = None
     primaryDown: str | None = None
     secondary: str | None = None
+    secondaryForeground: str | None = None
     secondaryHover: str | None = None
     secondaryDown: str | None = None
     background: str | None = None
@@ -57,24 +62,20 @@ class ThemeColors(BaseModel):
     kale: str | None = None
     chestnut: str | None = None
     error: str | None = None
+    errorForeground: str | None = None
     errorHover: str | None = None
     errorDown: str | None = None
     success: str | None = None
+    successForeground: str | None = None
     successHover: str | None = None
     successDown: str | None = None
     warning: str | None = None
+    warningForeground: str | None = None
     warningHover: str | None = None
     warningDown: str | None = None
     modalBg: str | None = None
     shadowLight: str | None = None
     shadowMedium: str | None = None
-    onPrimary: str | None = None
-    """
-    Text and icons drawn on a `primary` (or `error`) fill, such as a filled button's label.
-
-    When a custom light theme leaves this out, its `blue1` is used, which is what
-    those labels used before this colour existed.
-    """
 
 
 class ThemeFont(BaseModel):

@@ -27,6 +27,7 @@ import styled, {
 interface Theme {
     colors: {
         primary: string;
+        primaryForeground: string;
         primaryHover: string;
         primaryDown: string;
 
@@ -56,27 +57,28 @@ interface Theme {
         chestnut: string;
 
         error: string;
+        errorForeground: string;
         errorHover: string;
         errorDown: string;
 
         secondary: string;
+        secondaryForeground: string;
         secondaryHover: string;
         secondaryDown: string;
 
         success: string;
+        successForeground: string;
         successHover: string;
         successDown: string;
 
         warning: string;
+        warningForeground: string;
         warningHover: string;
         warningDown: string;
 
         modalBg: string;
         shadowLight: string;
         shadowMedium: string;
-
-        /** Text and icons drawn on a `primary` (or `error`) fill, such as a filled button's label */
-        onPrimary: string;
     };
     font: {
         size: string;
@@ -101,10 +103,12 @@ declare module 'styled-components' {
 const theme: Theme = {
     colors: {
         primary: '#3796F6',
+        primaryForeground: '#FBFCFF',
         primaryHover: '#0079D4',
         primaryDown: '#0060AA',
 
         secondary: '#434B87',
+        secondaryForeground: '#FBFCFF',
         secondaryHover: '#4E568E',
         secondaryDown: '#5A629C',
 
@@ -134,22 +138,23 @@ const theme: Theme = {
         chestnut: '#974741',
 
         error: '#DA6087',
+        errorForeground: '#FBFCFF',
         errorHover: '#D14975',
         errorDown: '#C33462',
 
         success: '#2DB3BF',
+        successForeground: '#FBFCFF',
         successHover: '#1CA6B2',
         successDown: '#149AA7',
 
         warning: '#DCB016',
+        warningForeground: '#FBFCFF',
         warningHover: '#D0A406',
         warningDown: '#C39800',
 
         modalBg: 'rgba(19, 25, 35, 0.5)',
         shadowLight: 'rgba(0, 0, 0, 0.1)',
         shadowMedium: 'rgba(0, 0, 0, 0.1)',
-
-        onPrimary: '#FBFCFF',
     },
     font: {
         size: '16px',
@@ -164,10 +169,12 @@ const theme: Theme = {
 const darkTheme: Theme = {
     colors: {
         primary: '#1C74D6',
+        primaryForeground: '#FFFFFF',
         primaryHover: '#2A80E0',
         primaryDown: '#3389E6',
 
         secondary: '#BEC5EE',
+        secondaryForeground: '#252A31',
         secondaryHover: '#CAD0F4',
         secondaryDown: '#D3D8F4',
 
@@ -197,22 +204,23 @@ const darkTheme: Theme = {
         chestnut: '#C26A60',
 
         error: '#D9577F',
+        errorForeground: '#111314',
         errorHover: '#DC6187',
         errorDown: '#E06A8F',
 
         success: '#1A9FAC',
+        successForeground: '#252A31',
         successHover: '#27A9B6',
         successDown: '#34B4C0',
 
         warning: '#C8981F',
+        warningForeground: '#252A31',
         warningHover: '#D7A526',
         warningDown: '#E2B235',
 
         modalBg: 'rgba(0, 0, 0, 0.6)',
         shadowLight: 'rgba(0, 0, 0, 0.3)',
         shadowMedium: 'rgba(0, 0, 0, 0.4)',
-
-        onPrimary: '#FFFFFF',
     },
     font: {
         size: '16px',

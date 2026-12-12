@@ -64,9 +64,11 @@ class Palette(BaseModel, frozen=True):
     """
 
     primary: str
+    primaryForeground: str
     primaryHover: str
     primaryDown: str
     secondary: str
+    secondaryForeground: str
     secondaryHover: str
     secondaryDown: str
     background: str
@@ -91,38 +93,42 @@ class Palette(BaseModel, frozen=True):
     kale: str
     chestnut: str
     error: str
+    errorForeground: str
     errorHover: str
     errorDown: str
     success: str
+    successForeground: str
     successHover: str
     successDown: str
     warning: str
+    warningForeground: str
     warningHover: str
     warningDown: str
     modalBg: str
     shadowLight: str
     shadowMedium: str
-    onPrimary: str
-    """Text and icons on a ``primary`` or ``error`` fill."""
 
     @classmethod
     def from_theme(cls, theme: ThemeDef) -> 'Palette':
         """
         Read the complete palette of a theme.
 
-        Colours the theme leaves out come from ``Dark`` when its ``themeType`` is
-        ``'dark'`` and from ``Light`` otherwise, as they do in the browser. A light
-        theme that sets ``blue1`` but not ``onPrimary`` keeps using ``blue1`` for
-        text on primary fills, which is what Dara did before ``onPrimary`` existed.
+        Missing colours come from the base theme. Older custom themes used
+        ``blue1`` for labels on every light-theme fill and dark-theme secondary fills.
 
         :param theme: Any theme, complete or partial.
         """
-        base = _DARK_DEFAULTS if theme.themeType == 'dark' else _LIGHT_DEFAULTS
+        dark = theme.themeType == 'dark'
+        base = _DARK_DEFAULTS if dark else _LIGHT_DEFAULTS
         given = theme.colors.model_dump(exclude_none=True) if theme.colors is not None else {}
-        colors = {**base, **given}
-        if theme.themeType != 'dark' and 'onPrimary' not in given and 'blue1' in given:
-            colors['onPrimary'] = given['blue1']
-        return cls.model_validate(colors)
+        if 'blue1' in given:
+            given.setdefault('secondaryForeground', given['blue1'])
+            if not dark:
+                given.setdefault('primaryForeground', given['blue1'])
+                given.setdefault('errorForeground', given['blue1'])
+                given.setdefault('successForeground', given['blue1'])
+                given.setdefault('warningForeground', given['blue1'])
+        return cls.model_validate({**base, **given})
 
 
 _LIGHT_DEFAULTS = Light.colors.model_dump() if Light.colors is not None else {}

@@ -151,7 +151,7 @@ const StyledDatepickerListItem = styled.span<DatepickerListItemStyleProps>`
 
     font-size: 0.75rem;
     font-weight: 300;
-    color: ${(props) => (props.isSelected ? '#FFF' : props.theme.colors.text)};
+    color: ${(props) => (props.isSelected ? props.theme.colors.primaryForeground : props.theme.colors.text)};
     text-overflow: ellipsis;
     white-space: nowrap;
 

@@ -32,11 +32,11 @@ const StyledLink = styled(Link)`
 
     svg {
         margin-right: 0.6rem;
-        color: ${(props) => props.theme.colors.blue1};
+        color: inherit;
     }
 
     &[aria-current] {
-        color: ${(props) => props.theme.colors.blue1};
+        color: ${(props) => props.theme.colors.secondaryForeground};
         background-color: ${(props) => props.theme.colors.secondary};
     }
 `;
