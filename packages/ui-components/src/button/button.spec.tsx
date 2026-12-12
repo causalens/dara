@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 
-import { ThemeProvider, theme } from '@darajs/styled-components';
+import { ThemeProvider, darkTheme, theme } from '@darajs/styled-components';
 
 import ButtonBar from '../button-bar/button-bar';
 import Button from './button';
@@ -36,5 +36,43 @@ describe('button foregrounds', () => {
         );
         expect(getByText('Day')).toHaveStyle({ color: colors[`${role}Foreground`] });
         expect(getByText('Week')).toHaveStyle({ color: colors[role] });
+    });
+});
+
+describe('outlined buttons', () => {
+    it.each(['primary', 'secondary', 'error', 'plain'] as const)('gives %s a subtle dark surface', (styling) => {
+        const { getByRole } = render(
+            <ThemeProvider theme={darkTheme}>
+                <Button styling={styling} outline>
+                    Action
+                </Button>
+            </ThemeProvider>
+        );
+        expect(getByRole('button')).toHaveStyle({
+            backgroundColor: 'rgba(255, 255, 255, 0.045)',
+            borderColor: 'rgba(255, 255, 255, 0.15)',
+        });
+    });
+
+    it('keeps light outlines transparent with the action colour', () => {
+        const { getByRole } = render(
+            <ThemeProvider theme={theme}>
+                <Button styling="error" outline>
+                    Archive
+                </Button>
+            </ThemeProvider>
+        );
+        expect(getByRole('button')).toHaveStyle({ backgroundColor: 'rgba(0, 0, 0, 0)', color: theme.colors.error });
+    });
+
+    it('mutes disabled outlines in dark mode', () => {
+        const { getByRole } = render(
+            <ThemeProvider theme={darkTheme}>
+                <Button styling="primary" outline disabled>
+                    Run
+                </Button>
+            </ThemeProvider>
+        );
+        expect(getByRole('button')).toHaveStyle({ color: darkTheme.colors.grey3 });
     });
 });

@@ -47,31 +47,46 @@ export const BaseButton = styled.button<BaseButtonProps>`
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
 `;
 
-/**
- * Gets outline style for button
- *
- * @param buttonColor outline and text color for button
- * @param disabled whether button is disabled
- * @param theme the current theme being used by the app
- */
-function getOutlinedButtonStyle(buttonColor: string, disabled: boolean | undefined, theme: DefaultTheme): string {
-    return `
-        color: ${disabled ? theme.colors.grey2 : buttonColor};
+type OutlineRole = 'primary' | 'secondary' | 'error' | 'plain';
 
+function getOutlinedButtonStyle(role: OutlineRole, disabled: boolean | undefined, theme: DefaultTheme): string {
+    const { colors } = theme;
+    const accent = role === 'plain' ? colors.grey6 : colors[role];
+    if (theme.themeType === 'dark') {
+        // A neutral translucent surface works on both the page and raised panels.
+        // Lift the darker accents for small labels and icons without changing solid fills.
+        const foreground = {
+            primary: `color-mix(in srgb, ${accent} 60%, ${colors.text})`,
+            secondary: accent,
+            error: `color-mix(in srgb, ${accent} 80%, ${colors.text})`,
+            plain: accent,
+        }[role];
+        return `
+            color: ${disabled ? colors.grey3 : foreground};
+            background-color: rgb(255 255 255 / 4.5%);
+            border: 1px solid rgb(255 255 255 / 15%);
+
+            :hover:not(:disabled), :focus-visible:not(:disabled) {
+                background-color: rgb(255 255 255 / 7.5%);
+            }
+
+            :active:not(:disabled) {
+                background-color: rgb(255 255 255 / 12%);
+            }
+        `;
+    }
+
+    return `
+        color: ${disabled ? colors.grey2 : accent};
         background-color: transparent;
-        border: 1px solid
-            ${disabled ? theme.colors.grey2 : buttonColor};
+        border: 1px solid ${disabled ? colors.grey2 : accent};
 
         :hover:not(:disabled) {
-            background-color: ${
-                theme.themeType === 'dark' ? transparentize(0.85, buttonColor) : transparentize(0.9, buttonColor)
-            };
+            background-color: ${transparentize(0.9, accent)};
         }
 
         :active:not(:disabled) {
-            background-color: ${
-                theme.themeType === 'dark' ? transparentize(0.7, buttonColor) : transparentize(0.8, buttonColor)
-            };
+            background-color: ${transparentize(0.8, accent)};
         }
     `;
 }
@@ -117,7 +132,7 @@ function filledButton(role: 'primary' | 'secondary' | 'error') {
     return styled(BaseButton)<StyledButtonProps>`
         ${({ theme, disabled, outline }) =>
             outline
-                ? getOutlinedButtonStyle(theme.colors[role], disabled, theme)
+                ? getOutlinedButtonStyle(role, disabled, theme)
                 : getFilledButtonStyle(
                       theme.colors[role],
                       theme.colors[`${role}Hover`],
@@ -144,7 +159,7 @@ const GhostButton = styled(BaseButton)<StyledButtonProps>`
 const PlainButton = styled(BaseButton)<StyledButtonProps>`
     ${(props) =>
         props.outline
-            ? getOutlinedButtonStyle(props.theme.colors.grey6, props.disabled, props.theme)
+            ? getOutlinedButtonStyle('plain', props.disabled, props.theme)
             : getFilledButtonStyle(
                   'transparent',
                   props.theme.colors.grey1,
@@ -241,9 +256,13 @@ function Button(
 ): JSX.Element {
     const currentTheme = useTheme();
     const Component = stylingMap[styling];
-    // Loading disables the button, so the spinner sits on grey2 regardless of the selected fill.
-    const spinnerColor = currentTheme.themeType === 'dark' ? currentTheme.colors.text : currentTheme.colors.blue1;
-    const content = loading ? <StyledLoading color={outline ? currentTheme.colors.grey2 : spinnerColor} /> : children;
+    const spinnerColor =
+        currentTheme.themeType === 'dark'
+            ? currentTheme.colors.text
+            : outline
+              ? currentTheme.colors.grey2
+              : currentTheme.colors.blue1;
+    const content = loading ? <StyledLoading color={spinnerColor} /> : children;
     const wrappedContent = href ? (
         <AnchorWrapper download={download} href={href}>
             {content}
