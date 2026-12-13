@@ -2,52 +2,49 @@
 title: Customizing Components
 ---
 
-Often you may want to bring your own custom look to a component in Dara framework. In this section you will explore the different ways in which this can be achieved with Dara.
-
-There are three ways in which components can be customized:
+Use component properties for common styles, `raw_css` for additional CSS, and selectors to target nested elements.
+For app-wide changes, see [Custom Themes](./custom-themes.md).
 
 ### Default Customization
 
-This method is the simplest and should account for most of the cases in which you need to change the styling of components. These are properties which all Dara components inherit, you can pass them to the component as you would with any other property. You can find full list of properties [here](../../reference/dara/core/definitions/#styledcomponentinstance).
-
-Example:
+Pass [style properties](../../reference/dara/core/definitions/#styledcomponentinstance) directly to a component.
+For example, this card uses one of Dara's built-in background colors. The browser updates it when the page
+switches between light and dark.
 
 ```python
+from dara.components import Card, Text
+from dara.core.visual.themes import CurrentTheme
+
 Card(
-    Text('My bold and italic text in a blue card', bold=True, italic=True),
-    background='powderblue',
+    Text('Weekly summary', bold=True, italic=True),
+    background=CurrentTheme.colors.blue2,
 )
 ```
 
 ### Passing Custom CSS
 
-Components in Dara have a property called `raw_css` which allows you to pass CSS properties as a `dict` or `string`.
-
-For example the above example could also be written as:
+Use `raw_css` for properties such as borders. It accepts a dictionary or a CSS string. You can mix it with
+component properties in the same call.
 
 ```python
+from dara.components import Card, Text
+from dara.core.visual.themes import CurrentTheme, light_dark, tint
+
+colors = CurrentTheme.colors
 Card(
-    Text(
-        'My bold and italic text in a box with blue background',
-        raw_css={'font-weight': 'bold', 'font-style': 'italic'},  # You can use a dict
-    ),
-    raw_css='background-color: powderblue',  # Or a string
+    Text('Weekly summary', raw_css='font-weight: bold; font-style: italic'),
+    Text('Last updated today', color=light_dark('#50546A', '#C3C6CF')),
+    background=CurrentTheme.surface,
+    raw_css={'border': f'1px solid {tint(colors.primary, 40)}'},
 )
 ```
 
-The advantage of this method over the previous is that you can pass any CSS property as you are not limited to the default ones. This freedom allows for further customization. For example, if you wish to add a border with `1px` thickness to the `Card` you can do so by passing the `border` property to the `raw_css` property of the card.
+`light_dark(light, dark)` produces a CSS `light-dark()` expression for your own pair of colors.
+`tint(color, percent)` uses CSS `color-mix()` to blend a color with transparency. Both work in component
+properties and `raw_css`. See [Consistent Styling](../best-practices/consistent-styling.md#choosing-text-and-icon-colors)
+for help choosing text and icon colors.
 
-```python
-Card(
-    Text(
-        'My bold and italic text in a box with blue background and solid border',
-        raw_css={'font-weight': 'bold', 'font-style': 'italic'},
-    ),
-    raw_css={'background-color': 'powderblue', 'border': '1px solid #111'},
-)
-```
-
-Below is an example of how it can be used to customize a component.
+The following example shows how to edit a CSS dictionary.
 
 ![raw_css as dict example](../assets/styling/raw_css_dict.gif)
 

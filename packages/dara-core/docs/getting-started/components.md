@@ -100,22 +100,22 @@ These are just a few examples of simple components. You will come across more co
 `Grid`s consists of `Column` and `Row` objects which can contain any kind of other component.
 `Grid` works in a twelve columns per row system and you can specify the `span` of a `Column` object to specify how many columns out of the twelve that it should take up.
 
-For the purpose of demonstration, background colors are added to show where one row/column ends and the other begins.
+The background colors show the grid boundaries. [CurrentTheme](../best-practices/consistent-styling.md#app-themes) keeps them in sync with the page in light and dark mode.
 
 ```python
 from dara.components import Grid, Text
-from dara.core.visual.themes import Light
+from dara.core.visual.themes import CurrentTheme
 
 Grid(
     Grid.Row(
-        Grid.Column(Text('Row 1 Column 1'), background=Light.colors.blue2, justify='center', span=8),
-        Grid.Column(Text('Row 1 Column 2'), background=Light.colors.blue3, justify='center', span=4),
+        Grid.Column(Text('Row 1 Column 1'), background=CurrentTheme.colors.blue2, justify='center', span=8),
+        Grid.Column(Text('Row 1 Column 2'), background=CurrentTheme.colors.blue3, justify='center', span=4),
         padding='10px',
     ),
     Grid.Row(
-        Grid.Column(Text('Row 2 Column 1'), background=Light.colors.blue2, justify='center', span=5),
-        Grid.Column(Text('Row 2 Column 2'), background=Light.colors.blue3, justify='center', span=4),
-        Grid.Column(Text('Row 2 Column 3'), background=Light.colors.blue4, justify='center', span=3),
+        Grid.Column(Text('Row 2 Column 1'), background=CurrentTheme.colors.blue2, justify='center', span=5),
+        Grid.Column(Text('Row 2 Column 2'), background=CurrentTheme.colors.blue3, justify='center', span=4),
+        Grid.Column(Text('Row 2 Column 3'), background=CurrentTheme.colors.blue4, justify='center', span=3),
         padding='10px',
     ),
 )
@@ -138,8 +138,9 @@ The following example shows how `Stack`s can be used with the same content to ac
 For the purpose of demonstration, background colors are added to show where one row/column ends and the other begins.
 
 ```python
-from dara.components import Input, Grid, Stack, Text
-from dara.core.visual.themes import Light
+from dara.components import Grid, Input, Stack, Text
+from dara.core import Variable
+from dara.core.visual.themes import CurrentTheme
 
 Grid(
     Grid.Row(
@@ -152,9 +153,9 @@ Grid(
                 Text('When was your favorite coding language created?'),
                 Input(value=Variable('1991')),
             ),
-            background=Light.colors.blue3,
+            background=CurrentTheme.colors.blue3,
             justify='center',
-            align_items=True,
+            align='center',
             span=8,
             padding='10px',
         ),
@@ -165,7 +166,7 @@ Grid(
                 Text('When was your favorite coding language created?'),
                 Input(value=Variable('1991')),
             ),
-            background=Light.colors.blue4,
+            background=CurrentTheme.colors.blue4,
             justify='center',
             span=4,
             padding='10px',
@@ -185,17 +186,17 @@ For the purpose of demonstration, background colors are added to show where one 
 
 ```python
 from dara.components import Stack, Spacer, Text
-from dara.core.visual.themes import Light
+from dara.core.visual.themes import CurrentTheme
 
 Stack(
     Stack(
         Text('First stack'),
-        background=Light.colors.blue3,
+        background=CurrentTheme.colors.blue3,
     ),
     Spacer(size='25%'),
     Stack(
         Text('Second stack'),
-        background=Light.colors.blue4,
+        background=CurrentTheme.colors.blue4,
     ),
 )
 ```

@@ -2,76 +2,96 @@
 title: Consistent Styling
 ---
 
-You may want to give your app a certain color scheme. Instead of specifying `color` in all your components with a hardcoded string, you should use a theme. This will ensure that you do not forget to add the color anywhere you may want it, and takes away the extra work in doing so. 
+Dara components use the app theme by default. When you need to draw attention to a link, a status, or a secondary
+label, choose a color by what it communicates and the background it appears on.
 
-### App Themes
+## App Themes
 
-Dara provides two pre-built themes: one for light mode and one for dark mode. These themes include a set of default colors that can be applied across your app. Below are the default colors for each theme:
+For Dara's built-in themes, use `CurrentTheme` in component properties and CSS. The browser picks the light or dark
+value when the page changes theme. A value like `Light.colors.grey5` stays fixed even in dark mode.
 
-![Light theme colors](../assets/best-practices/light_theme.png)
-![Dark theme colors](../assets/best-practices/dark_theme.png)
+```python
+from dara.components import Stack, Text
+from dara.core.visual.themes import CurrentTheme
 
-To apply a color from one of these themes to a component, you can use the following approach:
+Stack(
+    Text('Report ready'),
+    Text('Updated 5 minutes ago', color=CurrentTheme.colors.mutedText),
+    background=CurrentTheme.surface,
+)
+```
+
+`CurrentTheme.surface` is the background for a card or panel. Use `CurrentTheme.colors.background` for the page.
+If you use [custom themes](../advanced/custom-themes.md#writing-your-own-theme), build an `AdaptiveTheme` from
+your own pair and use its `colors` and `surface` in the same way.
+
+### Choosing text and icon colors
+
+For a status like “Saved”, use `successText` on a card or a faint tint. If the entire badge is filled with
+`success`, use `successForeground` for the label and icon.
+
+| Where the text or icon appears | Color |
+| --- | --- |
+| Body text on a page or card | `text` |
+| Secondary labels and placeholders | `mutedText` |
+| Links and action icons on a page or card | `primaryText` |
+| Status labels on a page, card, or subtle tint | `successText`, `warningText`, `errorText` |
+| Solid primary or secondary buttons | `primaryForeground`, `secondaryForeground` |
+| Solid status badges | `successForeground`, `warningForeground`, `errorForeground` |
+
+```python
+from dara.components import Stack, Text
+from dara.core.visual.themes import CurrentTheme, tint
+
+colors = CurrentTheme.colors
+Stack(
+    Text('Saved', background=tint(colors.success, 12), color=colors.successText),
+    Text('Saved', background=colors.success, color=colors.successForeground),
+    direction='horizontal',
+)
+```
+
+`tint(colors.success, 12)` mixes 12% of the success color with transparency so the surface shows through.
+For interactive controls, check that the same foreground works on the normal, hover, and pressed fills.
+
+## CSS & Reusable Components
+
+If a label appears on several pages, define a [reusable component](./reusing-components.md) so its colors
+and spacing stay consistent. Use [custom CSS](../advanced/styling-components.md#passing-custom-css) for
+details like the border.
 
 ```python
 from dara.components import Text
-from dara.core.visual.themes.light import Light
+from dara.core.visual.themes import CurrentTheme, tint
 
-Text('Hello World', color=Light.colors.teal)
+
+def WarningLabel(message: str) -> Text:
+    colors = CurrentTheme.colors
+    return Text(
+        message,
+        color=colors.warningText,
+        background=tint(colors.warning, 12),
+        raw_css={'border': f'1px solid {tint(colors.warning, 40)}', 'padding': '0.25rem 0.5rem'},
+    )
 ```
 
-This example applies the `teal` color from the `Light` theme to a `Text` component.
+## Plotting Themes
 
-If you prefer to create a theme tailored to your brand, you can learn how to define your own theme [here](../advanced/custom-themes).
+Dara's `Plotly` component adapts chart text, axes, grid lines, and backgrounds to dark mode in the browser.
+It preserves trace colors and explicit layout choices.
 
-### Plotting Themes
+Python plotting libraries may require a concrete color such as a hex string. For a fixed trace color, use
+`CurrentTheme.light.primary` or `CurrentTheme.dark.primary`. If you already know the displayed scheme,
+`CurrentTheme.palette('dark')` or `CurrentTheme.palette('light')` gives you the corresponding palette.
+`CurrentTheme.colors` contains CSS expressions that the browser resolves.
 
-Plotting components such as `Plotly` and `Bokeh` are unique in that they also can take default themes, this can be done with the following:
+You can also set an app-wide default using a [Plotly template](https://plotly.com/javascript/reference/#layout)
+or a [Bokeh theme](https://docs.bokeh.org/en/latest/docs/reference/themes.html#theme).
+Both functions accept the plotting library's theme dictionary.
 
 ```python
 from dara.components.plotting import set_default_bokeh_theme, set_default_plotly_theme
 
-# provide theme object as expected by bokeh Document, see docs https://docs.bokeh.org/en/2.4.1/docs/reference/document.html#bokeh.document.Document.theme
-set_default_bokeh_theme({...})
-
-set_default_plotly_theme({...})
-```
-
-The `set_default_bokeh_theme` and `set_default_plotly_theme` takes a dictionary representation of the theme that each plotting library takes.
-
-For example, you can use the following default Dara dark theme for Plotly:
-
-```python
-import plotly.express as px
-from dara.components import Plotly, set_default_plotly_theme
-from dara.components.plotting.plotly import dark_theme
-
-
-df = px.data.iris()  # Using built-in Iris dataset
-fig = px.scatter(df, x='sepal_width', y='sepal_length', color='species', title='Iris Dataset Scatter Plot')
-
-
-set_default_plotly_theme(theme=dark_theme)
-Plotly(figure=fig, min_height=500)
-```
-
-You can also modify the default themes for each plotting library by modifying the theme dictionary.
-You can find the documentation for themes in the links below:
-- For [Bokeh](https://docs.bokeh.org/en/latest/docs/reference/themes.html#theme)
-- For [Plotly](https://plotly.com/javascript/reference/#layout)
-
-### CSS & Reusable Components
-
-If you only want to change the color of say, one type of component, you can use the principle of [reusable components](./reusing-components).
-
-```python
-from dara.components import Button
-
-
-def GreenButton(content: str, **kwargs) -> Button:
-    """
-    Displays button in green
-    """
-    kwargs['raw_css'] = {'background-color': '#00FF00'}
-    return Button(content, **kwargs)
+set_default_bokeh_theme({'attrs': {'Axis': {'axis_line_width': 2}}})
+set_default_plotly_theme({'layout': {'font': {'size': 14}}})
 ```

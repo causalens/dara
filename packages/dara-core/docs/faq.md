@@ -37,19 +37,9 @@ The same process applies to plugins, however plugins are just plain functions so
 <details>
 <summary><h3 style={{margin: '0px 0px 0px 0px'}}>How do I customize the appearance of my app?</h3></summary>
 
-You can customize the appearance of your app by setting a specific theme or by changing the appearance of components by adding custom CSS.
-
-
-
-<h4> Components </h4>
-
-The appearance of components can be changed directly through its properties or by passing custom CSS into their `raw_css` property. The [**Customizing Components**](./advanced/styling-components) section shows examples and goes through some basic CSS properties you can use to give your app the right look!
-
-<h4> App Themes </h4>
-
-To set a specific theme you can follow the guide in the [**Themes**](./getting-started/app-building/#themes) section where you can find an example of how to change the theme of your app to dark mode.
-
-You can also give a specific color-way to your entire application. The [** Custom Themes**](./advanced/custom-themes#writing-your-own-theme) section shows examples of how to configure your app with a pre-built theme, along with directing you to a resource on how to make your own themes.
+- To [choose a theme](./getting-started/app-building.md#themes), use `config.set_theme('dark')` for a fixed dark theme or `config.set_theme(default_mode='system')` with `ThemeSwitch()` to let viewers choose.
+- To change the app's colors, fonts, or shadows, [define a custom theme](./advanced/custom-themes.md#writing-your-own-theme).
+- To style individual components, [choose colors that work in both modes](./best-practices/consistent-styling.md) and [apply them with properties or CSS](./advanced/styling-components.md).
 
 </details>
 
