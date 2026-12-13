@@ -35,6 +35,7 @@ export type ColorScheme = 'light' | 'dark';
  * theme respectively. Partial themes arrive from Python with `null` for the colours they leave out.
  */
 export interface ModesConfigTheme {
+    main: SingleVariable<ThemeMode, ThemeModeStore>;
     dark: Partial<DefaultTheme>;
     default_mode: ThemeMode;
     light: Partial<DefaultTheme>;
@@ -221,6 +222,10 @@ export interface QueryParamStore extends PersistenceStore {
 
 export interface BrowserStore extends PersistenceStore {
     __typename: 'BrowserStore';
+}
+
+export interface ThemeModeStore extends PersistenceStore {
+    __typename: '_ThemeModeStore';
 }
 
 export interface PathParamStore extends PersistenceStore {

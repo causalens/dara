@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import type { AtomEffect } from 'recoil';
 
 import type { ColorScheme, ThemeMode } from '@/types/core';
 
@@ -31,66 +32,67 @@ export function useThemeMode(): ThemeModeState {
     return useContext(ThemeModeContext);
 }
 
-function parseMode(value: string | null): ThemeMode | null {
+export function parseMode(value: unknown): ThemeMode | null {
     return value === 'light' || value === 'dark' || value === 'system' ? value : null;
 }
 
-/** Read the viewer's stored mode, falling back to `fallback` when there is none or storage is unavailable. */
-export function readStoredMode(fallback: ThemeMode): ThemeMode {
-    try {
-        return parseMode(window.localStorage.getItem(THEME_MODE_STORAGE_KEY)) ?? fallback;
-    } catch {
-        return fallback;
-    }
+/**
+ * Attach persistence to the variable itself so app actions, resets and ThemeSwitch
+ * share one value. BrowserStore is session-scoped and starts after login.
+ */
+export function themeModeEffect(defaultMode: ThemeMode): AtomEffect<ThemeMode> {
+    return ({ setSelf, onSet, trigger }) => {
+        if (trigger === 'get') {
+            try {
+                const stored = parseMode(window.localStorage.getItem(THEME_MODE_STORAGE_KEY));
+                if (stored) {
+                    setSelf(stored);
+                }
+            } catch {
+                // Storage may be unavailable. The variable still works in memory.
+            }
+        }
+
+        onSet((value) => {
+            const mode = parseMode(value);
+            if (!mode) {
+                setSelf(defaultMode);
+            }
+            try {
+                window.localStorage.setItem(THEME_MODE_STORAGE_KEY, mode ?? defaultMode);
+            } catch {
+                // Keep the current choice for the lifetime of this page.
+            }
+        });
+
+        const onStorage = (event: StorageEvent): void => {
+            if (event.key === THEME_MODE_STORAGE_KEY) {
+                setSelf(parseMode(event.newValue) ?? defaultMode);
+            }
+        };
+        window.addEventListener('storage', onStorage);
+        return () => window.removeEventListener('storage', onStorage);
+    };
 }
 
-function writeStoredMode(mode: ThemeMode): void {
-    try {
-        window.localStorage.setItem(THEME_MODE_STORAGE_KEY, mode);
-    } catch {
-        // Private browsing or blocked storage: the choice lasts until reload
-    }
+function subscribeToSystem(onChange: () => void): () => void {
+    const media = window.matchMedia?.(DARK_QUERY);
+    media?.addEventListener('change', onChange);
+    return () => media?.removeEventListener('change', onChange);
 }
 
 function systemScheme(): ColorScheme {
     return window.matchMedia?.(DARK_QUERY).matches ? 'dark' : 'light';
 }
 
-/**
- * Hold the viewer's mode: starts from storage (or `defaultMode`), persists changes, and follows changes made in other
- * tabs. Returns the mode, the scheme it resolves to (following the OS for `system`), and a setter.
- */
-export function useStoredThemeMode(defaultMode: ThemeMode): [ThemeMode, ColorScheme, (mode: ThemeMode) => void] {
-    const [mode, setModeState] = useState<ThemeMode>(() => readStoredMode(defaultMode));
-    const [system, setSystem] = useState<ColorScheme>(systemScheme);
+const noSubscription = (): (() => void) => () => {};
 
-    useEffect(() => {
-        const media = window.matchMedia?.(DARK_QUERY);
-        if (!media) {
-            return undefined;
-        }
-        const sync = (): void => setSystem(media.matches ? 'dark' : 'light');
-        sync();
-        media.addEventListener('change', sync);
-        return () => media.removeEventListener('change', sync);
-    }, []);
-
-    useEffect(() => {
-        const onStorage = (event: StorageEvent): void => {
-            if (event.key === THEME_MODE_STORAGE_KEY) {
-                setModeState(parseMode(event.newValue) ?? defaultMode);
-            }
-        };
-        window.addEventListener('storage', onStorage);
-        return () => window.removeEventListener('storage', onStorage);
-    }, [defaultMode]);
-
-    const setMode = useCallback((next: ThemeMode) => {
-        writeStoredMode(next);
-        setModeState(next);
-    }, []);
-
-    return [mode, mode === 'system' ? system : mode, setMode];
+/** OS changes affect the rendered scheme without overwriting the selected mode. */
+export function useColorScheme(mode: ThemeMode): ColorScheme {
+    return useSyncExternalStore(
+        mode === 'system' ? subscribeToSystem : noSubscription,
+        mode === 'system' ? systemScheme : () => mode
+    );
 }
 
 /**

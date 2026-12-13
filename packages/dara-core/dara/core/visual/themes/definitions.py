@@ -15,10 +15,14 @@ See the License for the specific language governing permissions and
 limitations under the License.
 """
 
-from typing import Literal
+from typing import Literal, Self
+
+from pydantic import Field, model_validator
 
 from dara.core.base_definitions import DaraBaseModel as BaseModel
 from dara.core.interactivity.client_variable import ClientVariable
+from dara.core.interactivity.plain_variable import Variable
+from dara.core.persistence import PersistenceStore
 
 
 class ThemeColors(BaseModel):
@@ -129,6 +133,13 @@ ColorScheme = Literal['light', 'dark']
 """The colour scheme a page is showing."""
 
 
+class _ThemeModeStore(PersistenceStore):
+    """Browser preference shared across sessions and available before login."""
+
+    async def init(self, variable: Variable):
+        pass
+
+
 class ThemeModes(BaseModel):
     """
     A light and a dark theme that the person viewing the app can switch between.
@@ -145,3 +156,16 @@ class ThemeModes(BaseModel):
     """Theme used in dark mode; colours it leaves out come from `Dark`."""
     default_mode: ThemeMode
     """Mode used until the person picks one."""
+    main: Variable = Field(default_factory=lambda data: Variable(data['default_mode']))
+    """The selected mode. Actions and the built-in switch write to the same variable."""
+
+    @model_validator(mode='after')
+    def bind_mode(self) -> Self:
+        if self.main.nested or not isinstance(self.main.default, str) or self.main.default != self.default_mode:
+            raise ValueError('A theme mode needs a plain Variable whose initial value matches default_mode')
+        if self.main.store is None:
+            # Keep the UID shared with app actions without mutating the caller's Variable.
+            self.main = self.main.model_copy(update={'store': _ThemeModeStore()})
+        elif not isinstance(self.main.store, _ThemeModeStore):
+            raise ValueError('Theme mode already persists across sessions. Pass a Variable without a store.')
+        return self

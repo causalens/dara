@@ -165,6 +165,37 @@ With `theme_switch=True`, `TopBarFrame` keeps the menu, Dara credit, switch and 
 horizontally when space is tight. If viewers routinely need to scroll to find a page, group related routes or use
 `SideBarFrame` for a longer menu.
 
+### Sharing the mode with app actions
+
+The switch reads and writes a Dara `Variable`. With `default_mode='system'`, Dara creates that variable for you.
+Pass your own variable to let other components or actions read and change the selection.
+
+```python
+from dara.components import Button, Stack, Text
+from dara.core import ThemeSwitch, Variable
+from dara.core.visual.themes import Dark, Light
+
+mode = Variable('system')
+config.set_theme(main_theme=mode, light=Light, dark=Dark)
+
+
+def Appearance():
+    return Stack(
+        ThemeSwitch(),
+        Text(mode),
+        Button('Follow system', onclick=mode.update('system')),
+    )
+```
+
+The variable holds the viewer's choice. If the OS changes from light to dark while System is selected,
+the page switches to dark and `Text(mode)` still shows `system`. Use `CurrentTheme` for colours that follow
+the displayed scheme. The browser saves the selection across logins, so use a plain variable without
+a separate persistence store. Its initial value supplies the default when there is no saved choice.
+
+A variable starting at `'system'` enables switching on its own. For an initial `'light'` or `'dark'`, also pass
+a theme pair or a matching `default_mode`. Existing calls that pass only a light, dark or custom theme
+variable keep their app-controlled behaviour.
+
 ### Colours in Python-built styles
 
 Styles built in Python with values such as `Light.colors.grey5` are fixed hex and stay light when the viewer switches to dark.

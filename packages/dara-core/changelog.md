@@ -4,6 +4,7 @@ title: Changelog
 
 ## NEXT
 
+- `ThemeSwitch` and app actions can share a mode variable. Pass `main_theme=Variable('system')` to `set_theme` with an optional light and dark pair, or let `default_mode` create the variable for you.
 - Added `mutedText`, `primaryText`, `errorText`, `successText` and `warningText` for labels and icons on neutral surfaces and subtle tints. Dark primary buttons keep white labels readable on hover and press.
 - Added switchable light and dark modes: `config.set_theme(light=..., dark=..., default_mode='light' | 'dark' | 'system')`. The root resolves the mode for every route, follows the OS in `'system'` mode, remembers the viewer's choice, sets `color-scheme` and `data-theme` on `<html>`, and applies them from an inline script before the app loads. Apps that do not opt in are unchanged and stay light.
 - Added a `ThemeSwitch` component (Light / System / Dark) and a `theme_switch` option on `SideBarFrame` and `TopBarFrame`. With the sidebar switch enabled, Theme and Logout share a footer styled to match the navigation. The top bar keeps the navigation, credit, switch and Logout in one row.

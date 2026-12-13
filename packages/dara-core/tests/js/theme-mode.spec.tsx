@@ -2,21 +2,22 @@ import { act, fireEvent, render, renderHook, screen } from '@testing-library/rea
 import { getContrast, mix } from 'polished';
 import { type ReactNode, useMemo } from 'react';
 
-import { ThemeProvider, darkTheme, theme } from '@darajs/styled-components';
+import { ThemeProvider, darkTheme, theme, useTheme } from '@darajs/styled-components';
 
 import SideBarFrame from '../../js/components/side-bar-frame';
 import ThemeSwitch from '../../js/components/theme-switch';
 import TopBarFrame from '../../js/components/top-bar-frame';
+import { useVariable } from '../../js/shared/interactivity';
+import { StyleRoot } from '../../js/shared/root/unauthenticated-root';
 import {
     THEME_CHANGING_ATTRIBUTE,
     THEME_MODE_STORAGE_KEY,
     type ThemeModeState,
     ThemeModeContext,
     useDocumentScheme,
-    useStoredThemeMode,
 } from '../../js/shared/theme/theme-mode';
 import resolveTheme from '../../js/shared/utils/resolve-theme';
-import type { ThemeMode } from '../../js/types';
+import type { ModesConfigTheme, SingleVariable, ThemeMode } from '../../js/types';
 import { Wrapper } from './utils';
 
 /** A controllable `prefers-color-scheme: dark` media query */
@@ -103,36 +104,96 @@ describe('resolveTheme', () => {
     });
 });
 
-describe('useStoredThemeMode', () => {
+function ModeConsumer({ variable }: { variable: SingleVariable<ThemeMode> }): JSX.Element {
+    const [value, setValue] = useVariable(variable);
+    const { themeType } = useTheme();
+    return (
+        <button type="button" onClick={() => setValue('dark')}>
+            {value}/{themeType}
+        </button>
+    );
+}
+
+function renderModes(uid: string, initial: ThemeMode): void {
+    const variable: SingleVariable<ThemeMode> = { __typename: 'Variable', uid, default: initial, nested: [] };
+    const config: ModesConfigTheme = {
+        main: { ...variable, store: { __typename: '_ThemeModeStore' } },
+        default_mode: initial,
+        light: theme,
+        dark: darkTheme,
+    };
+    render(
+        <Wrapper>
+            <StyleRoot configTheme={config}>
+                <ThemeSwitch />
+                <ModeConsumer variable={variable} />
+            </StyleRoot>
+        </Wrapper>
+    );
+}
+
+describe('theme variable', () => {
     beforeEach(() => {
         window.localStorage.clear();
     });
 
-    it('starts from the default mode and follows the OS for system', () => {
+    it('keeps System selected when the OS changes and shares updates with other consumers', () => {
         const system = mockSystemScheme(false);
-        const { result } = renderHook(() => useStoredThemeMode('system'));
-        expect(result.current.slice(0, 2)).toEqual(['system', 'light']);
-
+        renderModes('mode-bidirectional', 'system');
+        expect(screen.getByText('system/light')).toBeVisible();
         act(() => system.setDark(true));
-        expect(result.current.slice(0, 2)).toEqual(['system', 'dark']);
-    });
+        expect(screen.getByText('system/dark')).toBeVisible();
+        expect(window.localStorage.getItem(THEME_MODE_STORAGE_KEY)).toBeNull();
 
-    it('prefers the stored mode and persists changes', () => {
-        mockSystemScheme(true);
-        window.localStorage.setItem(THEME_MODE_STORAGE_KEY, 'light');
-        const { result } = renderHook(() => useStoredThemeMode('system'));
-        expect(result.current.slice(0, 2)).toEqual(['light', 'light']);
-
-        act(() => result.current[2]('dark'));
-        expect(result.current.slice(0, 2)).toEqual(['dark', 'dark']);
+        fireEvent.click(screen.getByText('system/dark'));
+        expect(screen.getByRole('radio', { name: 'Dark' })).toHaveAttribute('aria-checked', 'true');
         expect(window.localStorage.getItem(THEME_MODE_STORAGE_KEY)).toBe('dark');
+        act(() => system.setDark(false));
+        expect(screen.getByText('dark/dark')).toBeVisible();
+
+        fireEvent.click(screen.getByRole('radio', { name: 'System' }));
+        expect(screen.getByText('system/light')).toBeVisible();
+        expect(window.localStorage.getItem(THEME_MODE_STORAGE_KEY)).toBe('system');
     });
 
-    it('ignores a stored value that is not a mode', () => {
-        mockSystemScheme(false);
+    it('loads the stored preference before rendering and syncs changes from other tabs', () => {
+        window.localStorage.setItem(THEME_MODE_STORAGE_KEY, 'light');
+        renderModes('mode-stored', 'dark');
+        expect(screen.getByText('light/light')).toBeVisible();
+        act(() => {
+            window.dispatchEvent(new StorageEvent('storage', { key: THEME_MODE_STORAGE_KEY, newValue: 'dark' }));
+        });
+        expect(screen.getByText('dark/dark')).toBeVisible();
+        expect(document.documentElement.dataset.theme).toBe('dark');
+    });
+
+    it('ignores an invalid stored preference', () => {
         window.localStorage.setItem(THEME_MODE_STORAGE_KEY, 'sepia');
-        const { result } = renderHook(() => useStoredThemeMode('dark'));
-        expect(result.current[0]).toBe('dark');
+        renderModes('mode-invalid', 'dark');
+        expect(screen.getByText('dark/dark')).toBeVisible();
+    });
+
+    it('keeps legacy variables independent of stored preferences and the OS', () => {
+        mockSystemScheme(true);
+        window.localStorage.setItem(THEME_MODE_STORAGE_KEY, 'system');
+        const variable: SingleVariable<'light' | 'dark'> = {
+            __typename: 'Variable',
+            default: 'light',
+            uid: 'legacy-theme',
+            nested: [],
+        };
+        render(
+            <Wrapper>
+                <StyleRoot configTheme={{ main: variable }}>
+                    <ThemeSwitch />
+                    <ModeConsumer variable={variable} />
+                </StyleRoot>
+            </Wrapper>
+        );
+        expect(screen.queryByRole('radiogroup')).toBeNull();
+        fireEvent.click(screen.getByText('light/light'));
+        expect(screen.getByText('dark/dark')).toBeVisible();
+        expect(window.localStorage.getItem(THEME_MODE_STORAGE_KEY)).toBe('system');
     });
 });
 

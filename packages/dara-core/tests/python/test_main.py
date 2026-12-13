@@ -795,6 +795,9 @@ async def test_theme_bootstrap_script(monkeypatch: pytest.MonkeyPatch, with_mode
 
     if with_modes:
         assert parser.dara_data['theme']['default_mode'] == 'system'
+        assert parser.dara_data['theme']['main']['__typename'] == 'Variable'
+        assert parser.dara_data['theme']['main']['default'] == 'system'
+        assert parser.dara_data['theme']['main']['store']['__typename'] == '_ThemeModeStore'
         assert parser.dara_data['theme']['dark']['themeType'] == 'dark'
         assert '"key": "dara-theme-mode"' in response.text
         assert '"defaultMode": "system"' in response.text

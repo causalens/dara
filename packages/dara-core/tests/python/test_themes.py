@@ -2,7 +2,9 @@ import json
 
 import pytest
 
+from dara.core import Variable
 from dara.core.configuration import ConfigurationBuilder
+from dara.core.persistence import BrowserStore
 from dara.core.visual.themes import (
     AdaptiveTheme,
     BaseTheme,
@@ -95,15 +97,63 @@ def test_set_theme_defaults_to_a_single_light_theme():
 def test_set_theme_modes():
     config = ConfigurationBuilder()
     config.set_theme(default_mode='system')
-    assert config.theme == ThemeModes(light=Light, dark=Dark, default_mode='system')
+    assert isinstance(config.theme, ThemeModes)
+    assert config.theme.main.default == config.theme.default_mode == 'system'
+    assert config.theme.light == Light
+    assert config.theme.dark == Dark
+    uid = config.theme.main.uid
 
     custom = ThemeDef(colors=ThemeColors(primary='#000000'))
     config.set_theme(dark=custom)
-    assert config.theme == ThemeModes(light=Light, dark=custom, default_mode='system')
+    assert config.theme.main.uid == uid
+    assert config.theme.main.default == 'system'
+    assert config.theme.dark == custom
+    config.set_theme(default_mode='dark')
+    assert config.theme.main.uid == uid
+    assert config.theme.main.default == 'dark'
 
     config = ConfigurationBuilder()
     config.set_theme(light=custom)
-    assert config.theme == ThemeModes(light=custom, dark=Dark, default_mode='light')
+    assert isinstance(config.theme, ThemeModes)
+    assert config.theme.main.default == 'light'
+    assert config.theme.dark == Dark
+    assert config.theme.light == custom
+
+
+@pytest.mark.parametrize('initial', ['light', 'dark', 'system'])
+def test_set_theme_variable(initial):
+    config = ConfigurationBuilder()
+    mode = Variable(initial)
+    config.set_theme(main_theme=mode, light=Light, dark=Dark)
+    assert isinstance(config.theme, ThemeModes)
+    assert config.theme.default_mode == initial
+    assert mode.store is None
+    data = config.theme.model_dump()
+    assert data['main'] == {**mode.model_dump(), 'store': {'__typename': '_ThemeModeStore'}}
+    assert data['main']['uid'] == mode.uid
+    assert f'"defaultMode": "{initial}"' in theme_bootstrap_script(config.theme)
+
+
+def test_system_variable_opts_in_but_legacy_variables_remain_app_controlled():
+    config = ConfigurationBuilder()
+    config.set_theme(main_theme=Variable('system'))
+    assert isinstance(config.theme, ThemeModes)
+    for initial in ('light', 'dark', Light):
+        variable = Variable(initial)
+        config.set_theme(main_theme=variable)
+        assert isinstance(config.theme, BaseTheme)
+        assert config.theme.main is variable
+        assert theme_bootstrap_script(config.theme) == ''
+
+
+def test_mode_requires_one_writable_preference():
+    config = ConfigurationBuilder()
+    with pytest.raises(ValueError, match='default_mode'):
+        config.set_theme(main_theme=Variable('light'), default_mode='dark')
+    with pytest.raises(ValueError, match='without a store'):
+        config.set_theme(main_theme=Variable('light', store=BrowserStore()), dark=Dark)
+    with pytest.raises(ValueError, match='default_mode'):
+        config.set_theme(main_theme=Variable('sepia'), light=Light)
 
 
 def test_set_theme_rejects_mixed_styles():

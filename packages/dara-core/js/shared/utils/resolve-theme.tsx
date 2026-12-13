@@ -3,7 +3,7 @@ import omitBy from 'lodash/omitBy';
 
 import { type DefaultTheme, darkTheme, theme } from '@darajs/styled-components';
 
-function isTheme(configTheme: string | DefaultTheme): configTheme is DefaultTheme {
+function isTheme(configTheme: string | Partial<DefaultTheme>): configTheme is Partial<DefaultTheme> {
     return typeof configTheme !== 'string';
 }
 
@@ -14,7 +14,7 @@ function isTheme(configTheme: string | DefaultTheme): configTheme is DefaultThem
  * @param configTheme - the config theme structure of the app
  */
 export default function resolveTheme(
-    configTheme: 'light' | 'dark' | DefaultTheme | undefined,
+    configTheme: 'light' | 'dark' | Partial<DefaultTheme> | undefined,
     baseTheme?: 'light' | 'dark'
 ): DefaultTheme {
     if (!configTheme || configTheme === 'light') {
