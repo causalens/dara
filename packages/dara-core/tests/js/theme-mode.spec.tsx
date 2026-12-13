@@ -1,5 +1,5 @@
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
-import { getContrast } from 'polished';
+import { getContrast, mix } from 'polished';
 import { type ReactNode, useMemo } from 'react';
 
 import { ThemeProvider, darkTheme, theme } from '@darajs/styled-components';
@@ -48,7 +48,43 @@ describe('resolveTheme', () => {
     const fills = ['primary', 'secondary', 'error', 'success', 'warning'] as const;
     it.each(fills)('keeps text legible on the default dark %s fill', (role) => {
         const { colors } = darkTheme;
-        expect(getContrast(colors[role], colors[`${role}Foreground`])).toBeGreaterThanOrEqual(4.5);
+        for (const state of ['', 'Hover', 'Down'] as const) {
+            expect(getContrast(colors[`${role}${state}`], colors[`${role}Foreground`])).toBeGreaterThanOrEqual(4.5);
+        }
+    });
+
+    it.each(['primary', 'error', 'success', 'warning'] as const)(
+        'keeps %s labels legible on dark surfaces and tints',
+        (role) => {
+            const { colors } = darkTheme;
+            const label = colors[`${role}Text`];
+            for (const surface of [colors.background, colors.blue1, colors.grey1]) {
+                expect(getContrast(label, surface)).toBeGreaterThanOrEqual(4.5);
+                expect(getContrast(label, mix(0.12, colors[role], surface))).toBeGreaterThanOrEqual(4.5);
+            }
+        }
+    );
+
+    it('keeps dark placeholders legible at rest and on the brighter hover surface', () => {
+        const { colors } = darkTheme;
+        expect(getContrast(colors.mutedText, colors.grey1)).toBeGreaterThanOrEqual(4.5);
+        expect(getContrast(colors.grey5, colors.grey2)).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('resolves missing text roles from custom accents while preserving explicit choices', () => {
+        const colors = {
+            primary: '#123456',
+            grey4: '#BCBCBC',
+            error: '#654321',
+            errorText: '#FFADAD',
+            primaryText: null,
+        };
+        const resolved = resolveTheme({ colors } as any, 'dark').colors;
+        expect(resolved.primaryText).toBe(colors.primary);
+        expect(resolved.mutedText).toBe(colors.grey4);
+        expect(resolved.errorText).toBe(colors.errorText);
+        expect(resolved.successText).toBe(darkTheme.colors.successText);
+        expect(resolved.primaryForeground).toBe(darkTheme.colors.primaryForeground);
     });
 
     it.each(fills)('resolves legacy and explicit %s foregrounds', (role) => {

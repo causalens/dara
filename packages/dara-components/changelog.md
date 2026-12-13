@@ -4,6 +4,7 @@ title: Changelog
 
 ## NEXT
 
+- Improved dark theme contrast for links, card subtitles, upload feedback and table comparisons.
 - `Plotly` restyles chart text, grid, axes, legend, mode bar and background for dark themes in the browser, leaving trace colours alone.
 - `Code` follows the app's dark theme when no `theme` is set.
 

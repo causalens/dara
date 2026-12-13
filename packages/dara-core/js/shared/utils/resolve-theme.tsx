@@ -29,7 +29,15 @@ export default function resolveTheme(
         const original: DefaultTheme = baseTheme === 'dark' ? darkTheme : theme;
         const colors = omitBy(configTheme.colors, isNull) as Partial<DefaultTheme['colors']>;
 
-        // Match Palette.from_theme for older custom themes that styled filled controls via blue1.
+        // Match Palette.from_theme. Legacy themes used the accent itself for text.
+        for (const role of ['primary', 'error', 'success', 'warning'] as const) {
+            if (colors[role] !== undefined && colors[role] !== original.colors[role]) {
+                colors[`${role}Text`] ??= colors[role];
+            }
+        }
+        if (colors.grey4 !== undefined && colors.grey4 !== original.colors.grey4) {
+            colors.mutedText ??= colors.grey4;
+        }
         if (colors.blue1) {
             colors.secondaryForeground ??= colors.blue1;
             if (baseTheme !== 'dark') {

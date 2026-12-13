@@ -21,6 +21,7 @@ import styled from '@darajs/styled-components';
 import { useIME } from '@darajs/ui-utils';
 
 import { Key } from '../constants';
+import { fieldStyles } from '../shared/field-styles';
 import { type InteractiveComponentProps } from '../types';
 
 interface PrimaryInputProps {
@@ -59,6 +60,8 @@ const PrimaryInput = styled.input<PrimaryInputProps>`
     ::placeholder {
         font-style: italic;
     }
+
+    ${fieldStyles}
 `;
 
 const InputWrapper = styled.div`
@@ -70,7 +73,7 @@ const InputWrapper = styled.div`
 export const ErrorMessage = styled.span`
     margin-left: 1rem;
     font-size: 0.75rem;
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
 `;
 
 export interface InputProps

@@ -4,6 +4,7 @@ title: Changelog
 
 ## NEXT
 
+- Improved dark theme contrast for field placeholders, focus rings, tabs, button bars, filter icons and status labels. Active table filters also have a visible outline.
 - Outlined buttons in dark mode have a subtle fill and neutral border, with brighter primary and error labels.
 - Filled controls, error tooltips and progress bars use the foreground colour for their respective fills. Progress bars follow the active theme and choose a contrasting label for custom hex colours.
 - `CodeViewer` follows a dark app theme with a recessed panel and GitHub-dark token colours when no `codeTheme` is set; explicit `codeTheme` values keep their look.

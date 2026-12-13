@@ -57,7 +57,7 @@ export const CustomMarkdownWrapper = styled.div`
     }
 
     a {
-        color: ${(props) => props.theme.colors.primary};
+        color: ${(props) => props.theme.colors.primaryText};
         word-break: normal;
         overflow-wrap: anywhere;
     }
@@ -227,7 +227,7 @@ export const CustomMarkdownWrapper = styled.div`
     }
 
     ul > li::marker {
-        color: ${(props) => props.theme.colors.grey4};
+        color: ${(props) => props.theme.colors.mutedText};
     }
 
     hr {

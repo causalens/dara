@@ -33,15 +33,21 @@ const StyledA = injectCss(styled.a<DefaultTheme>`
     }
 
     :link {
-        color: ${(props) => props.theme.colors.primary};
+        color: ${(props) => props.theme.colors.primaryText};
     }
 
     :hover {
-        color: ${(props) => props.theme.colors.primaryHover};
+        color: ${({ theme }) =>
+            theme.themeType === 'dark'
+                ? `color-mix(in srgb, ${theme.colors.primaryText}, ${theme.colors.text} 15%)`
+                : theme.colors.primaryHover};
     }
 
     :active {
-        color: ${(props) => props.theme.colors.primaryDown};
+        color: ${({ theme }) =>
+            theme.themeType === 'dark'
+                ? `color-mix(in srgb, ${theme.colors.primaryText}, ${theme.colors.text} 30%)`
+                : theme.colors.primaryDown};
     }
 `);
 

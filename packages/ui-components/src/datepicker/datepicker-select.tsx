@@ -31,6 +31,7 @@ import ReactDOM from 'react-dom';
 import styled from '@darajs/styled-components';
 
 import DropdownList from '../shared/dropdown-list';
+import { fieldStyles } from '../shared/field-styles';
 import Tooltip from '../tooltip/tooltip';
 import { type InteractiveComponentProps, type Item } from '../types';
 import { Chevron } from '../utils';
@@ -75,6 +76,8 @@ const Wrapper = styled.div<WrapperProps>`
             border: 1px solid ${props.theme.colors.grey1};
         `;
     }}
+
+    ${fieldStyles}
 `;
 
 const SelectButton = styled.button`

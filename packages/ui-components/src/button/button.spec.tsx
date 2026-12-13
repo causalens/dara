@@ -13,6 +13,21 @@ const colors = {
 };
 
 describe('button foregrounds', () => {
+    it('uses the accent text on an unselected dark button and the foreground on a solid fill', () => {
+        const { getByText } = render(
+            <ThemeProvider theme={darkTheme}>
+                <ButtonBar
+                    items={[
+                        { label: 'Day', value: 'd' },
+                        { label: 'Week', value: 'w' },
+                    ]}
+                />
+            </ThemeProvider>
+        );
+        expect(getByText('Day')).toHaveStyle({ color: darkTheme.colors.primaryForeground });
+        expect(getByText('Week')).toHaveStyle({ color: darkTheme.colors.primaryText });
+    });
+
     it.each(['primary', 'secondary', 'error'] as const)('pairs the %s fill with its own foreground', (role) => {
         const { getByRole } = render(
             <ThemeProvider theme={{ ...theme, colors }}>
@@ -40,6 +55,17 @@ describe('button foregrounds', () => {
 });
 
 describe('outlined buttons', () => {
+    it.each(['primary', 'error'] as const)('uses %s text on a dark outline', (role) => {
+        const { getByRole } = render(
+            <ThemeProvider theme={darkTheme}>
+                <Button styling={role} outline>
+                    Action
+                </Button>
+            </ThemeProvider>
+        );
+        expect(getByRole('button')).toHaveStyle({ color: darkTheme.colors[`${role}Text`] });
+    });
+
     it.each(['primary', 'secondary', 'error', 'plain'] as const)('gives %s a subtle dark surface', (styling) => {
         const { getByRole } = render(
             <ThemeProvider theme={darkTheme}>

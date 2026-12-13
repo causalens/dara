@@ -14,7 +14,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { transparentize } from 'polished';
 import { useCallback, useEffect, useState } from 'react';
 
 import styled, { type DefaultTheme } from '@darajs/styled-components';
@@ -49,80 +48,43 @@ interface PrimaryButtonProps {
 // Prevents the enabled prop being added to the dom element
 const shouldForwardProp = (prop: any): boolean => !['selected'].includes(prop);
 
-/**
- * Gets style for default button
- *
- * @param buttonColor background color for button
- * @param selectedTextColor text color of the selected button, drawn on `buttonColor`
- * @param disabled whether button is disabled
- * @param theme the current theme being used by the app
- */
 function getButtonStyle(
-    buttonColor: string,
-    selectedTextColor: string,
+    role: 'primary' | 'secondary',
     disabled: boolean | undefined,
     selected: boolean,
     theme: DefaultTheme
 ): string {
-    let color = buttonColor;
-    let backgroundColor = 'transparent';
-    if (selected) {
-        color = selectedTextColor;
-        backgroundColor = buttonColor;
-    }
-    if (disabled) {
-        color = theme.colors.grey2;
-        backgroundColor = theme.colors.blue1;
-    }
-    if (disabled && selected) {
-        color = theme.colors.blue1;
-        backgroundColor = theme.colors.grey2;
-    }
+    const { colors } = theme;
+    const accent = colors[role];
+    const label = role === 'primary' ? colors.primaryText : colors.secondary;
+    const foreground = disabled ? colors.blue1 : colors[`${role}Foreground`];
+    const fill = disabled ? colors.grey2 : accent;
+    const dark = theme.themeType === 'dark';
 
     return `
-    flex: 1 1 auto;
+        flex: 1 1 auto;
+        margin: 0;
+        border-radius: 0;
+        height: 100%;
+        color: ${selected ? foreground : disabled ? colors.grey2 : label};
+        background-color: ${selected ? fill : disabled ? colors.blue1 : 'transparent'};
 
-    margin: 0px;
-
-    color: ${color};
-
-    background-color: ${backgroundColor};
-    border-radius: 0px;
-    height: 100%;
-
-    ${
-        !selected &&
-        (theme.themeType === 'dark'
-            ? `
-        :hover:not(:disabled) {
-            background-color: ${transparentize(0.8, buttonColor)};
+        :hover:not(:disabled):not([aria-selected="true"]) {
+            background-color: color-mix(in srgb, ${accent} 10%, transparent);
         }
 
-
-        :active:not(:disabled) {
-            background-color: ${transparentize(0.6, buttonColor)};
+        :active:not(:disabled):not([aria-selected="true"]) {
+            background-color: color-mix(in srgb, ${accent} ${dark ? 16 : 20}%, transparent);
         }
-    `
-            : `
-        :hover:not(:disabled) {
-            background-color: ${transparentize(0.9, buttonColor)};
-        }
-
-
-        :active:not(:disabled) {
-            background-color: ${transparentize(0.8, buttonColor)};
-        }
-    `)
-    }
     `;
 }
 
 const PrimaryButton = styled(BaseButton).withConfig({ shouldForwardProp })<PrimaryButtonProps>`
-    ${(props) => getButtonStyle(props.theme.colors.primary, props.theme.colors.primaryForeground, props.disabled, props.selected, props.theme)}
+    ${(props) => getButtonStyle('primary', props.disabled, props.selected, props.theme)}
 `;
 
 const SecondaryButton = styled(BaseButton).withConfig({ shouldForwardProp })<PrimaryButtonProps>`
-    ${(props) => getButtonStyle(props.theme.colors.secondary, props.theme.colors.secondaryForeground, props.disabled, props.selected, props.theme)}
+    ${(props) => getButtonStyle('secondary', props.disabled, props.selected, props.theme)}
 `;
 
 export interface ButtonProps extends InteractiveComponentProps<Item> {

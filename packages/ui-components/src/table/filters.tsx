@@ -29,7 +29,6 @@ import {
 import { faFilter } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { isAfter, isBefore, isEqual, isWithinInterval, parseISO } from 'date-fns';
-import { transparentize } from 'polished';
 import { useMemo, useRef, useState } from 'react';
 import { type FilterProps, type HeaderGroup, type Row } from 'react-table';
 
@@ -42,14 +41,15 @@ import { type Item } from '../types';
 
 const FilterIcon = styled(FontAwesomeIcon)<{ $hasFilter: boolean }>`
     cursor: pointer;
-    color: ${(props) => (props.$hasFilter ? props.theme.colors.primary : props.theme.colors.grey3)};
+    color: ${({ theme, $hasFilter }) => {
+        if ($hasFilter) {
+            return theme.colors.primaryText;
+        }
+        return theme.themeType === 'dark' ? theme.colors.mutedText : theme.colors.grey3;
+    }};
 `;
 
-interface HeaderIconWrapperProp {
-    hasFilter?: boolean;
-}
-
-export const HeaderIconWrapper = styled.div<HeaderIconWrapperProp>`
+export const HeaderIconWrapper = styled.div<{ $hasFilter?: boolean }>`
     display: flex;
     align-items: center;
     justify-content: center;
@@ -58,16 +58,15 @@ export const HeaderIconWrapper = styled.div<HeaderIconWrapperProp>`
     height: 1.5rem;
     border-radius: 0.25rem;
 
-    :hover {
-        background-color: ${(props) => transparentize(0.9, props.theme.colors.primaryHover)};
+    ${({ theme, $hasFilter }) =>
+        $hasFilter && theme.themeType === 'dark' && `box-shadow: inset 0 0 0 1px ${theme.colors.primaryText};`}
 
-        svg {
-            color: ${(props) => (props.hasFilter ? props.theme.colors.primary : props.theme.colors.grey3)};
-        }
+    :hover {
+        background-color: color-mix(in srgb, ${(props) => props.theme.colors.primaryHover} 10%, transparent);
     }
 
     :active {
-        background-color: ${(props) => transparentize(0.8, props.theme.colors.primaryDown)};
+        background-color: color-mix(in srgb, ${(props) => props.theme.colors.primaryDown} 20%, transparent);
     }
 `;
 
@@ -312,7 +311,7 @@ export function FilterContainer(props: FilterContainerProps): JSX.Element {
     return (
         <>
             <span ref={refs.setReference} {...getReferenceProps()}>
-                <HeaderIconWrapper hasFilter={hasFilter}>
+                <HeaderIconWrapper $hasFilter={hasFilter}>
                     <FilterIcon $hasFilter={hasFilter} icon={faFilter} />
                 </HeaderIconWrapper>
             </span>

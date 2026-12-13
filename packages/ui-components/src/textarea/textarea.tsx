@@ -20,6 +20,7 @@ import styled from '@darajs/styled-components';
 import { useIME } from '@darajs/ui-utils';
 
 import { Key } from '../constants';
+import { fieldStyles } from '../shared/field-styles';
 import { type InteractiveComponentProps } from '../types';
 
 const ErrorMessage = styled.span`
@@ -29,7 +30,7 @@ const ErrorMessage = styled.span`
     padding-left: 1rem;
 
     font-size: 0.75rem;
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
 `;
 
 interface PrimaryTextAreaProps {
@@ -73,6 +74,8 @@ const PrimaryTextArea = styled.textarea<PrimaryTextAreaProps>`
     ::placeholder {
         font-style: italic;
     }
+
+    ${fieldStyles}
 `;
 
 export interface TextAreaProps extends InteractiveComponentProps<string> {

@@ -28,7 +28,7 @@ const status = {
 };
 
 const StyledCheck = styled(Check)`
-    color: ${(props) => props.theme.colors.success};
+    color: ${(props) => props.theme.colors.successText};
 `;
 
 const Heading = styled.h2`
@@ -154,7 +154,7 @@ function UploadDropzone(props: DropzoneProps): JSX.Element {
     if (currentStatus === status.FAILED) {
         return (
             <StyledCenter $rawCss={css} style={style}>
-                <span style={{ color: theme.colors.error, textAlign: 'center' }}>{errorMessage}</span>
+                <span style={{ color: theme.colors.errorText, textAlign: 'center' }}>{errorMessage}</span>
                 <Heading>Upload Failed</Heading>
                 <Button onClick={onReset} styling="ghost">
                     Upload Again

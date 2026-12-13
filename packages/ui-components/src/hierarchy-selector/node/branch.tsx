@@ -59,7 +59,7 @@ export const Cell = styled.span<CellProps>`
     font-weight: ${(props) => (props.isLeaf ? 300 : 400)};
     color: ${(props) => {
         if (props.selected) {
-            return props.theme.colors.primary;
+            return props.theme.colors.primaryText;
         }
         return props.isLeaf ? props.theme.colors.grey6 : props.theme.colors.grey5;
     }};
@@ -70,7 +70,7 @@ export const CircleIcon = styled(Circle)<CellProps>`
     height: 0.5rem;
     margin-right: 0.4rem;
 
-    color: ${(props) => (props.selected ? props.theme.colors.primary : props.theme.colors.grey6)};
+    color: ${(props) => (props.selected ? props.theme.colors.primaryText : props.theme.colors.grey6)};
     vertical-align: middle;
 `;
 

@@ -27,12 +27,14 @@ import styled, {
 interface Theme {
     colors: {
         primary: string;
+        primaryText: string;
         primaryForeground: string;
         primaryHover: string;
         primaryDown: string;
 
         background: string;
         text: string;
+        mutedText: string;
 
         grey1: string;
         grey2: string;
@@ -57,6 +59,7 @@ interface Theme {
         chestnut: string;
 
         error: string;
+        errorText: string;
         errorForeground: string;
         errorHover: string;
         errorDown: string;
@@ -67,11 +70,13 @@ interface Theme {
         secondaryDown: string;
 
         success: string;
+        successText: string;
         successForeground: string;
         successHover: string;
         successDown: string;
 
         warning: string;
+        warningText: string;
         warningForeground: string;
         warningHover: string;
         warningDown: string;
@@ -103,6 +108,7 @@ declare module 'styled-components' {
 const theme: Theme = {
     colors: {
         primary: '#3796F6',
+        primaryText: '#3796F6',
         primaryForeground: '#FBFCFF',
         primaryHover: '#0079D4',
         primaryDown: '#0060AA',
@@ -114,6 +120,7 @@ const theme: Theme = {
 
         background: '#F8F9FF',
         text: '#1E244D',
+        mutedText: '#8D9199',
 
         grey1: '#EEF1FA',
         grey2: '#DFE2EB',
@@ -138,16 +145,19 @@ const theme: Theme = {
         chestnut: '#974741',
 
         error: '#DA6087',
+        errorText: '#DA6087',
         errorForeground: '#FBFCFF',
         errorHover: '#D14975',
         errorDown: '#C33462',
 
         success: '#2DB3BF',
+        successText: '#2DB3BF',
         successForeground: '#FBFCFF',
         successHover: '#1CA6B2',
         successDown: '#149AA7',
 
         warning: '#DCB016',
+        warningText: '#DCB016',
         warningForeground: '#FBFCFF',
         warningHover: '#D0A406',
         warningDown: '#C39800',
@@ -169,9 +179,10 @@ const theme: Theme = {
 const darkTheme: Theme = {
     colors: {
         primary: '#1C74D6',
+        primaryText: '#85BBFF',
         primaryForeground: '#FFFFFF',
-        primaryHover: '#2A80E0',
-        primaryDown: '#3389E6',
+        primaryHover: '#1A6BC6',
+        primaryDown: '#1660B6',
 
         secondary: '#BEC5EE',
         secondaryForeground: '#252A31',
@@ -180,6 +191,7 @@ const darkTheme: Theme = {
 
         background: '#111314',
         text: '#EDEEFA',
+        mutedText: '#A5A9B1',
 
         grey1: '#32373D',
         grey2: '#43474E',
@@ -204,16 +216,19 @@ const darkTheme: Theme = {
         chestnut: '#C26A60',
 
         error: '#D9577F',
+        errorText: '#FF9DB7',
         errorForeground: '#111314',
         errorHover: '#DC6187',
         errorDown: '#E06A8F',
 
         success: '#1A9FAC',
+        successText: '#69D6DE',
         successForeground: '#252A31',
         successHover: '#27A9B6',
         successDown: '#34B4C0',
 
         warning: '#C8981F',
+        warningText: '#F4C65D',
         warningForeground: '#252A31',
         warningHover: '#D7A526',
         warningDown: '#E2B235',

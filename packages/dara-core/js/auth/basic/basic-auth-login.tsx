@@ -66,7 +66,7 @@ const ErrorText = styled.h3<{ $hidden?: boolean }>`
     font-size: 0.875rem;
     font-weight: 500;
     line-height: 1.25rem;
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
     letter-spacing: 0.025em;
 
     visibility: ${(props) => (props.$hidden ? 'hidden' : 'visible')};
@@ -104,7 +104,7 @@ const StyledInput = styled.input<{ $error?: boolean }>`
     :focus {
         box-shadow:
             inset 0 0 0 0 ${(props) => props.theme.colors.blue1},
-            inset 0 0 0 2px ${(props) => (props.$error ? props.theme.colors.error : props.theme.colors.primary)},
+            inset 0 0 0 2px ${(props) => (props.$error ? props.theme.colors.error : props.theme.colors.primaryText)},
             0 1px 2px 0 rgb(0 0 0 / 5%);
     }
 `;
@@ -117,7 +117,7 @@ const StyledButton = styled(Button)`
 
     :active,
     :focus {
-        outline-color: ${(props) => props.theme.colors.primary};
+        outline-color: ${(props) => props.theme.colors.primaryText};
         outline-width: 2px;
         outline-offset: 2px;
     }

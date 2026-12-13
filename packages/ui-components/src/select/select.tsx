@@ -22,12 +22,14 @@ import ReactDOM from 'react-dom';
 import styled from '@darajs/styled-components';
 
 import DropdownList from '../shared/dropdown-list';
+import { fieldStyles } from '../shared/field-styles';
 import Tooltip from '../tooltip/tooltip';
 import { type InteractiveComponentProps, type Item } from '../types';
 import { Chevron, matchWidthToReference } from '../utils';
 import { syncKbdHighlightIdx } from '../utils/syncKbdHighlightIdx';
 
 interface SelectedItemProps {
+    $placeholder: boolean;
     size?: number;
 }
 
@@ -40,6 +42,15 @@ const SelectedItem = styled.div<SelectedItemProps>`
 
     font-size: ${(props) => (props.size ? `${props.size}rem` : '1rem')};
     font-weight: 300;
+    ${({ theme, $placeholder }) =>
+        $placeholder &&
+        theme.themeType === 'dark' &&
+        `
+            color: ${theme.colors.mutedText};
+            button:hover:enabled & {
+                color: ${theme.colors.grey5};
+            }
+        `}
     text-align: left;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -79,6 +90,8 @@ const Wrapper = styled.div<WrapperProps>`
             }
         `;
     }}
+
+    ${fieldStyles}
 `;
 
 interface SelectButtonProps {
@@ -233,7 +246,7 @@ function Select(props: SelectProps): JSX.Element {
                     {...getReferenceProps()}
                     type="button"
                 >
-                    <SelectedItem size={props.size}>
+                    <SelectedItem size={props.size} $placeholder={!selectedItem && !props.disabled}>
                         {(selectedItem === null ? props.placeholder : selectedItem?.label) ??
                             props.placeholder ??
                             'Select'}

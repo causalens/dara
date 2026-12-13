@@ -88,7 +88,7 @@ const MessageBody = styled.div`
 const EditedText = styled.span`
     align-self: end;
     font-size: 0.8rem;
-    color: ${(props) => props.theme.colors.grey4};
+    color: ${(props) => props.theme.colors.mutedText};
 `;
 
 const DeleteIcon = styled(Trash)`

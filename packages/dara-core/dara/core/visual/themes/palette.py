@@ -64,6 +64,7 @@ class Palette(BaseModel, frozen=True):
     """
 
     primary: str
+    primaryText: str
     primaryForeground: str
     primaryHover: str
     primaryDown: str
@@ -73,6 +74,7 @@ class Palette(BaseModel, frozen=True):
     secondaryDown: str
     background: str
     text: str
+    mutedText: str
     grey1: str
     grey2: str
     grey3: str
@@ -93,14 +95,17 @@ class Palette(BaseModel, frozen=True):
     kale: str
     chestnut: str
     error: str
+    errorText: str
     errorForeground: str
     errorHover: str
     errorDown: str
     success: str
+    successText: str
     successForeground: str
     successHover: str
     successDown: str
     warning: str
+    warningText: str
     warningForeground: str
     warningHover: str
     warningDown: str
@@ -121,6 +126,13 @@ class Palette(BaseModel, frozen=True):
         dark = theme.themeType == 'dark'
         base = _DARK_DEFAULTS if dark else _LIGHT_DEFAULTS
         given = theme.colors.model_dump(exclude_none=True) if theme.colors is not None else {}
+        # Older custom themes used their own accents for labels. Keep those
+        # overrides while allowing unchanged built-in fills to use the new text colours.
+        for role in ('primary', 'error', 'success', 'warning'):
+            if role in given and given[role] != base[role]:
+                given.setdefault(f'{role}Text', given[role])
+        if 'grey4' in given and given['grey4'] != base['grey4']:
+            given.setdefault('mutedText', given['grey4'])
         if 'blue1' in given:
             given.setdefault('secondaryForeground', given['blue1'])
             if not dark:

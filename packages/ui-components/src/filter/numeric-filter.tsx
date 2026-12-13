@@ -77,7 +77,7 @@ const StyledInput = styled(Input)<StyledInputProps>`
 const ErrorMessage = styled.span`
     user-select: none;
     font-size: 0.7rem;
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
 `;
 
 const NumericFilterItems: Item[] = [

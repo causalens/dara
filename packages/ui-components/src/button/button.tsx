@@ -53,14 +53,7 @@ function getOutlinedButtonStyle(role: OutlineRole, disabled: boolean | undefined
     const { colors } = theme;
     const accent = role === 'plain' ? colors.grey6 : colors[role];
     if (theme.themeType === 'dark') {
-        // A neutral translucent surface works on both the page and raised panels.
-        // Lift the darker accents for small labels and icons without changing solid fills.
-        const foreground = {
-            primary: `color-mix(in srgb, ${accent} 60%, ${colors.text})`,
-            secondary: accent,
-            error: `color-mix(in srgb, ${accent} 80%, ${colors.text})`,
-            plain: accent,
-        }[role];
+        const foreground = role === 'primary' || role === 'error' ? colors[`${role}Text`] : accent;
         return `
             color: ${disabled ? colors.grey3 : foreground};
             background-color: rgb(255 255 255 / 4.5%);
@@ -71,6 +64,7 @@ function getOutlinedButtonStyle(role: OutlineRole, disabled: boolean | undefined
             }
 
             :active:not(:disabled) {
+                color: color-mix(in srgb, ${foreground}, ${colors.text} 20%);
                 background-color: rgb(255 255 255 / 12%);
             }
         `;
@@ -152,8 +146,16 @@ const GhostButton = styled(BaseButton)<StyledButtonProps>`
             props.theme.colors.grey2,
             props.disabled,
             props.theme,
-            props.theme.colors.grey4
+            props.theme.colors.mutedText
         )}
+
+    ${({ theme }) =>
+        theme.themeType === 'dark' &&
+        `
+        :hover:not(:disabled), :active:not(:disabled) {
+            color: ${theme.colors.grey5};
+        }
+    `}
 `;
 
 const PlainButton = styled(BaseButton)<StyledButtonProps>`

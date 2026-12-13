@@ -74,7 +74,7 @@ const Subtitle = styled.span<SubtitleProps>`
 
     font-size: 1rem;
     font-weight: 400;
-    color: ${(props) => props.theme.colors.grey4};
+    color: ${(props) => props.theme.colors.mutedText};
     text-align: left;
 `;
 

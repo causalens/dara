@@ -21,6 +21,7 @@ import styled from '@darajs/styled-components';
 
 import { CONTROL_KEYS, Key } from '../constants';
 import Input from '../input/input';
+import { fieldStyles } from '../shared/field-styles';
 import { type InteractiveComponentProps } from '../types';
 import InputStepper from './input-stepper';
 
@@ -81,8 +82,13 @@ const InputWrapper = styled.div<NumericInputProps>`
 
         input {
             border: none;
+
+            /* The wrapper draws a single focus ring around the field and stepper. */
+            outline: none;
         }
     }
+
+    ${fieldStyles}
 
     /* Fix: Overrides the 22ch default width of the nested regular input */
     > div:first-child {

@@ -36,7 +36,7 @@ const CodeViewerContainer = styled.div<{ $look: CodeLook }>`
     display: flex;
     flex: 1 1 100%;
     flex-direction: column;
-    color: ${(props) => props.theme.colors.grey4};
+    color: ${(props) => props.theme.colors.mutedText};
 
     ${(props) =>
         props.$look === 'app-dark'
@@ -63,17 +63,21 @@ const TopBar = styled.div<{ $look: CodeLook }>`
         if (props.$look === 'app-dark') {
             return `border-bottom: 1px solid ${props.theme.colors.grey1};`;
         }
-        return `background-color: ${props.$look === 'light' ? theme.colors.blue2 : darkTheme.colors.blue2} !important;`;
+        const palette = props.$look === 'light' ? theme.colors : darkTheme.colors;
+        return `
+            background-color: ${palette.blue2} !important;
+            color: ${props.theme.themeType === 'dark' && props.$look === 'light' ? palette.grey5 : palette.mutedText};
+        `;
     }}
 `;
 
-const CopyToClipboardContainer = styled.span`
+const CopyToClipboardContainer = styled.span<{ $look: CodeLook }>`
     :hover {
-        color: ${(props) => props.theme.colors.grey5};
+        color: ${({ $look, theme: appTheme }) => ($look === 'light' ? theme : $look === 'dark' ? darkTheme : appTheme).colors.grey5};
     }
 
     :active {
-        color: ${(props) => props.theme.colors.grey6};
+        color: ${({ $look, theme: appTheme }) => ($look === 'light' ? theme : $look === 'dark' ? darkTheme : appTheme).colors.grey6};
     }
 `;
 
@@ -148,11 +152,12 @@ function CodeViewer(props: CodeViewerProps): JSX.Element {
             <TopBar $look={look}>
                 <span>{props.language}</span>
                 {isCopied ? (
-                    <CopyToClipboardContainer>
+                    <CopyToClipboardContainer $look={look}>
                         <Check /> Copied!
                     </CopyToClipboardContainer>
                 ) : (
                     <CopyToClipboardContainer
+                        $look={look}
                         tabIndex={0}
                         style={{ cursor: 'pointer' }}
                         onClick={() => copyCodeToClipboard(props.value!)}

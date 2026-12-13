@@ -26,13 +26,16 @@ class ThemeColors(BaseModel):
     Expected colors in a theme.
 
     Each `Foreground` colour applies to text and icons on the corresponding solid
-    fill, including its hover and pressed states.
+    fill, including its hover and pressed states. Use the corresponding `Text`
+    colour for labels and icons on neutral surfaces or subtle tints. `mutedText`
+    is for secondary labels and placeholders.
 
     Every colour is optional so a custom theme can override a few; the rest come
     from the base theme. Use `Palette` when you need every colour present.
     """
 
     primary: str | None = None
+    primaryText: str | None = None
     primaryForeground: str | None = None
     primaryHover: str | None = None
     primaryDown: str | None = None
@@ -42,6 +45,7 @@ class ThemeColors(BaseModel):
     secondaryDown: str | None = None
     background: str | None = None
     text: str | None = None
+    mutedText: str | None = None
     grey1: str | None = None
     grey2: str | None = None
     grey3: str | None = None
@@ -62,14 +66,17 @@ class ThemeColors(BaseModel):
     kale: str | None = None
     chestnut: str | None = None
     error: str | None = None
+    errorText: str | None = None
     errorForeground: str | None = None
     errorHover: str | None = None
     errorDown: str | None = None
     success: str | None = None
+    successText: str | None = None
     successForeground: str | None = None
     successHover: str | None = None
     successDown: str | None = None
     warning: str | None = None
+    warningText: str | None = None
     warningForeground: str | None = None
     warningHover: str | None = None
     warningDown: str | None = None

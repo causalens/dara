@@ -194,6 +194,22 @@ colour present, filling gaps from `Light` or `Dark`.
 The built-in `Plotly` component restyles chart text, grid, axes and background for dark themes in the browser; trace colours
 are left as the figure sets them.
 
+### Text and icons on neutral surfaces
+
+Use `text` for body copy, `mutedText` for secondary labels and `primaryText` for links.
+Status labels use `errorText`, `successText` or `warningText`. These colours also work
+on subtle tints. For example, a success label can use a 12% tint of the success fill.
+
+```python
+colors = CurrentTheme.colors
+Text('Saved', raw_css={'background': tint(colors.success, 12), 'color': colors.successText})
+```
+
+If a custom theme changes a fill without specifying its text colour, Dara uses the
+custom fill for text as older themes did. A custom `grey4` similarly provides the
+fallback for `mutedText`. Set the text colour explicitly when the fill would have
+insufficient contrast against the surface.
+
 ### Text and icons on solid fills
 
 Pair a fill with its `Foreground` colour. For example, a primary button uses `primary` for its

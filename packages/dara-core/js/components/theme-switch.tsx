@@ -30,7 +30,7 @@ const Segment = styled.button<{ $selected: boolean }>`
     border: none;
     border-radius: 0.1875rem;
 
-    color: ${(props) => (props.$selected ? props.theme.colors.text : props.theme.colors.grey4)};
+    color: ${(props) => (props.$selected ? props.theme.colors.text : props.theme.colors.mutedText)};
 
     background: ${(props) => {
         if (!props.$selected) {
@@ -49,7 +49,7 @@ const Segment = styled.button<{ $selected: boolean }>`
     }
 
     &:focus-visible {
-        outline: 2px solid ${(props) => props.theme.colors.primary};
+        outline: 2px solid ${(props) => props.theme.colors.primaryText};
         outline-offset: 1px;
     }
 `;

@@ -46,14 +46,19 @@ const TabComponent = styled.span<TabProps>`
     box-sizing: border-box;
     height: 2.5rem;
     border-bottom: ${(props) =>
-        props.selected ? `2px solid ${props.theme.colors.primary}` : `1px solid ${props.theme.colors.grey3}`};
+        props.selected ? `2px solid ${props.theme.colors.primaryText}` : `1px solid ${props.theme.colors.grey3}`};
 
-    color: ${(props) => (props.selected ? props.theme.colors.primary : props.theme.colors.grey3)};
+    color: ${({ theme, selected }) => {
+        if (theme.themeType === 'dark') {
+            return selected ? theme.colors.text : theme.colors.mutedText;
+        }
+        return selected ? theme.colors.primary : theme.colors.grey3;
+    }};
 
     background-color: ${(props) => props.theme.colors.blue1};
 
     :hover {
-        color: ${(props) => (props.selected ? props.theme.colors.primary : props.theme.colors.text)};
+        color: ${(props) => (props.selected && props.theme.themeType === 'light' ? props.theme.colors.primary : props.theme.colors.text)};
         background-color: ${(props) => (props.selected ? props.theme.colors.blue1 : props.theme.colors.grey1)};
     }
 

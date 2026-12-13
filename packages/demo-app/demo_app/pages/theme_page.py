@@ -17,7 +17,7 @@ from dara.components import (
     Text,
 )
 from dara.core import ComponentInstance, ThemeSwitch, Variable
-from dara.core.visual.themes import CurrentTheme, tint
+from dara.core.visual.themes import CurrentTheme, light_dark, tint
 
 ACCENTS = [
     'primary',
@@ -53,7 +53,13 @@ def _accents() -> ComponentInstance:
             Text(
                 name,
                 raw_css={
-                    'color': colors[name],
+                    'color': colors.get(
+                        f'{name}Text',
+                        light_dark(
+                            getattr(CurrentTheme.light, name),
+                            f'color-mix(in srgb, {getattr(CurrentTheme.dark, name)} 55%, {CurrentTheme.dark.text})',
+                        ),
+                    ),
                     'background': tint(colors[name], 12),
                     'border': f'1px solid {tint(colors[name], 40)}',
                     'border-radius': '0.25rem',
@@ -105,7 +111,8 @@ def theme_page() -> ComponentInstance:
                 ),
                 ButtonBar(items=[Item(label='Day', value='d'), Item(label='Week', value='w')]),
                 Paragraph(
-                    Text('Body text in the theme text colour, with a '), Text('grey caption', raw_css='color: #8D9199')
+                    Text('Body text in the theme text colour, with a '),
+                    Text('grey caption', raw_css={'color': CurrentTheme.colors.mutedText}),
                 ),
                 hug=True,
             ),
