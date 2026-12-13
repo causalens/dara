@@ -6,7 +6,7 @@ title: Changelog
 
 - Added `mutedText`, `primaryText`, `errorText`, `successText` and `warningText` for labels and icons on neutral surfaces and subtle tints. Dark primary buttons keep white labels readable on hover and press.
 - Added switchable light and dark modes: `config.set_theme(light=..., dark=..., default_mode='light' | 'dark' | 'system')`. The root resolves the mode for every route, follows the OS in `'system'` mode, remembers the viewer's choice, sets `color-scheme` and `data-theme` on `<html>`, and applies them from an inline script before the app loads. Apps that do not opt in are unchanged and stay light.
-- Added a `ThemeSwitch` component (Light / System / Dark) and a `theme_switch` option on `SideBarFrame` and `TopBarFrame`. With the sidebar switch enabled, Theme and Logout share a footer styled to match the navigation.
+- Added a `ThemeSwitch` component (Light / System / Dark) and a `theme_switch` option on `SideBarFrame` and `TopBarFrame`. With the sidebar switch enabled, Theme and Logout share a footer styled to match the navigation. The top bar keeps the navigation, credit, switch and Logout in one row.
 - Added `Palette`, `LightPalette`, `DarkPalette`, `AdaptiveTheme` and `CurrentTheme` to `dara.core.visual.themes`, plus `light_dark()` and `tint()` helpers, so styles built in Python follow the page between light and dark.
 - Added independent foreground colours for text and icons on solid fills. For example, pair `primary` with `primaryForeground` and `error` with `errorForeground`.
 - Improved the `Dark` theme's contrast: a deeper `primary` for white labels, and lighter `error`, `violet`, `plum`, `kale`, `chestnut` and `teal` for text on dark backgrounds, with stronger shadows and modal backdrop. `Light` is unchanged.

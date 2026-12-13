@@ -9,6 +9,7 @@ import { DirectionCtx, DynamicComponent, Wrapper, getIcon, useConfig, useThemeMo
 import { type ComponentInstance } from '@/types';
 import { prependBaseUrl } from '@/utils';
 
+import { LogoutLink, frameNavigation, frameRow, frameSwitch } from './frame-navigation';
 import { MenuItem } from './menu';
 import { StyledMenuLink } from './menu-link';
 import PoweredByCausalens from './powered-by-causalens';
@@ -74,10 +75,10 @@ const Footer = styled.div`
     width: 100%;
     padding-top: 0.5rem;
     border-top: 1px solid color-mix(in srgb, currentcolor 16%, transparent);
-`;
 
-const LogoutLink = styled.a`
-    flex-grow: 1;
+    ${LogoutLink} {
+        flex-grow: 1;
+    }
 `;
 
 const Credits = styled.div`
@@ -86,7 +87,7 @@ const Credits = styled.div`
     column-gap: 1rem;
     justify-content: space-between;
 
-    margin-inline: var(--sidebar-inset);
+    margin-inline: var(--frame-inset);
 
     color: color-mix(in srgb, currentcolor 78%, transparent);
 
@@ -103,6 +104,8 @@ const Credits = styled.div`
 `;
 
 const ThemeRow = styled.div`
+    ${frameRow}
+    ${frameSwitch}
     flex-wrap: wrap;
     justify-content: space-between;
 
@@ -111,26 +114,14 @@ const ThemeRow = styled.div`
         gap: inherit;
         align-items: center;
     }
-
-    [role='radiogroup'] {
-        border-color: color-mix(in srgb, currentcolor 16%, transparent);
-        background: color-mix(in srgb, ${({ theme }) => theme.colors.background} 65%, transparent);
-    }
-
-    [aria-checked='true'] {
-        color: var(--sidebar-accent);
-        background: color-mix(in srgb, var(--sidebar-accent) 18%, transparent);
-        box-shadow: none;
-    }
 `;
 
 // Keep the original frame for apps that haven't opted into the sidebar switch.
 const SwitchableSideBar = styled(SideBarBase)`
-    --sidebar-inset: min(0.75rem, 5%);
-    --sidebar-accent: ${({ theme }) => (theme.themeType === 'dark' ? theme.colors.primaryText : theme.colors.secondary)};
+    --frame-inset: min(0.75rem, 5%);
+    ${frameNavigation}
 
     padding: 1.5rem 0.75rem 0.75rem;
-    color: color-mix(in srgb, ${({ theme }) => theme.colors.text} 55%, ${({ theme }) => theme.colors.secondary});
     background: linear-gradient(
         170deg,
         color-mix(in srgb, ${({ theme }) => theme.colors.blue2} 70%, ${({ theme }) => theme.colors.background}),
@@ -140,47 +131,6 @@ const SwitchableSideBar = styled(SideBarBase)`
 
     ${StyledMenuLink}, ${MenuItem}, ${ThemeRow} {
         width: 100%;
-    }
-
-    ${StyledMenuLink}, ${MenuItem}, ${ThemeRow}, ${LogoutLink} {
-        display: flex;
-        flex-shrink: 0;
-        gap: 0.625rem;
-        align-items: center;
-
-        height: auto;
-        min-height: 2.625rem;
-        padding: 0.375rem var(--sidebar-inset);
-        border-radius: 0.5rem;
-
-        font-size: 0.875rem;
-        font-weight: 400;
-        color: inherit;
-        text-decoration: none;
-        overflow-wrap: anywhere;
-
-        i {
-            width: 1rem;
-            margin-right: 0;
-            text-align: center;
-        }
-    }
-
-    ${StyledMenuLink}, ${MenuItem}, ${LogoutLink} {
-        &:hover {
-            background: color-mix(in srgb, currentcolor 7%, transparent);
-        }
-
-        &:focus-visible {
-            outline: 2px solid var(--sidebar-accent);
-            outline-offset: -2px;
-        }
-
-        &[aria-current],
-        &:active {
-            color: var(--sidebar-accent);
-            background: color-mix(in srgb, currentcolor 14%, transparent);
-        }
     }
 
     @media (width >= 48rem) {
@@ -294,7 +244,7 @@ function SideBarFrame(props: SideBarFrameProps): JSX.Element {
                             </span>
                             <ThemeSwitch />
                         </ThemeRow>
-                        <LogoutLink href="/logout">
+                        <LogoutLink>
                             <LogoutArrow aria-hidden="true" />
                             Logout
                         </LogoutLink>

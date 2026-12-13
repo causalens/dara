@@ -161,6 +161,10 @@ Stack(Heading('Settings'), ThemeSwitch())
 `ThemeSwitch` renders nothing in an app with a single theme. Custom JavaScript components can read or change the mode with
 `useThemeMode()` from `@darajs/core`.
 
+With `theme_switch=True`, `TopBarFrame` keeps the menu, Dara credit, switch and Logout in one row. The menu scrolls
+horizontally when space is tight. If viewers routinely need to scroll to find a page, group related routes or use
+`SideBarFrame` for a longer menu.
+
 ### Colours in Python-built styles
 
 Styles built in Python with values such as `Light.colors.grey5` are fixed hex and stay light when the viewer switches to dark.

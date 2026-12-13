@@ -6,6 +6,7 @@ import { ThemeProvider, darkTheme, theme } from '@darajs/styled-components';
 
 import SideBarFrame from '../../js/components/side-bar-frame';
 import ThemeSwitch from '../../js/components/theme-switch';
+import TopBarFrame from '../../js/components/top-bar-frame';
 import {
     THEME_CHANGING_ATTRIBUTE,
     THEME_MODE_STORAGE_KEY,
@@ -240,6 +241,42 @@ describe('SideBarFrame', () => {
         );
         expect(screen.queryByText('Theme')).toBeNull();
         expect(screen.queryByRole('radiogroup')).toBeNull();
+        expect(screen.getByText('Logout')).toBeVisible();
+    });
+});
+
+describe('TopBarFrame', () => {
+    const slot = { name: 'RawString', uid: 'content', props: { content: 'Page' } };
+
+    it('keeps the top bar usable without a menu and honours explicit dimensions', () => {
+        const setMode = vi.fn();
+        render(
+            <SwitchableHarness mode="light" setMode={setMode}>
+                <TopBarFrame content={slot} theme_switch top_bar_height="80px" top_bar_padding="12px" />
+            </SwitchableHarness>
+        );
+        const logout = screen.getByRole('link', { name: 'Logout' });
+        expect(logout).toHaveAttribute('href', '/logout');
+        expect(logout.closest('button')).toBeNull();
+        expect(logout.parentElement).toHaveStyle({ height: '80px', padding: '12px' });
+        fireEvent.click(screen.getByRole('radio', { name: 'System' }));
+        expect(setMode).toHaveBeenCalledWith('system');
+    });
+
+    it('retains the original bar in a single-theme app', () => {
+        render(
+            <Wrapper>
+                <ThemeProvider theme={theme}>
+                    <TopBarFrame
+                        content={slot}
+                        top_bar={{ name: 'RawString', uid: 'menu', props: { content: 'Menu' } }}
+                        theme_switch
+                    />
+                </ThemeProvider>
+            </Wrapper>
+        );
+        expect(screen.queryByRole('radiogroup')).toBeNull();
+        expect(screen.getByText('Menu')).toBeVisible();
         expect(screen.getByText('Logout')).toBeVisible();
     });
 });

@@ -5,10 +5,13 @@ import { Button } from '@darajs/ui-components';
 
 import DaraDark from '@/assets/dara-dark.svg';
 import DaraLight from '@/assets/dara-light.svg';
-import { DirectionCtx, DynamicComponent, Wrapper, getIcon } from '@/shared';
+import { DirectionCtx, DynamicComponent, Wrapper, getIcon, useThemeMode } from '@/shared';
 import { type ComponentInstance } from '@/types';
 import { prependBaseUrl } from '@/utils';
 
+import { LogoutLink, frameNavigation, frameSwitch } from './frame-navigation';
+import { MenuItem } from './menu';
+import { StyledMenuLink } from './menu-link';
 import ThemeSwitch from './theme-switch';
 
 interface TopBarProps {
@@ -69,7 +72,7 @@ const LogoutButton = styled(Button)`
     width: 7rem;
     height: 3rem;
     margin-left: 0.5rem;
-    padding: 1rem;
+    padding: 0;
     border-radius: 1rem;
 
     a {
@@ -106,12 +109,83 @@ const LogoImage = styled.img<LogoProps>`
     margin: 0 3rem 0 0;
 `;
 
+const CompactTopBar = styled.div`
+    --frame-inset: 0.625rem;
+    ${frameNavigation}
+    ${frameSwitch}
+
+    display: flex;
+    flex-shrink: 0;
+    gap: 0.75rem;
+    align-items: center;
+
+    min-height: min-content;
+    padding: 0.75rem clamp(0.875rem, 3.33vw, 3rem);
+    border-bottom: 1px solid color-mix(in srgb, currentcolor 10%, transparent);
+
+    background: linear-gradient(
+        110deg,
+        color-mix(in srgb, ${({ theme }) => theme.colors.blue2} 70%, ${({ theme }) => theme.colors.background}),
+        color-mix(in srgb, ${({ theme }) => theme.colors.blue1} 50%, ${({ theme }) => theme.colors.background})
+    );
+
+    ${RouteButtons} {
+        min-width: 0;
+        height: auto;
+    }
+
+    ${StyledMenuLink}, ${MenuItem} {
+        width: auto;
+        white-space: nowrap;
+    }
+
+    ${LogoImage} {
+        flex-shrink: 0;
+        margin-right: 0.75rem;
+    }
+
+    ${BuiltWithSpan} {
+        flex-shrink: 0;
+
+        height: 1.5rem;
+        padding-right: 1rem;
+        border-right: 1px solid color-mix(in srgb, currentcolor 18%, transparent);
+
+        color: color-mix(in srgb, currentcolor 78%, transparent);
+    }
+
+    @media (width < 40rem) {
+        --frame-inset: 0.375rem;
+
+        gap: 0.375rem;
+
+        ${BuiltWithSpan} {
+            padding-right: 0.5rem;
+
+            span {
+                display: none;
+            }
+        }
+    }
+
+    @media (width < 30rem) {
+        ${LogoutLink} {
+            justify-content: center;
+            width: 2.625rem;
+
+            span {
+                display: none;
+            }
+        }
+    }
+`;
+
 interface TopBarFrameProps {
     content: ComponentInstance;
     hide_logo?: boolean;
     logo_path?: string;
     logo_width?: string;
-    top_bar: ComponentInstance;
+    top_bar?: ComponentInstance;
     top_bar_height?: string;
     top_bar_padding?: string;
     theme_switch?: boolean;
@@ -124,32 +198,50 @@ const LogoutArrow = getIcon('fa-solid fa-arrow-right-from-bracket');
  */
 function TopBarFrame(props: TopBarFrameProps): JSX.Element {
     const theme = useTheme();
-    const logo = props.logo_path && (
+    const { switchable } = useThemeMode();
+    const logo = !props.hide_logo && props.logo_path && (
         <LogoImage alt="Logo" src={prependBaseUrl(props.logo_path)} width={props.logo_width} />
     );
     const logoSrc = theme.themeType === 'dark' ? DaraDark : DaraLight;
     const daraLogo = <img alt="Dara" src={logoSrc} />;
 
+    const routes = props.top_bar && (
+        <DirectionCtx.Provider value={{ direction: 'row' }}>
+            <DynamicComponent component={props.top_bar} />
+        </DirectionCtx.Provider>
+    );
+
     return (
         <Wrapper backgroundColor={theme.colors.background} direction="column">
-            <TopBar height={props.top_bar_height} style={{ padding: props.top_bar_padding }}>
-                <TopBarContent>
-                    {!props.hide_logo && logo}
-                    {props.top_bar && (
-                        <RouteButtons direction="row">
-                            <DirectionCtx.Provider value={{ direction: 'row' }}>
-                                {props.top_bar && <DynamicComponent component={props.top_bar} />}
-                            </DirectionCtx.Provider>
-                        </RouteButtons>
-                    )}
-                    {props.theme_switch && <ThemeSwitch style={{ marginLeft: '0.5rem' }} />}
-                    <LogoutButton href="/logout" styling="error">
-                        <LogoutArrow style={{ marginRight: '0.5rem' }} />
-                        Logout
-                    </LogoutButton>
-                </TopBarContent>
-                <BuiltWithSpan>Built with {daraLogo}</BuiltWithSpan>
-            </TopBar>
+            {switchable && props.theme_switch ? (
+                <CompactTopBar style={{ height: props.top_bar_height, padding: props.top_bar_padding }}>
+                    <RouteButtons direction="row">
+                        {logo}
+                        {routes}
+                    </RouteButtons>
+                    <BuiltWithSpan>
+                        <span>Built with</span>
+                        {daraLogo}
+                    </BuiltWithSpan>
+                    <ThemeSwitch />
+                    <LogoutLink aria-label="Logout" title="Logout">
+                        <LogoutArrow aria-hidden="true" />
+                        <span>Logout</span>
+                    </LogoutLink>
+                </CompactTopBar>
+            ) : (
+                <TopBar height={props.top_bar_height} style={{ padding: props.top_bar_padding }}>
+                    <TopBarContent>
+                        {logo}
+                        {routes && <RouteButtons direction="row">{routes}</RouteButtons>}
+                        <LogoutButton href="/logout" styling="error">
+                            <LogoutArrow style={{ marginRight: '0.5rem' }} />
+                            Logout
+                        </LogoutButton>
+                    </TopBarContent>
+                    <BuiltWithSpan>Built with {daraLogo}</BuiltWithSpan>
+                </TopBar>
+            )}
 
             <Wrapper style={{ padding: '2rem 3rem' }}>
                 {props.content && <DynamicComponent component={props.content} />}
