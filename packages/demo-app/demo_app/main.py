@@ -64,6 +64,7 @@ def RootLayout():
                 Text('Theme QA'),
                 to='/theme',
             ),
+            gap='0.25rem',
         ),
     )
 

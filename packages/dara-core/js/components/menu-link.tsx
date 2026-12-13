@@ -5,7 +5,7 @@ import styled from '@darajs/styled-components';
 
 import Link, { type LinkProps } from './link';
 
-const StyledLink = styled(Link)`
+export const StyledMenuLink = styled(Link)`
     cursor: pointer;
 
     display: flex;
@@ -42,5 +42,5 @@ const StyledLink = styled(Link)`
 `;
 
 export default function MenuLink(props: LinkProps): ReactNode {
-    return <StyledLink {...props}>{props.children}</StyledLink>;
+    return <StyledMenuLink {...props}>{props.children}</StyledMenuLink>;
 }

@@ -4,6 +4,7 @@ import { type ReactNode, useMemo } from 'react';
 
 import { ThemeProvider, darkTheme, theme } from '@darajs/styled-components';
 
+import SideBarFrame from '../../js/components/side-bar-frame';
 import ThemeSwitch from '../../js/components/theme-switch';
 import {
     THEME_CHANGING_ATTRIBUTE,
@@ -208,5 +209,37 @@ describe('ThemeSwitch', () => {
         expect(screen.getByRole('radio', { name: 'Light' })).toHaveAttribute('tabindex', '-1');
         fireEvent.keyDown(screen.getByRole('radio', { name: 'System' }), { key: 'ArrowLeft' });
         expect(setMode).toHaveBeenLastCalledWith('light');
+    });
+});
+
+describe('SideBarFrame', () => {
+    const slot = { name: 'RawString', uid: 'slot', props: { content: '' } };
+    const frame = <SideBarFrame content={slot} side_bar={slot} logo_position="top" theme_switch />;
+
+    it('groups the switch with a single native logout link', () => {
+        const setMode = vi.fn();
+        render(
+            <SwitchableHarness mode="light" setMode={setMode}>
+                {frame}
+            </SwitchableHarness>
+        );
+        expect(screen.getByText('Theme')).toBeVisible();
+        fireEvent.click(screen.getByRole('radio', { name: 'Dark' }));
+        expect(setMode).toHaveBeenCalledWith('dark');
+
+        const logout = screen.getByRole('link', { name: 'Logout' });
+        expect(logout).toHaveAttribute('href', '/logout');
+        expect(logout.closest('button')).toBeNull();
+    });
+
+    it('omits the entire theme row for single-theme apps', () => {
+        render(
+            <Wrapper>
+                <ThemeProvider theme={theme}>{frame}</ThemeProvider>
+            </Wrapper>
+        );
+        expect(screen.queryByText('Theme')).toBeNull();
+        expect(screen.queryByRole('radiogroup')).toBeNull();
+        expect(screen.getByText('Logout')).toBeVisible();
     });
 });

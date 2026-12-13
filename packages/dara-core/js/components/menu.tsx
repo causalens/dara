@@ -12,7 +12,7 @@ interface MenuItemProps {
     direction: 'column' | 'row';
 }
 
-const MenuItem = styled(NavLink)<MenuItemProps>`
+export const MenuItem = styled(NavLink)<MenuItemProps>`
     cursor: pointer;
 
     display: flex;
@@ -35,6 +35,10 @@ const MenuItem = styled(NavLink)<MenuItemProps>`
 
     :active {
         background: ${(props) => transparentize(0.8, props.theme.colors.secondary)};
+    }
+
+    > i {
+        margin-right: 0.5rem;
     }
 
     svg {
@@ -68,7 +72,7 @@ function Menu(props: MenuProps): JSX.Element {
                 const Icon = icon ? getIcon(icon) : null;
                 return (
                     <MenuItem direction={directionCtx.direction} key={name} to={route}>
-                        {Icon && <Icon style={{ marginRight: '0.5rem' }} />}
+                        {Icon && <Icon />}
                         {name}
                     </MenuItem>
                 );
