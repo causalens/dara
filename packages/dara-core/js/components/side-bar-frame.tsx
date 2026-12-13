@@ -65,22 +65,46 @@ const ClassicSideBar = styled(SideBarBase)`
 `;
 
 const Footer = styled.div`
+    display: flex;
     flex-shrink: 0;
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    align-items: center;
 
     width: 100%;
-    margin-bottom: 1rem;
-    padding-top: 0.75rem;
+    padding-top: 0.5rem;
     border-top: 1px solid color-mix(in srgb, currentcolor 16%, transparent);
 `;
 
 const LogoutLink = styled.a`
-    justify-content: flex-start;
+    flex-grow: 1;
+`;
+
+const Credits = styled.div`
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    justify-content: space-between;
+
+    margin-inline: var(--sidebar-inset);
+
+    color: color-mix(in srgb, currentcolor 78%, transparent);
+
+    /* Two credits share their own row below Logout when space allows. */
+    &:has(> a + a) {
+        flex-basis: 100%;
+    }
+
+    > a {
+        flex-wrap: wrap;
+        row-gap: 0;
+        min-height: 2rem;
+    }
 `;
 
 const ThemeRow = styled.div`
     flex-wrap: wrap;
     justify-content: space-between;
-    margin-bottom: 0.25rem;
 
     > span {
         display: flex;
@@ -102,9 +126,10 @@ const ThemeRow = styled.div`
 
 // Keep the original frame for apps that haven't opted into the sidebar switch.
 const SwitchableSideBar = styled(SideBarBase)`
+    --sidebar-inset: min(0.75rem, 5%);
     --sidebar-accent: ${({ theme }) => (theme.themeType === 'dark' ? theme.colors.primaryText : theme.colors.secondary)};
 
-    padding: 1.5rem 0.75rem 1.125rem;
+    padding: 1.5rem 0.75rem 0.75rem;
     color: color-mix(in srgb, ${({ theme }) => theme.colors.text} 55%, ${({ theme }) => theme.colors.secondary});
     background: linear-gradient(
         170deg,
@@ -113,16 +138,19 @@ const SwitchableSideBar = styled(SideBarBase)`
         color-mix(in srgb, ${({ theme }) => theme.colors.blue2} 50%, ${({ theme }) => theme.colors.background})
     );
 
+    ${StyledMenuLink}, ${MenuItem}, ${ThemeRow} {
+        width: 100%;
+    }
+
     ${StyledMenuLink}, ${MenuItem}, ${ThemeRow}, ${LogoutLink} {
         display: flex;
         flex-shrink: 0;
         gap: 0.625rem;
         align-items: center;
 
-        width: 100%;
         height: auto;
         min-height: 2.625rem;
-        padding: 0.375rem min(0.75rem, 5%);
+        padding: 0.375rem var(--sidebar-inset);
         border-radius: 0.5rem;
 
         font-size: 0.875rem;
@@ -235,6 +263,14 @@ function SideBarFrame(props: SideBarFrameProps): JSX.Element {
     const daraLogo = <img alt="Dara Logo" src={logoSrc} />;
 
     const showPoweredBy = props.powered_by_causalens ?? config.powered_by_causalens;
+    const credits = (
+        <>
+            <BuiltWithLink href="https://github.com/causalens/dara" target="_blank" rel="noopener noreferrer">
+                Built with {daraLogo}
+            </BuiltWithLink>
+            {showPoweredBy && <PoweredByCausalens />}
+        </>
+    );
 
     return (
         <Wrapper backgroundColor={theme.colors.background}>
@@ -262,17 +298,17 @@ function SideBarFrame(props: SideBarFrameProps): JSX.Element {
                             <LogoutArrow aria-hidden="true" />
                             Logout
                         </LogoutLink>
+                        <Credits>{credits}</Credits>
                     </Footer>
                 ) : (
-                    <LogoutButton href="/logout" styling="error">
-                        <LogoutArrow style={{ marginRight: '0.5rem' }} />
-                        Logout
-                    </LogoutButton>
+                    <>
+                        <LogoutButton href="/logout" styling="error">
+                            <LogoutArrow style={{ marginRight: '0.5rem' }} />
+                            Logout
+                        </LogoutButton>
+                        {credits}
+                    </>
                 )}
-                <BuiltWithLink href="https://github.com/causalens/dara" target="_blank" rel="noopener noreferrer">
-                    Built with {daraLogo}
-                </BuiltWithLink>
-                {showPoweredBy && <PoweredByCausalens />}
             </SideBar>
             {props.side_bar_position !== 'right' && (
                 <Wrapper style={{ padding: '2rem 3rem' }}>
