@@ -14,7 +14,7 @@ interface CompareSpanProps {
 }
 
 const ComparisonSpan = styled.span<CompareSpanProps>`
-    color: ${(props) => (props.value === props.target ? props.theme.colors.success : props.theme.colors.error)};
+    color: ${(props) => (props.value === props.target ? props.theme.colors.successText : props.theme.colors.errorText)};
 `;
 
 /**

@@ -78,7 +78,7 @@ const ChatTop = styled.div`
 
 const CloseIcon = styled(Xmark)`
     height: 1.2rem;
-    color: ${(props) => props.theme.colors.grey4};
+    color: ${(props) => props.theme.colors.mutedText};
 
     :hover {
         color: ${(props) => props.theme.colors.grey5};

@@ -86,7 +86,7 @@ const StyledCheckSquare = styled(CheckSquare)`
     top: 10px;
     right: 10px;
 
-    color: ${(props) => props.theme.colors.primary};
+    color: ${(props) => props.theme.colors.primaryText};
 `;
 
 const ComponentWrapper = styled.div`

@@ -17,7 +17,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
-import { ThemeProvider, theme } from '@darajs/styled-components';
+import { ThemeProvider, darkTheme, theme } from '@darajs/styled-components';
 
 import Tabs, { type TabsProps } from './tabs';
 
@@ -32,6 +32,19 @@ function RenderTabs(props: TabsProps<string>): JSX.Element {
 const sampleTabs = ['Tab 1', 'Tab 2', 'Tab 3'];
 
 describe('Tabs', () => {
+    it('distinguishes dark tabs with neutral labels and an accent underline', () => {
+        render(
+            <ThemeProvider theme={darkTheme}>
+                <Tabs selectedTab="Tab 1" tabs={sampleTabs} />
+            </ThemeProvider>
+        );
+        expect(screen.getByText('Tab 1').parentElement).toHaveStyle({
+            color: darkTheme.colors.text,
+            borderBottomColor: darkTheme.colors.primaryText,
+        });
+        expect(screen.getByText('Tab 2').parentElement).toHaveStyle({ color: darkTheme.colors.mutedText });
+    });
+
     it('should display correctly', () => {
         render(<RenderTabs selectedTab={sampleTabs[0]} tabs={sampleTabs} />);
         sampleTabs.forEach((tab) => expect(screen.getByText(tab)).toBeInTheDocument());

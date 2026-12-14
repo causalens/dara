@@ -92,7 +92,32 @@
                 background-color: #C3C6CF;
             }
         }
+
+        /* Dimmer flash for the dark theme, set on <html> by the theme script below */
+        html[data-theme='dark'] .dara-dots,
+        html[data-theme='dark'] .dara-dots::before,
+        html[data-theme='dark'] .dara-dots::after {
+            animation-name: dara-dots-flashing-dark;
+        }
+
+        @keyframes dara-dots-flashing-dark {
+            0% {
+                background-color: #8D9199;
+            }
+
+            50%,
+            100% {
+                background-color: #5B5E66;
+            }
+        }
         </style>
+
+        {% if theme_bootstrap %}
+        <!-- apply the viewer's light/dark mode before anything paints -->
+        <script>
+            {{ theme_bootstrap | safe }}
+        </script>
+        {% endif %}
 
         <script id="__DARA_DATA__" type="application/json">
             {{ dara_data|safe }}

@@ -15,9 +15,10 @@
  * limitations under the License.
  */
 import sortBy from 'lodash/sortBy';
+import { readableColor } from 'polished';
 import * as React from 'react';
 
-import styled, { theme } from '@darajs/styled-components';
+import styled from '@darajs/styled-components';
 
 interface TrackProps {
     multi?: boolean;
@@ -37,17 +38,11 @@ const Track = styled.div<TrackProps>`
     background-color: ${(props) => props.theme.colors.grey2};
 `;
 
-interface BarProps {
-    color?: string;
-    multi?: boolean;
-    small?: boolean;
-}
+const defaultRoles = ['primary', 'success', 'warning', 'error'] as const;
 
-function getBarColor(color: string | undefined, fallback: string): string {
-    if (color) {
-        return color;
-    }
-    return fallback;
+interface BarProps extends TrackProps {
+    $role: (typeof defaultRoles)[number];
+    $color?: string;
 }
 
 const Bar = styled.div<BarProps>`
@@ -58,15 +53,15 @@ const Bar = styled.div<BarProps>`
     height: 100%;
     border-radius: ${(props) => (props.small ? '0.25rem' : '0.5rem')};
 
-    background-color: ${(props) => getBarColor(props.color, props.theme.colors.primary)};
+    color: ${({ $color, $role, theme }) =>
+        theme.themeType === 'dark' && $color && /^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test($color)
+            ? readableColor($color)
+            : theme.colors[`${$role}Foreground`]};
+
+    background-color: ${({ $color, $role, theme }) => $color ?? theme.colors[$role]};
 `;
 
-interface ProgressProp {
-    color?: string;
-    progress: number;
-}
-
-const Text = styled.span<ProgressProp>`
+const Text = styled.span`
     position: absolute;
     right: 0.5rem;
     bottom: 0.05rem;
@@ -75,32 +70,8 @@ const Text = styled.span<ProgressProp>`
     height: 100%;
 
     font-size: 0.75rem;
-    color: ${(props) => props.theme.colors.blue1};
     text-align: end;
 `;
-
-const defaultColors = [theme.colors.primary, theme.colors.success, theme.colors.warning, theme.colors.error];
-
-/**
- * Takes an input value and converts it into an array. If the input is undefined, it returns a default input array.
- * If the input is already an array, it returns the input itself. Otherwise, it wraps the input inside an array.
- *
- * @param input - The input value that should be arrayified. It can be a value of type T, an array of T, or undefined.
- * @param defaultInput - The default array to return in case the input is undefined.
- *
- * @returns The input arrayified as an array of type T.
- *
- * @typeparam T - The type of the elements in the array.
- */
-const arrayify = <T,>(input: T | T[] | undefined, defaultInput: T[]): T[] => {
-    if (typeof input === 'undefined') {
-        return defaultInput;
-    }
-    if (Array.isArray(input)) {
-        return input;
-    }
-    return [input];
-};
 
 export interface ProgressBarProps {
     /** Standard react className property */
@@ -123,19 +94,18 @@ export interface ProgressBarProps {
  * @param props see interface for details
  */
 function ProgressBar(props: ProgressBarProps): JSX.Element {
-    // We need to sort the values to properly render them, so we need to preserve the original index
-    const progresses =
-        typeof props.progress === 'number'
-            ? [{ index: 0, value: props.progress }]
-            : sortBy(
-                  props.progress.map((x, i) => ({ index: i, value: x })),
-                  'value'
-              ).reverse();
-    const colors = arrayify(props.color, defaultColors.slice(0, progresses.length));
-    const labels = arrayify(
-        props.label,
-        progresses.map((x) => `${x.value}%`)
-    );
+    const values = Array.isArray(props.progress) ? props.progress : [props.progress];
+    const colors = Array.isArray(props.color) ? props.color : [props.color];
+    const labels = Array.isArray(props.label) ? props.label : [props.label];
+    // Pair each value with its original label and colours before drawing the widest bar first.
+    const segments = values.map((value, index) => ({
+        index,
+        value,
+        // Supplying custom colours replaces the default sequence, even for a partial list.
+        role: props.color === undefined ? (defaultRoles[index] ?? 'primary') : defaultRoles[0],
+        color: colors[index],
+        label: props.label === undefined ? `${value}%` : labels[index],
+    }));
 
     return (
         <Track
@@ -144,17 +114,20 @@ function ProgressBar(props: ProgressBarProps): JSX.Element {
             small={props.small}
             style={props.style}
         >
-            {progresses.map((progress, index) => (
-                <Bar
-                    color={colors[progress.index]}
-                    key={index}
-                    multi={typeof props.progress !== 'number'}
-                    small={props.small}
-                    style={{ width: `${progress.value}%` }}
-                >
-                    {!props.small && <Text progress={progress.value}>{labels[progress.index]}</Text>}
-                </Bar>
-            ))}
+            {sortBy(segments, 'value')
+                .reverse()
+                .map((segment) => (
+                    <Bar
+                        $role={segment.role}
+                        $color={segment.color}
+                        key={segment.index}
+                        multi={typeof props.progress !== 'number'}
+                        small={props.small}
+                        style={{ width: `${segment.value}%` }}
+                    >
+                        {!props.small && <Text>{segment.label}</Text>}
+                    </Bar>
+                ))}
         </Track>
     );
 }

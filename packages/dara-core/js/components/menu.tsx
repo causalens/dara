@@ -12,7 +12,7 @@ interface MenuItemProps {
     direction: 'column' | 'row';
 }
 
-const MenuItem = styled(NavLink)<MenuItemProps>`
+export const MenuItem = styled(NavLink)<MenuItemProps>`
     cursor: pointer;
 
     display: flex;
@@ -26,7 +26,7 @@ const MenuItem = styled(NavLink)<MenuItemProps>`
 
     font-size: 0.875rem;
     font-weight: 700;
-    color: ${(props) => props.theme.colors.secondary};
+    color: ${(props) => props.theme.colors.secondaryText};
     text-decoration: none;
 
     :hover {
@@ -37,13 +37,17 @@ const MenuItem = styled(NavLink)<MenuItemProps>`
         background: ${(props) => transparentize(0.8, props.theme.colors.secondary)};
     }
 
+    > i {
+        margin-right: 0.5rem;
+    }
+
     svg {
         margin-right: 0.6rem;
-        color: ${(props) => props.theme.colors.blue1};
+        color: inherit;
     }
 
     &[aria-current] {
-        color: ${(props) => props.theme.colors.blue1};
+        color: ${(props) => props.theme.colors.secondaryForeground};
         background-color: ${(props) => props.theme.colors.secondary};
     }
 `;
@@ -68,7 +72,7 @@ function Menu(props: MenuProps): JSX.Element {
                 const Icon = icon ? getIcon(icon) : null;
                 return (
                     <MenuItem direction={directionCtx.direction} key={name} to={route}>
-                        {Icon && <Icon style={{ marginRight: '0.5rem' }} />}
+                        {Icon && <Icon />}
                         {name}
                     </MenuItem>
                 );

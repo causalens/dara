@@ -10,9 +10,12 @@ from demo_app.pages.intro_page import intro_page
 from demo_app.pages.markdown_editor_page import markdown_editor_page
 from demo_app.pages.plotting_assets_page import plotting_assets_page
 from demo_app.pages.polling_page import polling_page
+from demo_app.pages.theme_page import theme_page
 
 # Create the configuration builder
 config = ConfigurationBuilder()
+# Light and dark themes the viewer can switch between, following their OS until they pick one
+config.set_theme(mode='system')
 
 if os.getenv('DARA_DEMO_AUTH') == 'oidc':
     from dara.core.auth.oidc import OIDCAuthConfig
@@ -24,6 +27,7 @@ if os.getenv('DARA_DEMO_AUTH') == 'oidc':
 def RootLayout():
     return SideBarFrame(
         content=Outlet(),
+        theme_switch=True,
         side_bar=Stack(
             MenuLink(
                 Icon(icon=get_icon('newspaper')),
@@ -55,6 +59,12 @@ def RootLayout():
                 Text('Markdown Editor QA'),
                 to='/markdown-editor',
             ),
+            MenuLink(
+                Icon(icon=get_icon('circle-half-stroke')),
+                Text('Theme QA'),
+                to='/theme',
+            ),
+            gap='0.25rem',
         ),
     )
 
@@ -67,3 +77,4 @@ root.add_page(path='/polling', content=polling_page)
 root.add_page(path='/download-xlsx', content=download_xlsx_page)
 root.add_page(path='/plotting-assets', content=plotting_assets_page)
 root.add_page(path='/markdown-editor', content=markdown_editor_page)
+root.add_page(path='/theme', content=theme_page)

@@ -5,11 +5,15 @@ import { Button } from '@darajs/ui-components';
 
 import DaraDark from '@/assets/dara-dark.svg';
 import DaraLight from '@/assets/dara-light.svg';
-import { DirectionCtx, DynamicComponent, Wrapper, getIcon, useConfig } from '@/shared';
+import { DirectionCtx, DynamicComponent, Wrapper, getIcon, useConfig, useThemeMode } from '@/shared';
 import { type ComponentInstance } from '@/types';
 import { prependBaseUrl } from '@/utils';
 
+import { LogoutLink, frameNavigation, frameRow, frameSwitch } from './frame-navigation';
+import { MenuItem } from './menu';
+import { StyledMenuLink } from './menu-link';
 import PoweredByCausalens from './powered-by-causalens';
+import ThemeSwitch from './theme-switch';
 
 interface SideBarProps {
     width?: string;
@@ -24,7 +28,7 @@ function getWidth(width?: string): string {
     return '240px';
 }
 
-const SideBar = styled.div.withConfig({ shouldForwardProp })<SideBarProps>`
+const SideBarBase = styled.div.withConfig({ shouldForwardProp })<SideBarProps>`
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -33,10 +37,11 @@ const SideBar = styled.div.withConfig({ shouldForwardProp })<SideBarProps>`
     min-width: 150px;
     max-width: 350px;
     height: 100%;
+`;
+
+const ClassicSideBar = styled(SideBarBase)`
     padding: 2rem 1rem 1.5rem;
-
-    color: ${(props) => props.theme.colors.secondary};
-
+    color: ${(props) => props.theme.colors.secondaryText};
     background: ${(props) => {
         return `radial-gradient(circle closest-corner at 10% 50%, ${transparentize(
             0.4,
@@ -60,21 +65,94 @@ const SideBar = styled.div.withConfig({ shouldForwardProp })<SideBarProps>`
         rgb(20 20 25 / 15%) 0 8px 32px;
 `;
 
+const Footer = styled.div`
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+    align-items: center;
+
+    width: 100%;
+    padding-top: 0.5rem;
+    border-top: 1px solid color-mix(in srgb, currentcolor 16%, transparent);
+
+    ${LogoutLink} {
+        flex-grow: 1;
+    }
+`;
+
+const Credits = styled.div`
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1rem;
+    justify-content: space-between;
+
+    margin-inline: var(--frame-inset);
+
+    color: color-mix(in srgb, currentcolor 78%, transparent);
+
+    /* Two credits share their own row below Logout when space allows. */
+    &:has(> a + a) {
+        flex-basis: 100%;
+    }
+
+    > a {
+        flex-wrap: wrap;
+        row-gap: 0;
+        min-height: 2rem;
+    }
+`;
+
+const ThemeRow = styled.div`
+    ${frameRow}
+    ${frameSwitch}
+    flex-wrap: wrap;
+    justify-content: space-between;
+
+    > span {
+        display: flex;
+        gap: inherit;
+        align-items: center;
+    }
+`;
+
+// Keep the original frame for apps that haven't opted into the sidebar switch.
+const SwitchableSideBar = styled(SideBarBase)`
+    --frame-inset: min(0.75rem, 5%);
+    ${frameNavigation}
+
+    padding: 1.5rem 0.75rem 0.75rem;
+    background: linear-gradient(
+        170deg,
+        color-mix(in srgb, ${({ theme }) => theme.colors.blue2} 70%, ${({ theme }) => theme.colors.background}),
+        color-mix(in srgb, ${({ theme }) => theme.colors.blue1} 50%, ${({ theme }) => theme.colors.background}) 55%,
+        color-mix(in srgb, ${({ theme }) => theme.colors.blue2} 50%, ${({ theme }) => theme.colors.background})
+    );
+
+    ${StyledMenuLink}, ${MenuItem}, ${ThemeRow} {
+        width: 100%;
+    }
+
+    @media (width >= 48rem) {
+        flex-shrink: 0;
+    }
+`;
+
 const LogoutButton = styled(Button)`
     width: 80%;
     margin-bottom: 1.5rem;
-    padding: 1rem;
+    padding: 0;
     border-radius: 1rem;
 
     a {
-        color: ${(props) => props.theme.colors.blue1};
+        color: inherit;
         text-decoration: none;
     }
 
     svg {
         cursor: pointer;
         margin-right: 1rem;
-        color: ${(props) => props.theme.colors.blue1};
+        color: inherit;
     }
 `;
 
@@ -113,19 +191,21 @@ interface SideBarFrameProps {
     side_bar_position?: 'left' | 'right';
     side_bar_width?: string;
     powered_by_causalens?: boolean;
+    theme_switch?: boolean;
 }
 
+const PaletteIcon = getIcon('fa-solid fa-palette');
 const LogoutArrow = getIcon('fa-solid fa-arrow-right-from-bracket');
 
 /**
- * The SideBarFrame component is designed as a root component for an app built using the Dara core framework. It adds
- * a dark blue side bar to the left of the screen and displays a main content on a light grey background in the center
- *
- * It exposes two slots for registering content: side-bar & content
+ * Root layout with a scrollable sidebar slot and a separate content slot.
  */
 function SideBarFrame(props: SideBarFrameProps): JSX.Element {
     const theme = useTheme();
     const config = useConfig();
+    const { switchable } = useThemeMode();
+    const showSwitch = switchable && props.theme_switch;
+    const SideBar = showSwitch ? SwitchableSideBar : ClassicSideBar;
     const logo = props.logo_path && (
         <LogoImage alt="Logo" src={prependBaseUrl(props.logo_path)} width={props.logo_width} />
     );
@@ -133,6 +213,14 @@ function SideBarFrame(props: SideBarFrameProps): JSX.Element {
     const daraLogo = <img alt="Dara Logo" src={logoSrc} />;
 
     const showPoweredBy = props.powered_by_causalens ?? config.powered_by_causalens;
+    const credits = (
+        <>
+            <BuiltWithLink href="https://github.com/causalens/dara" target="_blank" rel="noopener noreferrer">
+                Built with {daraLogo}
+            </BuiltWithLink>
+            {showPoweredBy && <PoweredByCausalens />}
+        </>
+    );
 
     return (
         <Wrapper backgroundColor={theme.colors.background}>
@@ -147,14 +235,30 @@ function SideBarFrame(props: SideBarFrameProps): JSX.Element {
                     </DirectionCtx.Provider>
                 </Wrapper>
                 {!props.hide_logo && props.logo_position === 'bottom' && logo}
-                <LogoutButton href="/logout" styling="error">
-                    <LogoutArrow style={{ marginRight: '0.5rem' }} />
-                    Logout
-                </LogoutButton>
-                <BuiltWithLink href="https://github.com/causalens/dara" target="_blank" rel="noopener noreferrer">
-                    Built with {daraLogo}
-                </BuiltWithLink>
-                {showPoweredBy && <PoweredByCausalens />}
+                {showSwitch ? (
+                    <Footer>
+                        <ThemeRow>
+                            <span>
+                                <PaletteIcon aria-hidden="true" />
+                                Theme
+                            </span>
+                            <ThemeSwitch />
+                        </ThemeRow>
+                        <LogoutLink>
+                            <LogoutArrow aria-hidden="true" />
+                            Logout
+                        </LogoutLink>
+                        <Credits>{credits}</Credits>
+                    </Footer>
+                ) : (
+                    <>
+                        <LogoutButton href="/logout" styling="error">
+                            <LogoutArrow style={{ marginRight: '0.5rem' }} />
+                            Logout
+                        </LogoutButton>
+                        {credits}
+                    </>
+                )}
             </SideBar>
             {props.side_bar_position !== 'right' && (
                 <Wrapper style={{ padding: '2rem 3rem' }}>

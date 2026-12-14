@@ -70,7 +70,7 @@ from dara.components.graphs.graph_layout import PlanarLayout, SpringLayout
 from dara.components.plotting.palettes import PolarisingLight11
 from dara.core import ComponentInstance, DataVariable, Variable, py_component
 from dara.core.css import get_icon
-from dara.core.visual.themes.light import Light
+from dara.core.visual.themes import CurrentTheme
 
 form_value = Variable({})
 show_modal = Variable(False)
@@ -123,7 +123,7 @@ def show_code(variable: Variable, code: str, component_type: str, component_name
     return Stack(
         Button('Show Source Code', onclick=variable.update(value=True), width='200px', styling=ButtonStyle.GHOST),
         Modal(
-            Stack(Code(code=code, theme=Code.Themes.LIGHT), scroll=True),
+            Stack(Code(code=code), scroll=True),
             Stack(
                 Button(
                     'Close',
@@ -767,39 +767,42 @@ def accordion() -> ComponentInstance:
                 AccordionItem(
                     label='First item',
                     content=Text('This is some content'),
-                    badge=ItemBadge(label='Label', color=Light.colors.violet),
+                    badge=ItemBadge(label='Label', color=CurrentTheme.colors.violet),
                 ),
                 AccordionItem(
                     label='Second item',
                     content=Text('This is some content'),
-                    badge=ItemBadge(label='Label', color=Light.colors.teal),
+                    badge=ItemBadge(label='Label', color=CurrentTheme.colors.teal),
                 ),
                 AccordionItem(
                     label='Third item',
                     content=Text('This is some content'),
-                    badge=ItemBadge(label='Label', color=Light.colors.orange),
+                    badge=ItemBadge(label='Label', color=CurrentTheme.colors.orange),
                 ),
             ],
         ),
         show_code(
             accordion_var,
             """
+from dara.components import Accordion, AccordionItem, ItemBadge, Text
+from dara.core.visual.themes import CurrentTheme
+
 Accordion(
     items=[
         AccordionItem(
             label='First item',
             content=Text('This is some content'),
-            badge=ItemBadge(label='Label', color=Light.colors.violet),
+            badge=ItemBadge(label='Label', color=CurrentTheme.colors.violet),
         ),
         AccordionItem(
             label='Second item',
             content=Text('This is some content'),
-            badge=ItemBadge(label='Label', color=Light.colors.teal),
+            badge=ItemBadge(label='Label', color=CurrentTheme.colors.teal),
         ),
         AccordionItem(
             label='Third item',
             content=Text('This is some content'),
-            badge=ItemBadge(label='Label', color=Light.colors.orange),
+            badge=ItemBadge(label='Label', color=CurrentTheme.colors.orange),
         ),
     ],
 )

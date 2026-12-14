@@ -30,6 +30,7 @@ import { ChevronLeft, ChevronRight } from '@darajs/ui-icons';
 
 import Button from '../button/button';
 import Input from '../input/input';
+import { fieldStyles } from '../shared/field-styles';
 import Tooltip from '../tooltip/tooltip';
 import { type InteractiveComponentProps, type Item } from '../types';
 import DatepickerSelect from './datepicker-select';
@@ -200,11 +201,15 @@ const DatepickerWrapper = styled.div<DatepickerWrapperProps>`
                     }
 
                     &.react-datepicker__day--outside-month {
-                        color: ${(props) => props.theme.colors.grey4};
+                        color: ${(props) => props.theme.colors.mutedText};
+
+                        :hover {
+                            color: ${({ theme }) => (theme.themeType === 'dark' ? theme.colors.grey5 : theme.colors.mutedText)};
+                        }
                     }
 
                     &.react-datepicker__day--selected {
-                        color: ${(props) => props.theme.colors.blue1};
+                        color: ${(props) => props.theme.colors.primaryForeground};
                         background-color: ${(props) => props.theme.colors.primary};
 
                         :hover {
@@ -213,9 +218,9 @@ const DatepickerWrapper = styled.div<DatepickerWrapperProps>`
                     }
 
                     &.react-datepicker__day--keyboard-selected {
+                        border: 1px solid ${(props) => props.theme.colors.primaryText};
                         color: ${(props) => props.theme.colors.text};
                         background-color: ${(props) => transparentize(0.8, props.theme.colors.primary)};
-                        border: 1px solid ${(props) => props.theme.colors.primary}
 
                         :hover {
                             background-color: ${(props) => transparentize(0.6, props.theme.colors.primary)};
@@ -223,18 +228,18 @@ const DatepickerWrapper = styled.div<DatepickerWrapperProps>`
                     }
 
                     &.react-datepicker__day--in-range {
-                        color: ${(props) => props.theme.colors.blue1};
+                        color: ${(props) => props.theme.colors.primaryForeground};
                         background-color: ${(props) => transparentize(0.2, props.theme.colors.primary)};
                     }
 
                     &.react-datepicker__day--in-selecting-range {
-                        color: ${(props) => props.theme.colors.blue1};
+                        color: ${(props) => props.theme.colors.primaryForeground};
                         background-color: ${(props) => props.theme.colors.primary};
                     }
 
                     &.react-datepicker__day--selecting-range-end {
                         font-weight: normal;
-                        color: ${(props) => props.theme.colors.blue1};
+                        color: ${(props) => props.theme.colors.primaryForeground};
                         background-color: ${(props) => props.theme.colors.primary};
                     }
 
@@ -364,6 +369,8 @@ const DateInput = styled.input<DateInputProps>`
         display: none;
         background: none;
     }
+
+    ${fieldStyles}
 `;
 
 interface TimeInputProps {

@@ -24,7 +24,7 @@ const FloatingDevtoolButton = styled.button<{
     border-color: ${(props) => props.theme.colors.secondary};
     border-radius: 30%;
 
-    color: ${(props) => props.theme.colors.blue1};
+    color: ${(props) => props.theme.colors.secondaryForeground};
 
     background-color: ${(props) => props.theme.colors.secondary};
 
@@ -37,7 +37,7 @@ const ErrorBadge = styled.i`
     right: -0.8rem;
 
     #badge-circle {
-        color: ${(props) => props.theme.colors.error};
+        color: ${(props) => props.theme.colors.errorText};
     }
 `;
 

@@ -47,18 +47,18 @@ class Code(ContentComponent):
 
     from dara.components.common import Code
 
-    Code(code='def some_func():\n    pass', language='py')
+    Code(code='def some_func():\\n    pass', language='py')
 
     ```
 
-    You can set a theme for the code component different than the one set for the app, for example you can have the
-    app using the default light theme, but code in dark mode:
+    By default, `Code` follows the app theme when the viewer switches modes.
+    To keep a block dark in both modes, pass `theme=Code.Themes.DARK`.
 
     ```python
 
     from dara.components.common import Code
 
-    Code(code='def some_func():\n    pass', theme=Code.Themes.DARK)
+    Code(code='def some_func():\\n    pass', theme=Code.Themes.DARK)
 
     ```
 

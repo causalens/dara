@@ -60,6 +60,8 @@ from dara.core.visual.components import (
     SideBarFrameDef,
     ThemeProvider,
     ThemeProviderDef,
+    ThemeSwitch,
+    ThemeSwitchDef,
     TopBarFrame,
     TopBarFrameDef,
 )
@@ -99,6 +101,7 @@ CORE_COMPONENTS: dict[str, ComponentTypeAnnotation] = {
     Navigate.__name__: NavigateDef,
     PoweredByCausalens.__name__: PoweredByCausalensDef,
     ThemeProvider.__name__: ThemeProviderDef,
+    ThemeSwitch.__name__: ThemeSwitchDef,
 }
 
 # These actions are provided by the core JS of this module

@@ -87,7 +87,7 @@ const StyledSliderTrack = styled(SliderTrack)`
     height: 3rem;
 
     &[data-focus-visible] {
-        outline: 2px solid ${(props) => props.theme.colors.primary};
+        outline: 2px solid ${(props) => props.theme.colors.primaryText};
         outline-offset: 2px;
     }
 `;
@@ -122,7 +122,7 @@ const StyledSliderThumb = styled(SliderThumb)<HasTicksProp>`
     background-color: ${(props) => props.theme.colors.primary};
 
     &[data-focus-visible] {
-        outline: 2px solid ${(props) => props.theme.colors.primary};
+        outline: 2px solid ${(props) => props.theme.colors.primaryText};
         outline-offset: 2px;
     }
 

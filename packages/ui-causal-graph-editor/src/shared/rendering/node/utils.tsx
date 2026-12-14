@@ -29,7 +29,7 @@ import type { PixiNodeStyle } from './definitions';
 export function getNodeColor(category: PixiNodeStyle['category'], theme: DefaultTheme): [bg: string, font: string] {
     switch (category) {
         case 'target':
-            return [theme.colors.secondary, theme.colors.blue1];
+            return [theme.colors.secondary, theme.colors.secondaryForeground];
         case 'latent':
             return [theme.colors.blue1, theme.colors.text];
         case 'other':

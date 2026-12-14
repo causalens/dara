@@ -3,27 +3,56 @@ import { type ReactNode, useEffect, useMemo, useRef } from 'react';
 import { Outlet, useNavigation } from 'react-router';
 import { RecoilURLSync } from 'recoil-sync';
 
-import { ThemeProvider } from '@darajs/styled-components';
+import { type DefaultTheme, ThemeProvider } from '@darajs/styled-components';
 
 import { GlobalStyle } from '@/global-styles';
+import { type ConfigTheme, type ThemeMode, isModesConfigTheme } from '@/types/core';
 
 import { useConfig } from '../context/config-context';
 import { useVariable } from '../interactivity';
 import { PathParamSync, RouteMatchSync } from '../interactivity/persistence';
+import {
+    type ThemeModeState,
+    ThemeModeContext,
+    parseMode,
+    useColorScheme,
+    useDocumentScheme,
+} from '../theme/theme-mode';
 import { resolveTheme } from '../utils';
 import useUrlSync from '../utils/use-url-sync';
 import InsecureOriginBanner from './insecure-origin-banner';
 
-function StyleRoot(props: { children: ReactNode }): JSX.Element {
-    const config = useConfig();
-    const [mainTheme] = useVariable(config.theme.main);
-    const theme = useMemo(() => resolveTheme(mainTheme, config.theme.base), [config.theme.base, mainTheme]);
+/**
+ * Both legacy themes and switchable pairs read the same main input. In a pair
+ * the input is a writable mode variable, never a resolved theme definition.
+ */
+export function StyleRoot({ configTheme, children }: { configTheme: ConfigTheme; children: ReactNode }): JSX.Element {
+    const [main, setMain] = useVariable<ThemeMode | DefaultTheme>(configTheme.main);
+    const switchable = isModesConfigTheme(configTheme);
+    const mode = switchable ? (parseMode(main) ?? configTheme.main.default) : 'light';
+    const scheme = useColorScheme(mode);
+    const theme = useMemo(() => {
+        const source = switchable ? configTheme[scheme] : main === 'system' ? 'light' : main;
+        const resolved = resolveTheme(source, switchable ? scheme : configTheme.base);
+        return switchable ? { ...resolved, themeType: scheme } : resolved;
+    }, [configTheme, main, scheme, switchable]);
+
+    const state = useMemo<ThemeModeState>(
+        () =>
+            switchable
+                ? { switchable: true, mode, scheme, setMode: setMain }
+                : { switchable: false, scheme: theme.themeType },
+        [mode, scheme, setMain, switchable, theme.themeType]
+    );
+    useDocumentScheme(state.scheme, state.switchable ? theme.colors.background : undefined);
 
     return (
-        <ThemeProvider theme={theme}>
-            <GlobalStyle />
-            {props.children}
-        </ThemeProvider>
+        <ThemeModeContext.Provider value={state}>
+            <ThemeProvider theme={theme}>
+                <GlobalStyle />
+                {children}
+            </ThemeProvider>
+        </ThemeModeContext.Provider>
     );
 }
 
@@ -32,6 +61,7 @@ function StyleRoot(props: { children: ReactNode }): JSX.Element {
  * or e.g. auth pages
  */
 function UnauthenticatedRoot(): JSX.Element {
+    const config = useConfig();
     const syncOptions = useUrlSync();
     const navigation = useNavigation();
 
@@ -62,7 +92,7 @@ function UnauthenticatedRoot(): JSX.Element {
         <PathParamSync>
             <RouteMatchSync>
                 <RecoilURLSync {...syncOptions}>
-                    <StyleRoot>
+                    <StyleRoot configTheme={config.theme}>
                         <InsecureOriginBanner />
                         <Outlet />
                     </StyleRoot>

@@ -25,11 +25,25 @@ assert light_colors is not None
 dark_colors = dark.Dark.colors
 assert dark_colors is not None
 
+# Maps sit on the page background, so draw land and borders with translucent neutrals that
+# read in both light and dark mode: Python-side Plotly cannot take CSS colours that follow
+# the page. Lakes keep Plotly's white, which the browser swaps for the dark page background.
+_NEUTRAL_LINE = 'rgba(128,128,128,0.6)'
+_GEO_LAYOUT: dict[str, Any] = {
+    'bgcolor': 'rgba(0,0,0,0)',
+    'landcolor': 'rgba(128,128,128,0.2)',
+    'subunitcolor': 'rgba(128,128,128,0.5)',
+    'countrycolor': _NEUTRAL_LINE,
+    'coastlinecolor': _NEUTRAL_LINE,
+    'framecolor': _NEUTRAL_LINE,
+}
+
 light_theme: dict[str, dict[str, Any]] = {
     'layout': {
         'paper_bgcolor': 'rgba(255,255,255,0)',  # Set the background color of the plot
         'plot_bgcolor': 'rgba(255,255,255,0)',  # Set the background color of the plot area
         'colorway': CategoricalLight10,
+        'geo': dict(_GEO_LAYOUT),
         'title': {'font': {'size': 16}},
         'margin': {'t': 70, 'b': 70},
         'font': {
@@ -90,6 +104,7 @@ dark_theme: dict[str, dict[str, Any]] = {
         'paper_bgcolor': 'rgba(255,255,255,0)',  # Set the background color of the plot
         'plot_bgcolor': 'rgba(255,255,255,0)',  # Set the background color of the plot area
         'colorway': CategoricalDark10,
+        'geo': dict(_GEO_LAYOUT),
         'title': {'font': {'size': 16}},
         'margin': {'t': 70, 'b': 70},
         'font': {

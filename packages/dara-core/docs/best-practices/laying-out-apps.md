@@ -30,22 +30,22 @@ On the other hand, [Grid](../../reference/dara/components/common/grid/) is more 
 
 You can think of `Grid` as a chessboard where each `Row` is divided into 12 squares. When defining your columns you can decide how many of these squares each `Column` can occupy, this is called the `span` of each column.
 
-For the purpose of demonstration, background colors are added to show where one row/column ends and the other begins.
+The background colors show the grid boundaries. [CurrentTheme](../best-practices/consistent-styling.md#app-themes) keeps them in sync with the page in light and dark mode.
 
 ```python
 from dara.components import Grid, Text
-from dara.core.visual.themes import Light
+from dara.core.visual.themes import CurrentTheme
 
 Grid(
     Grid.Row(
-        Grid.Column(Text('Row 1 Column 1'), background=Light.colors.blue2, justify='center', span=8),
-        Grid.Column(Text('Row 1 Column 2'), background=Light.colors.blue3, justify='center', span=4),
+        Grid.Column(Text('Row 1 Column 1'), background=CurrentTheme.colors.blue2, justify='center', span=8),
+        Grid.Column(Text('Row 1 Column 2'), background=CurrentTheme.colors.blue3, justify='center', span=4),
         padding='10px',
     ),
     Grid.Row(
-        Grid.Column(Text('Row 2 Column 1'), background=Light.colors.blue2, justify='center', span=5),
-        Grid.Column(Text('Row 2 Column 2'), background=Light.colors.blue3, justify='center', span=4),
-        Grid.Column(Text('Row 2 Column 3'), background=Light.colors.blue4, justify='center', span=3),
+        Grid.Column(Text('Row 2 Column 1'), background=CurrentTheme.colors.blue2, justify='center', span=5),
+        Grid.Column(Text('Row 2 Column 2'), background=CurrentTheme.colors.blue3, justify='center', span=4),
+        Grid.Column(Text('Row 2 Column 3'), background=CurrentTheme.colors.blue4, justify='center', span=3),
         padding='10px',
     ),
 )

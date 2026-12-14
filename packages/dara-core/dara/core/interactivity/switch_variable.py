@@ -166,43 +166,24 @@ class SwitchVariable(ClientVariable):
         )
         ```
 
-        Using with other variables:
+        Use a mode variable to describe the viewer's selection. When the viewer chooses System,
+        the variable stays at `'system'` as the operating system switches between light and dark.
 
         ```python
-        from dara.core import Variable, SwitchVariable
-        from dara.components import Stack, Text, Select, Item, Card
+        from dara.components import Stack, Text
+        from dara.core import ConfigurationBuilder, SwitchVariable, ThemeSwitch, Variable
 
-        user_preference = Variable(default='auto')
-        mapping_variable = Variable({
-            'auto': 'System Theme',
-            'light': 'Light Theme',
-            'dark': 'Dark Theme'
+        config = ConfigurationBuilder()
+        mode = Variable('system')
+        config.set_theme(mode=mode)
+
+        labels = Variable({
+            'system': 'Following the system theme',
+            'light': 'Always light',
+            'dark': 'Always dark',
         })
-
-        # Theme selection with user preference override
-        active_theme = SwitchVariable.match(
-            value=user_preference,
-            mapping=mapping_variable,
-            default='Default Theme'
-        )
-
-        # Complete component usage
-        theme_selector = Card(
-            Stack(
-                Text('Theme Preference:'),
-                Select(
-                    value=user_preference,
-                    items=[
-                        Item(label='Auto', value='auto'),
-                        Item(label='Light', value='light'),
-                        Item(label='Dark', value='dark')
-                    ]
-                ),
-                Text('Active Theme:'),
-                Text(text=active_theme)
-            ),
-            title='Theme Selector'
-        )
+        preference = SwitchVariable.match(value=mode, mapping=labels, default='Choose a theme')
+        config.router.add_page(path='settings', content=Stack(ThemeSwitch(), Text(preference)))
         ```
 
     Note:

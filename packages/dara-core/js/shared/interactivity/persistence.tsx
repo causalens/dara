@@ -30,10 +30,12 @@ import {
     type BrowserStore,
     type DerivedVariable,
     type PersistenceStore,
+    type ThemeModeStore,
     createRouteMatches,
 } from '@/types/core';
 
 import { WebSocketCtx } from '../context';
+import { themeModeEffect } from '../theme/theme-mode';
 // eslint-disable-next-line import/no-cycle
 import { getOrRegisterDerivedVariable } from './internal';
 import { atomFamilyMembersRegistry, atomFamilyRegistry, atomRegistry } from './store';
@@ -704,6 +706,7 @@ type StoreTypeMap = {
     QueryParamStore: QueryParamStore;
     _PathParamStore: PathParamStore;
     _RouteMatchStore: RouteMatchStore;
+    _ThemeModeStore: ThemeModeStore;
 };
 
 // Type-safe STORES configuration
@@ -728,6 +731,9 @@ export const STORES: StoresConfig = {
     },
     _RouteMatchStore: {
         effect: routeMatchEffect,
+    },
+    _ThemeModeStore: {
+        effect: (variable) => themeModeEffect(variable.default),
     },
 };
 

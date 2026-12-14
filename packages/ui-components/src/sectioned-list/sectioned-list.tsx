@@ -43,7 +43,7 @@ const getTextColor = (heading: boolean | undefined, isSelected: boolean | undefi
         return theme.colors.text;
     }
     if (isSelected) {
-        return theme.colors.primary;
+        return theme.colors.primaryText;
     }
     return theme.colors.text;
 };

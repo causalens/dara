@@ -45,18 +45,18 @@ class AccordionItem(BaseModel):
 
     ```
 
-    An AccordionItem can include a Badge:
+    Use `CurrentTheme.colors` for a badge that follows Dara's light and dark themes.
 
     ```python
 
     from dara.components.common import AccordionItem, Text, ItemBadge
-    from dara.core.visual.themes.light import Light
+    from dara.core.visual.themes import CurrentTheme
 
 
     AccordionItem(
         content=Text("Some item content"),
         label="Item label",
-        badge=ItemBadge(label='Badge label', color=Light.colors.violet),
+        badge=ItemBadge(label='Badge label', color=CurrentTheme.colors.violet),
     )
 
     ```
@@ -124,12 +124,12 @@ class Accordion(LayoutComponent):
 
      An example of a more complex accordion where a button updates its value:
 
-    ```python
-    from dara.components.common import Accordion, AccordionItem, Stack, Button, ItemBadge, Text, ComponentInstance
-    from dara.core.visual.themes import Light
-    from dara.core import Variable
+     ```python
+     from dara.components.common import Accordion, AccordionItem, Button, ItemBadge, Stack, Text
+     from dara.core import ComponentInstance, Variable
+     from dara.core.visual.themes import CurrentTheme
 
-    acc_var = Variable(1)
+     acc_var = Variable(1)
 
      def accordion() -> ComponentInstance:
          return Stack(
@@ -139,23 +139,23 @@ class Accordion(LayoutComponent):
                      AccordionItem(
                          label='First item',
                          content=Text('This is some content'),
-                         badge=ItemBadge(label='Label', color=Light.colors.violet),
+                         badge=ItemBadge(label='Label', color=CurrentTheme.colors.violet),
                      ),
                      AccordionItem(
                          label='Second item',
                          content=Text('This is some content'),
-                         badge=ItemBadge(label='Label', color=Light.colors.teal),
+                         badge=ItemBadge(label='Label', color=CurrentTheme.colors.teal),
                      ),
                      AccordionItem(
                          label='Third item',
                          content=Text('This is some content'),
-                         badge=ItemBadge(label='Label', color=Light.colors.orange),
+                         badge=ItemBadge(label='Label', color=CurrentTheme.colors.orange),
                      ),
                  ],
                  value=acc_var,
              ),
          )
-    ```
+     ```
 
     When a section in an Accordion component is opened, it takes the space that the child needs to render. For some
     components this can be a problem, for example a Bokeh, Table and CausalGraphs if not otherwise set will render to
