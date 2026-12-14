@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "pnpm@11.1.1",
   "engines": {
-    "node": ">=22"
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
   },
   "dependencies": {
     "glob": "^14.0.9"
@@ -11,7 +11,9 @@
   "devDependencies": {
     "@darajs/oxlint-config": "workspace:*",
     "oxlint": "^1.75.0",
-    "oxlint-tsgolint": "^7.0.2001",
-    "stylelint": "^17.14.1"
+    "oxlint-tsgolint": "^7.0.2009",
+    "stylelint": "^17.14.1",
+    "vite-plus": "1.10.0",
+    "tsrs": "7.1.0-rc.1"
   }
 }

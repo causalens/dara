@@ -36,7 +36,9 @@ To run scripts for individual packages, change directory to the package folder a
 
 #### Tools
 
-Use [pnpm](https://pnpm.io/) for TypeScript packages. Internal `@darajs/*` dependencies use `workspace:*` so pnpm writes the exact sibling version when it packs each release.
+Use Node 24 from `.node-version` and [pnpm](https://pnpm.io/) for TypeScript packages. pnpm runs builds in dependency order. Vite+ bundles the browser assets and `tsrs` emits JavaScript and declarations.
+
+Internal `@darajs/*` dependencies use `workspace:*` so pnpm writes the exact sibling version when it packs each release.
 
 #### Installation
 

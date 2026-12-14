@@ -6,8 +6,8 @@
   "module": "dist/index.js",
   "jsnext:main": "dist/index.js",
   "scripts": {
-    "build": "rimraf dist && vite build && tsc && cp js/index.css dist/ && cp -R dist/umd/. dara/components/_assets/auto_js/",
-    "prepare-dev": "tsc && cp js/index.css dist/",
+    "build": "rimraf dist && vp build && tsrs && cp js/index.css dist/ && cp -R dist/umd/. dara/components/_assets/auto_js/",
+    "prepare-dev": "tsrs && cp js/index.css dist/",
     "lint": "oxlint --type-aware --type-check js && stylelint './js/**/*.tsx'",
     "format": "oxfmt js --write",
     "format:check": "oxfmt js --check",
@@ -40,16 +40,15 @@
     "@types/react-plotly.js": "~2.6.0",
     "@types/react-virtualized-auto-sizer": "1.0.4",
     "@types/styled-components": "^5.1.0",
-    "@typescript/native": "npm:typescript@^7.0.0",
     "@vitejs/plugin-react": "6.0.4",
     "oxfmt": "^0.74.0",
     "oxlint": "^1.75.0",
-    "oxlint-tsgolint": "^7.0.2001",
+    "oxlint-tsgolint": "^7.0.2009",
     "rimraf": "^6.1.4",
     "stylelint": "^17.14.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vite": "8.1.6",
-    "vitest": "^4.1.12"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "@bokeh/bokehjs": "~3.1.1",

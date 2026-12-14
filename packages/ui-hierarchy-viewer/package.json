@@ -6,8 +6,8 @@
   "module": "dist/index.js",
   "jsnext:main": "dist/index.js",
   "scripts": {
-    "build": "rimraf dist && tsc && vite build",
-    "prepare-dev": "tsc && vite build",
+    "build": "rimraf dist && tsrs && vp build",
+    "prepare-dev": "tsrs && vp build",
     "lint": "oxlint --type-aware --type-check src && stylelint './src/**/*.tsx'",
     "format": "oxfmt src --write",
     "format:check": "oxfmt src --check",
@@ -23,18 +23,17 @@
     "@types/d3": "^7.4.3",
     "@types/react": "^18.0",
     "@types/styled-components": "^5.1.26",
-    "@typescript/native": "npm:typescript@^7.0.0",
     "d3": "^7.9.0",
     "d3-color": "^3.1.0",
     "d3-interpolate": "^3.0.1",
     "oxfmt": "^0.74.0",
     "oxlint": "^1.75.0",
-    "oxlint-tsgolint": "^7.0.2001",
+    "oxlint-tsgolint": "^7.0.2009",
     "rimraf": "^6.1.4",
     "stylelint": "^17.14.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "vite": "8.1.6",
-    "vitest": "^4.1.12"
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "@darajs/styled-components": "workspace:*",
