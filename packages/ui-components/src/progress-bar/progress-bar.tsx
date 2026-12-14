@@ -54,7 +54,7 @@ const Bar = styled.div<BarProps>`
     border-radius: ${(props) => (props.small ? '0.25rem' : '0.5rem')};
 
     color: ${({ $color, $role, theme }) =>
-        $color && /^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test($color)
+        theme.themeType === 'dark' && $color && /^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test($color)
             ? readableColor($color)
             : theme.colors[`${$role}Foreground`]};
 
@@ -101,7 +101,8 @@ function ProgressBar(props: ProgressBarProps): JSX.Element {
     const segments = values.map((value, index) => ({
         index,
         value,
-        role: defaultRoles[index] ?? 'primary',
+        // Supplying custom colours replaces the default sequence, even for a partial list.
+        role: props.color === undefined ? (defaultRoles[index] ?? 'primary') : defaultRoles[0],
         color: colors[index],
         label: props.label === undefined ? `${value}%` : labels[index],
     }));

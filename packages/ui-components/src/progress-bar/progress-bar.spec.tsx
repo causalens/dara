@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 
-import { ThemeProvider, darkTheme } from '@darajs/styled-components';
+import { ThemeProvider, darkTheme, theme } from '@darajs/styled-components';
 
 import ProgressBar from './progress-bar';
 
@@ -22,7 +22,29 @@ describe('progress bar foregrounds', () => {
         });
     });
 
-    it('chooses contrasting labels for custom hex fills', () => {
+    it('keeps the light theme label colour on custom hex fills', () => {
+        const { getByText } = render(
+            <ThemeProvider theme={theme}>
+                <ProgressBar progress={50} color="#3796F6" />
+            </ThemeProvider>
+        );
+        expect(getByText('50%').parentElement).toHaveStyle({ backgroundColor: '#3796F6', color: theme.colors.blue1 });
+    });
+
+    it.each([{ color: '#123456' }, { color: ['#123456'] }])(
+        'uses primary for segments missing from a custom colour selection ($color)',
+        ({ color }) => {
+            const { getByText } = render(
+                <ThemeProvider theme={theme}>
+                    <ProgressBar progress={[25, 75]} color={color} />
+                </ThemeProvider>
+            );
+            expect(getByText('25%').parentElement).toHaveStyle({ backgroundColor: '#123456' });
+            expect(getByText('75%').parentElement).toHaveStyle({ backgroundColor: theme.colors.primary });
+        }
+    );
+
+    it('chooses contrasting labels for custom hex fills in dark mode', () => {
         const { getByText } = render(
             <ThemeProvider theme={darkTheme}>
                 <ProgressBar progress={[25, 75]} color={['#fff', '#000000']} />

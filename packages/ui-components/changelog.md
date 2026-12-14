@@ -4,7 +4,7 @@ title: Changelog
 
 ## NEXT
 
-- Improved dark mode contrast for buttons, form fields, tabs, filters, badges and progress bars.
+- Improved dark mode contrast for controls and progress bars. Custom themes now need `mutedText`, accent text and foreground colours.
 - `CodeViewer` now follows the app theme unless you set `codeTheme`.
 
 ## 1.29.3
