@@ -49,18 +49,18 @@ description = "Build wheels for the publishable Python packages"
 run = "mise run '//packages/...:package'"
 
 # JavaScript tasks. Per-package lint/format/test tasks wrap the package.json scripts and
-# run in parallel; builds and publishing stay on lerna for topological ordering.
+# run in parallel; pnpm builds and publishes workspace packages in dependency order.
 [tasks.deps-project]
 description = "Install JS dependencies with a frozen lockfile"
 run = "pnpm install --frozen-lockfile && if [ -f .npmrc ]; then sed -i '$ d' .npmrc; fi"
 
 [tasks.prepare]
 description = "Build all JS packages for release packaging"
-run = "pnpm lerna run build"
+run = "pnpm -r run build"
 
 [tasks.prepare-dev]
 description = "Build JS packages in development mode"
-run = "pnpm lerna run prepare-dev"
+run = "pnpm -r run prepare-dev"
 
 [tasks.lint-js]
 run = "mise run '//packages/...:lint-js'"
@@ -89,7 +89,7 @@ run = "mise run '//packages/...:format-js-check'"
 run = "./tooling/scripts/publish-python.sh"
 
 [tasks.publish-npm]
-run = "rm -f .npmrc && pnpm lerna publish from-package --yes --no-git-reset --no-push --no-git-tag-version --concurrency 1 --throttle-size 1 --throttle-delay 5"
+run = "pnpm --filter '@darajs/*' publish --no-git-checks"
 
 [tasks.publish]
 description = "Publish Python wheels and npm packages"
@@ -99,7 +99,7 @@ depends = ["publish-python", "publish-npm"]
 run = "./tooling/scripts/publish-docs.sh"
 
 # Accepts an exact version (used by the release workflow) or patch/minor/major
-# (bumps JS via lerna and Python pyprojects in lockstep, like the old make targets).
+# (bumps JS via pnpm and Python pyprojects in lockstep, like the old make targets).
 [tasks.version-bump-python]
 run = "./tooling/scripts/bump_python_versions.sh"
 

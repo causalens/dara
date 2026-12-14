@@ -4,6 +4,7 @@ title: Changelog
 
 ## NEXT
 
+- Updated React Router and other dependencies to address security vulnerabilities.
 - Added Light, System and Dark modes for built-in and custom themes. Opt in with `config.set_theme(mode='system')`. Dara remembers the choice.
 - Added `ThemeSwitch` and `theme_switch=True` on `SideBarFrame` and `TopBarFrame`. App actions can share the mode `Variable`, and React components can use `useThemeMode()`.
 - Added `Palette`, `CurrentTheme`, `AdaptiveTheme`, `light_dark()` and `tint()` for styling across themes.

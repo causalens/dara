@@ -99,7 +99,7 @@ jobs:
                   continue
                 fi
 
-                head_version="$(git show "$head_sha:lerna.json" 2>/dev/null | sed -n 's/.*"version": "\(.*\)".*/\1/p')"
+                head_version="$(git show "$head_sha:packages/dara-core/package.json" 2>/dev/null | jq -r '.version')"
                 if [ "$head_version" != "$version" ]; then
                   continue
                 fi
@@ -127,7 +127,7 @@ jobs:
             recovered_prepared_release=true
           fi
 
-          current_version="$(sed -n 's/.*"version": "\(.*\)".*/\1/p' lerna.json)"
+          current_version="$(jq -r '.version' packages/dara-core/package.json)"
           previous_tag="v$current_version"
           if [ "$current_version" = "$version" ]; then
             previous_tag="$(git describe --tags --abbrev=0 --exclude="$tag" "${tagged_sha}^" 2>/dev/null || true)"
@@ -142,8 +142,8 @@ jobs:
             fi
           else
             ./tooling/scripts/bump_python_versions.sh "$version"
-            pnpm lerna version "$version" --no-private --no-git-tag-version --force-publish --exact --yes
-            pnpm i --lockfile-only
+            pnpm run version:js "$version"
+            pnpm install --frozen-lockfile
             tooling/changelog-parser/main.js "$version" >/tmp/release-changelog.json
 
             git add .

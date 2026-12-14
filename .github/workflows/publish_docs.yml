@@ -19,9 +19,8 @@ jobs:
           version: 2026.9.0
       - name: Get version
         id: get-version
-        # Retrieves version from '"version": "<version>"' line in lerna.json
         run: |
-          version=$(sed -n 's/.*"version": "\(.*\)".*/\1/p' lerna.json)
+          version=$(jq -r '.version' packages/dara-core/package.json)
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Package and Publish Docs
         run: mise run publish-docs
