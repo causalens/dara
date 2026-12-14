@@ -22,6 +22,7 @@ import subprocess
 
 import uvicorn
 from dotenv import dotenv_values
+from pydantic import TypeAdapter, ValidationError
 
 import click
 from click.exceptions import UsageError
@@ -29,7 +30,7 @@ from dara.core.configuration import ConfigurationBuilder
 from dara.core.internal.port_utils import find_available_port
 from dara.core.internal.settings import generate_env_file
 from dara.core.internal.utils import find_module_path, import_config
-from dara.core.js_tooling.dev_server import DevServerInfo, DevServerSettings
+from dara.core.js_tooling.dev_server import DevServerInfo, DevServerSettings, HttpOrigin
 from dara.core.js_tooling.js_utils import JsConfig, setup_js_scaffolding
 
 LOG_CONFIG_PATH = os.path.join(pathlib.Path(__file__).parent, 'log_configs')
@@ -55,18 +56,23 @@ def _resolve_config_path(config: str | None) -> str:
 def cli(ctx: click.Context):
     """Load project server defaults before Click parses and validates command options."""
     project_env = dotenv_values('.env')
-    start_defaults = {
-        option: project_env[variable]
-        for option, variable in {
+    defaults = ctx.default_map or {}
+    for command, variables in {
+        'start': {
             'port': 'DARA_PORT',
             'metrics_port': 'DARA_METRICS_PORT',
             'disable_metrics': 'DARA_DISABLE_METRICS',
             'host': 'DARA_HOST',
-        }.items()
-        if project_env.get(variable) is not None
-    }
-    defaults = ctx.default_map or {}
-    ctx.default_map = {**defaults, 'start': {**start_defaults, **defaults.get('start', {})}}
+        },
+        'dev': {'single_origin': 'DARA_DEV_SINGLE_ORIGIN', 'backend_url': 'DARA_DEV_BACKEND_URL'},
+    }.items():
+        project_defaults = {
+            option: project_env[variable]
+            for option, variable in variables.items()
+            if project_env.get(variable) is not None
+        }
+        defaults[command] = {**project_defaults, **defaults.get(command, {})}
+    ctx.default_map = defaults
 
 
 @cli.command()
@@ -244,9 +250,31 @@ def setup_custom_js():
 @cli.command()
 @click.option('--config', help='The path to the config for the application')
 @click.option('--port', type=click.IntRange(1, 65535), help='The port used by the Vite development server')
-def dev(config: str | None, port: int | None):
+@click.option(
+    '--single-origin',
+    is_flag=True,
+    envvar='DARA_DEV_SINGLE_ORIGIN',
+    show_envvar=True,
+    help='Serve the app and HMR through Vite. Start the backend with dara start --enable-hmr.',
+)
+@click.option(
+    '--backend-url',
+    envvar='DARA_DEV_BACKEND_URL',
+    show_envvar=True,
+    default=f'http://localhost:{DEFAULT_PORT}',
+    show_default=True,
+    help='HTTP(S) origin of the Python server. Only used with --single-origin.',
+)
+def dev(config: str | None, port: int | None, single_origin: bool, backend_url: str):
     """Run the Vite development server for the configured application."""
-    # Run vite dev command, printing output live
+    if single_origin:
+        try:
+            backend_url = str(TypeAdapter(HttpOrigin).validate_python(backend_url)).rstrip('/')
+        except ValidationError as exc:
+            raise click.BadParameter(
+                'Expected an HTTP(S) origin without credentials, a path, query, or fragment', param_hint='--backend-url'
+            ) from exc
+
     js_config = JsConfig.from_file()
     config_path = _resolve_config_path(config)
     _, app_config = import_config(config_path)
@@ -263,6 +291,9 @@ def dev(config: str | None, port: int | None):
     vite_env = {
         **os.environ,
         **dev_server_settings.as_environment(),
+        # Keep the upstream out of Vite's browser-visible VITE_* environment.
+        'DARA_DEV_SINGLE_ORIGIN': str(single_origin).lower(),
+        'DARA_DEV_BACKEND_URL': backend_url,
         'VITE_DARA_DEV_SERVER_INFO': DevServerInfo.from_static_files_dir(
             app_config.static_files_dir,
             settings=dev_server_settings,

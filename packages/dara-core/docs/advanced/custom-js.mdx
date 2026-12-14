@@ -200,6 +200,41 @@ the `--enable-hmr` flag. This will build an optimized JS bundle and serve it fro
 
 ### HMR behind a reverse proxy
 
+After upgrading Dara, add `--rebuild` to the first `dara start --enable-hmr` run to regenerate the Vite configuration.
+
+#### One public origin
+
+Use this mode when an authenticated proxy or tunnel redirects module requests on a second origin to a login page.
+In the project `.env`, set the public origin for both terminals. Replace the example with your own HTTPS origin
+so Vite allows its hostname and uses WSS for HMR.
+
+```dotenv
+VITE_SERVER_ORIGIN=https://app.example.test
+```
+
+In the first terminal, start Python and wait for the JavaScript dependencies to finish installing.
+
+```sh
+dara start --enable-hmr
+```
+
+In the second terminal, start Vite.
+
+```sh
+dara dev --single-origin
+```
+
+Expose **only Vite's port** (default `3000`). Configure the proxy to forward all paths and WebSocket upgrades,
+preserve the public `Host` and cookies, and set `X-Forwarded-Proto` to `https`. Open the public URL at `/`.
+Vite serves `/static/` and HMR directly and forwards pages, authentication, API requests and application WebSockets to Python.
+
+The default backend is `http://localhost:8000`. If Python starts on another port, use its actual origin, for example
+`dara dev --single-origin --backend-url http://localhost:8100`. You can also set `DARA_DEV_SINGLE_ORIGIN=true` and
+`DARA_DEV_BACKEND_URL=http://localhost:8100` in the environment or project `.env`. A backend URL alone leaves the
+default two-origin setup in place.
+
+#### Separate public origins (default)
+
 When a proxy gives Vite a browser-facing address different from its local listener, configure these environment variables
 through your process manager or the project `.env`:
 
@@ -226,9 +261,6 @@ at the proxy: Vite continues to listen on HTTP, while browsers use HTTPS assets 
 Vite's project identity through its direct listener, so it does not need to resolve or trust the proxy's public TLS endpoint.
 Without `VITE_SERVER_ORIGIN`, the existing `VITE_SERVER_PROTOCOL`, `VITE_SERVER_HOST`, and `VITE_SERVER_PORT` settings
 continue to determine browser URLs.
-
-After upgrading Dara, run `dara start --enable-hmr --rebuild` once to refresh the generated Vite configuration
-before starting the development servers.
 
 ### Handling Variables and Actions
 

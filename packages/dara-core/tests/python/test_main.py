@@ -16,7 +16,7 @@ from dara.core.definitions import ComponentInstance
 from dara.core.http import get
 from dara.core.internal.settings import get_settings
 from dara.core.internal.websocket import WebsocketManager
-from dara.core.js_tooling.dev_server import UnidentifiedDevServerMismatch
+from dara.core.js_tooling.dev_server import DevServerInfoResponse, UnidentifiedDevServerMismatch
 from dara.core.main import _start_application
 from dara.core.metrics import DARA_METRICS_REGISTRY
 from dara.core.router import LayoutRoute, Outlet
@@ -367,10 +367,11 @@ async def test_dev_server_handshake_is_skipped_in_autojs(
     check.assert_not_awaited()
 
 
-async def test_proxy_hmr_uses_public_asset_urls_and_local_handshake(
-    monkeypatch: pytest.MonkeyPatch, config: Configuration
+@pytest.mark.parametrize('single_origin', [False, True])
+async def test_proxy_hmr_asset_urls_and_local_handshake(
+    monkeypatch: pytest.MonkeyPatch, config: Configuration, single_origin: bool
 ):
-    """Every development script uses the HTTPS proxy while the identity probe stays on local HTTP."""
+    """The verified server determines whether HMR URLs need a separate origin."""
     import fastapi_vite_dara.config
     from fastapi_vite_dara.loader import ViteLoader
 
@@ -387,15 +388,24 @@ async def test_proxy_hmr_uses_public_asset_urls_and_local_handshake(
 
     with (
         patch('dara.core.main.rebuild_js'),
-        patch('dara.core.main.check_dev_server', new=AsyncMock(return_value=None)) as check,
+        patch(
+            'dara.core.main.check_dev_server',
+            new=AsyncMock(return_value=DevServerInfoResponse(info='verified', single_origin=single_origin)),
+        ) as check,
     ):
         app = _start_application(config)
         async with AsyncClient(app) as client:
             response = await client.get('/')
 
     assert response.status_code == 200
-    for asset in ('@vite/client', '@react-refresh', '_entry.tsx'):
-        assert f'https://vite.feature.example.test:7777/static/{asset}' in response.text
+    origin = '' if single_origin else 'https://vite.feature.example.test:7777'
+    assert f'static_url: "{origin}/static/"' in response.text
+    for asset in ('@vite/client', '@react-refresh', '_entry.tsx', 'favicon.ico'):
+        assert f'"{origin}/static/{asset}"' in response.text or f"'{origin}/static/{asset}'" in response.text
+    assert response.text.count('injectIntoGlobalHook(window)') == 1
+    if single_origin:
+        assert '<script type="module" src="/static/_entry.tsx">' in response.text
+        assert 'vite.feature.example.test' not in response.text
     assert 'http://localhost:3100' not in response.text
     assert check.call_args.kwargs['origin'] == 'http://127.0.0.1:3100'
     assert check.call_args.args[0].origin == 'https://vite.feature.example.test:7777'

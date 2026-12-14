@@ -4,7 +4,7 @@
         <meta charset="utf-8" />
         <title>decisionApp</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link id="favicon" rel="icon" type="image/x-icon" href="{{ static_url }}/favicon.ico" />
+        <link id="favicon" rel="icon" type="image/x-icon" href="{{ static_url }}favicon.ico" />
 
         <!-- inline style block to show a spinner before js & css loads -->
         <style>
@@ -138,7 +138,8 @@
 
         {{ common_tags | safe }}
 
-        {{ vite_hmr_client() }} {{ vite_asset(entry) }}
+        {{ vite_hmr_client(same_origin=single_origin) }}
+        {{ vite_asset(entry, same_origin=single_origin) }}
     </head>
 
     <body>

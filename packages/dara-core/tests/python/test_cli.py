@@ -34,6 +34,51 @@ def test_dev_uses_configured_static_files_dir():
     assert DevServerInfo.decode(vite_env['VITE_DARA_DEV_SERVER_INFO']).origin == 'http://localhost:3100'
 
 
+@pytest.mark.parametrize(
+    'args,env,enabled,backend',
+    [
+        ([], {}, False, 'http://localhost:8000'),
+        (['--single-origin'], {}, True, 'http://localhost:8000'),
+        (['--backend-url', 'http://localhost:8200'], {}, False, 'http://localhost:8200'),
+        ([], {'DARA_DEV_BACKEND_URL': 'http://localhost:8200'}, False, 'http://localhost:8200'),
+        ([], {'DARA_DEV_SINGLE_ORIGIN': 'true'}, True, 'http://localhost:8000'),
+        (
+            ['--single-origin', '--backend-url', 'https://backend.example.test/'],
+            {'DARA_DEV_SINGLE_ORIGIN': 'false', 'DARA_DEV_BACKEND_URL': 'http://localhost:8200'},
+            True,
+            'https://backend.example.test',
+        ),
+    ],
+)
+@pytest.mark.parametrize('source', ['env-file', 'environment'])
+def test_dev_single_origin_requires_opt_in(tmp_path, args, env, enabled, backend, source):
+    """Only the flag or its environment equivalent can enable the Vite proxy."""
+    if source == 'env-file':
+        (tmp_path / '.env').write_text('\n'.join(f'{key}={value}' for key, value in env.items()))
+        env = {}
+    with (
+        patch('dara.core.cli.import_config', return_value=(MagicMock(), ConfigurationBuilder())),
+        patch('dara.core.cli.os.chdir'),
+        patch('dara.core.cli.subprocess.Popen') as popen,
+    ):
+        popen.return_value.__enter__.return_value.wait.return_value = 0
+        result = CliRunner().invoke(cli, ['dev', *args], env=env)
+
+    assert result.exception is None
+    vite_env = popen.call_args.kwargs['env']
+    assert vite_env['DARA_DEV_SINGLE_ORIGIN'] == str(enabled).lower()
+    assert vite_env['DARA_DEV_BACKEND_URL'] == backend
+    assert all(backend not in value for key, value in vite_env.items() if key.startswith('VITE_'))
+
+
+@pytest.mark.parametrize('url', ['ftp://backend', 'http://user:password@backend', 'https://backend/path'])
+def test_dev_rejects_invalid_proxy_target_before_launch(url):
+    result = CliRunner().invoke(cli, ['dev', '--single-origin', '--backend-url', url])
+    assert result.exit_code == 2
+    assert '--backend-url' in result.output
+    assert url not in result.output
+
+
 def test_dev_infers_default_config_path():
     """The dev command should infer the same conventional config path as the start command."""
     config = ConfigurationBuilder()
@@ -89,6 +134,8 @@ def isolate_server_configuration(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     for variable in (
         'DARA_PORT',
+        'DARA_DEV_SINGLE_ORIGIN',
+        'DARA_DEV_BACKEND_URL',
         'DARA_HOST',
         'DARA_METRICS_PORT',
         'DARA_DISABLE_METRICS',
