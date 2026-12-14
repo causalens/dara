@@ -56,17 +56,17 @@ function getButtonStyle(
 ): string {
     const { colors } = theme;
     const accent = colors[role];
-    const label = colors[`${role}Text`];
-    const foreground = disabled ? colors.blue1 : colors[`${role}Foreground`];
-    const fill = disabled ? colors.grey2 : accent;
     const dark = theme.themeType === 'dark';
+    const disabledLabel = dark && !selected ? colors.mutedText : colors.grey5;
+    const label = selected ? colors[`${role}Foreground`] : colors[`${role}Text`];
+    const fill = disabled ? colors.grey2 : accent;
 
     return `
         flex: 1 1 auto;
         margin: 0;
         border-radius: 0;
         height: 100%;
-        color: ${selected ? foreground : disabled ? colors.grey2 : label};
+        color: ${disabled ? disabledLabel : label};
         background-color: ${selected ? fill : disabled ? colors.blue1 : 'transparent'};
 
         :hover:not(:disabled):not([aria-selected="true"]) {

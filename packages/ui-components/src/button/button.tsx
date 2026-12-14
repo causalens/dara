@@ -49,13 +49,26 @@ export const BaseButton = styled.button<BaseButtonProps>`
 
 type OutlineRole = 'primary' | 'secondary' | 'error' | 'plain';
 
+function getDisabledButtonStyle(theme: DefaultTheme, outline: boolean): string {
+    const { colors, themeType } = theme;
+    const dark = themeType === 'dark';
+    return `
+        color: ${dark ? colors.mutedText : colors.grey5};
+        background-color: ${outline ? colors.blue1 : dark ? colors.grey1 : colors.grey2};
+        ${outline ? `border: 1px solid ${colors.grey2};` : ''}
+    `;
+}
+
 function getOutlinedButtonStyle(role: OutlineRole, disabled: boolean | undefined, theme: DefaultTheme): string {
+    if (disabled) {
+        return getDisabledButtonStyle(theme, true);
+    }
     const { colors } = theme;
     const accent = role === 'plain' ? colors.grey6 : colors[role];
     if (theme.themeType === 'dark') {
         const foreground = role === 'plain' ? accent : colors[`${role}Text`];
         return `
-            color: ${disabled ? colors.grey3 : foreground};
+            color: ${foreground};
             background-color: rgb(255 255 255 / 4.5%);
             border: 1px solid rgb(255 255 255 / 15%);
 
@@ -71,9 +84,9 @@ function getOutlinedButtonStyle(role: OutlineRole, disabled: boolean | undefined
     }
 
     return `
-        color: ${disabled ? colors.grey2 : accent};
+        color: ${accent};
         background-color: transparent;
-        border: 1px solid ${disabled ? colors.grey2 : accent};
+        border: 1px solid ${accent};
 
         :hover:not(:disabled) {
             background-color: ${transparentize(0.9, accent)};
@@ -103,10 +116,13 @@ function getFilledButtonStyle(
     theme: DefaultTheme,
     textColor: string
 ): string {
+    if (disabled) {
+        return getDisabledButtonStyle(theme, false);
+    }
     return `
         color: ${textColor};
 
-        background-color: ${disabled ? theme.colors.grey2 : buttonColor};
+        background-color: ${buttonColor};
 
         :hover:not(:disabled) {
             background-color: ${hoverColor};
@@ -133,7 +149,7 @@ function filledButton(role: 'primary' | 'secondary' | 'error') {
                       theme.colors[`${role}Down`],
                       disabled,
                       theme,
-                      disabled ? theme.colors.blue1 : theme.colors[`${role}Foreground`]
+                      theme.colors[`${role}Foreground`]
                   )}
     `;
 }

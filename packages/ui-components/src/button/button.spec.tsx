@@ -1,4 +1,5 @@
 import { render } from '@testing-library/react';
+import { getContrast } from 'polished';
 
 import { ThemeProvider, darkTheme, theme } from '@darajs/styled-components';
 
@@ -101,15 +102,57 @@ describe('outlined buttons', () => {
         );
         expect(getByRole('button')).toHaveStyle({ backgroundColor: 'rgba(0, 0, 0, 0)', color: theme.colors.error });
     });
+});
 
-    it('mutes disabled outlines in dark mode', () => {
+describe.each([theme, darkTheme])('disabled buttons in $themeType mode', (palette) => {
+    function expectReadable(button: HTMLElement): void {
+        expect(button).toBeDisabled();
+        const { color, backgroundColor } = getComputedStyle(button);
+        expect(getContrast(color, backgroundColor)).toBeGreaterThanOrEqual(4.5);
+    }
+
+    it.each(['primary', 'secondary', 'error', 'ghost', 'plain'] as const)(
+        'keeps the disabled %s label readable',
+        (styling) => {
+            const { getByRole } = render(
+                <ThemeProvider theme={palette}>
+                    <Button styling={styling} disabled>
+                        Run
+                    </Button>
+                </ThemeProvider>
+            );
+            expectReadable(getByRole('button'));
+        }
+    );
+
+    it('keeps an outline distinct from a filled button', () => {
         const { getByRole } = render(
-            <ThemeProvider theme={darkTheme}>
-                <Button styling="primary" outline disabled>
+            <ThemeProvider theme={palette}>
+                <Button outline disabled>
                     Run
                 </Button>
             </ThemeProvider>
         );
-        expect(getByRole('button')).toHaveStyle({ color: darkTheme.colors.grey3 });
+        const button = getByRole('button');
+        expectReadable(button);
+        expect(button).toHaveStyle({ borderColor: palette.colors.grey2, backgroundColor: palette.colors.blue1 });
+    });
+
+    it('keeps both button bar labels legible and the selection visible', () => {
+        const { getAllByRole } = render(
+            <ThemeProvider theme={palette}>
+                <ButtonBar
+                    disabled
+                    items={[
+                        { label: 'Day', value: 'd' },
+                        { label: 'Week', value: 'w' },
+                    ]}
+                />
+            </ThemeProvider>
+        );
+        const [day, week] = getAllByRole('button');
+        expectReadable(day);
+        expectReadable(week);
+        expect(getComputedStyle(day).backgroundColor).not.toBe(getComputedStyle(week).backgroundColor);
     });
 });
