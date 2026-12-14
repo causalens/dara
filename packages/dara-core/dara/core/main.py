@@ -564,6 +564,7 @@ def _start_application(config: Configuration):
 
         context = {
             'dara_data': json_template_data,
+            'single_origin': False,
         }
         template_name = 'index.html'
 

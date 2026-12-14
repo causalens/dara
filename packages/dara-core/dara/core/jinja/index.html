@@ -113,19 +113,8 @@
 
         {{ common_tags | safe }}
 
-        {% if single_origin %}
-        {# fastapi-vite always adds a server origin to HMR URLs. Resolve these on the page origin instead. #}
-        <script type="module">
-            import { injectIntoGlobalHook } from "{{ static_url }}@react-refresh";
-            injectIntoGlobalHook(window);
-            window.$RefreshReg$ = () => {};
-            window.$RefreshSig$ = () => (type) => type;
-        </script>
-        <script type="module" src="{{ static_url }}@vite/client"></script>
-        <script type="module" src="{{ static_url }}{{ entry }}"></script>
-        {% else %}
-        {{ vite_hmr_client() }} {{ vite_asset(entry) }}
-        {% endif %}
+        {{ vite_hmr_client(same_origin=single_origin) }}
+        {{ vite_asset(entry, same_origin=single_origin) }}
     </head>
 
     <body>

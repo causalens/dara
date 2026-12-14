@@ -402,7 +402,9 @@ async def test_proxy_hmr_asset_urls_and_local_handshake(
     assert f'static_url: "{origin}/static/"' in response.text
     for asset in ('@vite/client', '@react-refresh', '_entry.tsx', 'favicon.ico'):
         assert f'"{origin}/static/{asset}"' in response.text or f"'{origin}/static/{asset}'" in response.text
+    assert response.text.count('injectIntoGlobalHook(window)') == 1
     if single_origin:
+        assert '<script type="module" src="/static/_entry.tsx">' in response.text
         assert 'vite.feature.example.test' not in response.text
     assert 'http://localhost:3100' not in response.text
     assert check.call_args.kwargs['origin'] == 'http://127.0.0.1:3100'
