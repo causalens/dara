@@ -888,15 +888,16 @@ describe('useVariable', () => {
             const rendered = renderHook(() => useVariable<number>(variable), { wrapper: Wrapper });
 
             await waitFor(() => expect(rendered.result.current[0]).toBe(1));
-            act(() => vi.advanceTimersByTime(1200));
-            await vi.waitFor(() => expect(requestCount).toBe(2));
+            // Let React commit suspended renders before advancing past Recoil's snapshot cleanup.
+            await act(async () => vi.advanceTimersByTimeAsync(1200));
+            expect(requestCount).toBe(2);
 
-            act(() => vi.advanceTimersByTime(10_000));
+            await act(async () => vi.advanceTimersByTimeAsync(10_000));
             expect(requestCount).toBe(2);
             expect(peakRequests).toBe(1);
 
             rendered.unmount();
-            act(() => vi.advanceTimersByTime(0));
+            await act(async () => vi.advanceTimersByTimeAsync(0));
             expect(slowPollSignal?.aborted).toBe(true);
         });
 

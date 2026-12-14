@@ -36,7 +36,9 @@ To run scripts for individual packages, change directory to the package folder a
 
 #### Tools
 
-For TypeScript projects, [pnpm](https://pnpm.io/) and [lerna](https://github.com/lerna/lerna) are our chosen package managers.
+Use Node 24 from `.node-version` and [pnpm](https://pnpm.io/) for TypeScript packages. pnpm runs builds in dependency order. Vite+ bundles the browser assets and `tsrs` emits JavaScript and declarations.
+
+Internal `@darajs/*` dependencies use `workspace:*` so pnpm writes the exact sibling version when it packs each release.
 
 #### Installation
 
@@ -48,7 +50,7 @@ mise run deps-project
 
 #### Running Package Scripts
 
-To run a script for every package in this monorepo, use `lerna run <script name>`, where `<script name>`, is the name of a script found in the `package.json` file of each package. The `mise run test-js` and `mise run prepare` tasks wrap the common cases.
+To run a script for every package in this monorepo, use `pnpm -r run <script name>`, where `<script name>`, is the name of a script found in the `package.json` file of each package. The `mise run test-js` and `mise run prepare` tasks wrap the common cases.
 
 To run scripts in an individual package, change directory to the package and use `pnpm run <script name>`.
 
@@ -56,10 +58,9 @@ To run scripts in an individual package, change directory to the package and use
 
 - `tooling/`: Includes packages/scripts for assistance in the CI/CD process.
 - `packages/`: This subfolder should include all of the individual packages within this mono-repo. Each of these packages can be individually published.
-- `lerna.json`: Configuration file for the lerna build tool, this also includes the `version` number for all js packages.
-- `package.json`: Base package.json file which defines paths to packages.
+- `package.json`: Shared tooling and the pinned pnpm version. The release workflow reads the shared package version from `packages/dara-core/package.json`.
 - `pnpm-lock.yaml`/`uv.lock`: Auto-generated lock file for pnpm and uv, respectively.
-- `pnpm-workspace.yaml`: Yaml configuration for pnpm workspaces, this also includes the rules for discovering packages (in addition to `lerna.json`).
+- `pnpm-workspace.yaml`: Workspace package discovery, dependency overrides and install settings.
 - `pyproject.toml`: Base configuration file for Python. This defines the uv workspace; member packages live in `packages/*/pyproject.toml`.
 - `mise.toml`/`mise.lock`: Toolchain and task definitions, with a per-package `mise.toml` in each Python package.
 - `tsconfig.json`: Base TypeScript configuration which can be extended by inner packages.

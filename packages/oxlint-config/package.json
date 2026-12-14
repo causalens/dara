@@ -29,7 +29,7 @@
   "devDependencies": {
     "oxfmt": "^0.74.0",
     "oxlint": "^1.75.0",
-    "oxlint-tsgolint": "^7.0.2001"
+    "oxlint-tsgolint": "^7.0.2009"
   },
   "publishConfig": {
     "access": "public",
