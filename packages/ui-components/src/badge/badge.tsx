@@ -14,7 +14,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import styled from '@darajs/styled-components';
+import { readableColor } from 'polished';
+
+import styled, { type DefaultTheme } from '@darajs/styled-components';
 
 const shouldForwardProp = (prop: any): boolean => !['color', 'width'].includes(prop);
 
@@ -29,6 +31,26 @@ export interface BadgeProps {
     outline?: boolean;
     /** An optional width parameter, if not provided the badge will scale to the content */
     width?: string;
+}
+
+function badgeText({ theme, color, outline }: BadgeProps & { theme: DefaultTheme }): string {
+    const { colors } = theme;
+    if (theme.themeType === 'light') {
+        return outline ? color : colors.blue1;
+    }
+    for (const role of ['primary', 'secondary', 'error', 'success', 'warning'] as const) {
+        if (color === colors[role]) {
+            if (outline) {
+                return colors[`${role}Text`];
+            }
+            return colors[`${role}Foreground`];
+        }
+    }
+    if (outline) {
+        return `color-mix(in srgb, ${color} 40%, ${colors.text})`;
+    }
+    // Custom CSS expressions can only be resolved in the browser.
+    return /^#(?:[a-f0-9]{3}|[a-f0-9]{6})$/i.test(color) ? readableColor(color) : `contrast-color(${color})`;
 }
 
 function getWidth(width?: string): string {
@@ -56,7 +78,7 @@ const Badge = styled.span.withConfig({ shouldForwardProp })<BadgeProps>`
 
     font-size: 0.875rem;
     font-weight: 400;
-    color: ${(props) => (props.outline ? props.color : props.theme.colors.blue1)};
+    color: ${badgeText};
 
     background-color: ${(props) => (props.outline ? props.theme.colors.blue1 : props.color)};
 `;

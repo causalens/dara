@@ -25,7 +25,7 @@ const ErrorBox = styled.div`
     width: 100%;
     padding: 1rem;
 
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
 
     background-color: ${(props) => props.theme.colors.background};
 `;
@@ -40,13 +40,13 @@ const ErrorInfo = styled.div`
     margin: 2rem 0;
     padding: 0.5rem;
 
-    color: ${(props) => props.theme.colors.background};
+    color: ${(props) => props.theme.colors.errorForeground};
 
     background-color: ${(props) => props.theme.colors.errorHover};
 `;
 
 const ErrorParagraph = styled.p`
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
 `;
 
 interface Props {

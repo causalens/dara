@@ -193,17 +193,6 @@ permission_text = SwitchVariable.match(
     default='Unknown role - contact administrator'
 )
 
-# Map roles to UI themes
-theme_class = SwitchVariable.match(
-    value=user_role,
-    mapping={
-        'admin': 'admin-theme',
-        'editor': 'editor-theme',
-        'viewer': 'viewer-theme'
-    },
-    default='default-theme'
-)
-
 # Complete role management component
 page_content = Card(
     Stack(
@@ -218,15 +207,16 @@ page_content = Card(
             ]
         ),
         Text('Permissions:'),
-        Text(text=permission_text),
-        Text('Theme:'),
-        Text(text=theme_class)
+        Text(text=permission_text)
     ),
     title='Role Management'
 )
 
 config.router.add_page(path='role', content=page_content)
 ```
+
+To let viewers switch between Light, System and Dark, share a [theme mode variable](../advanced/custom-themes.md#sharing-the-mode-with-app-actions)
+with `config.set_theme(mode=mode)` and add a `ThemeSwitch()`.
 
 #### Advanced Usage
 

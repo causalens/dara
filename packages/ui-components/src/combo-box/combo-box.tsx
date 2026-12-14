@@ -24,6 +24,7 @@ import { useIME } from '@darajs/ui-utils';
 
 import ChevronButton from '../shared/chevron-button';
 import DropdownList from '../shared/dropdown-list';
+import { fieldStyles } from '../shared/field-styles';
 import Tooltip from '../tooltip/tooltip';
 import { type InteractiveComponentProps, type Item } from '../types';
 import { matchWidthToReference } from '../utils';
@@ -57,7 +58,7 @@ export const Wrapper = styled.div<WrapperProps>`
         }
 
         if (props.isErrored) {
-            return `border: 1px solid ${props.theme.colors.error};`;
+            return `border: 1px solid ${props.theme.colors.errorText};`;
         }
 
         return `
@@ -68,6 +69,8 @@ export const Wrapper = styled.div<WrapperProps>`
             }
         `;
     }}
+
+    ${fieldStyles}
 `;
 
 interface InputWrapperProps {

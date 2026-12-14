@@ -18,7 +18,7 @@ import { fireEvent, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 
-import { ThemeProvider, theme } from '@darajs/styled-components';
+import { ThemeProvider, darkTheme, theme } from '@darajs/styled-components';
 
 import Input, { type InputProps } from './input';
 
@@ -144,6 +144,16 @@ describe('Input', () => {
         // Check if the new value was updated
         input = getByRole('textbox', { hidden: true });
         expect(input).toHaveValue('Test Value');
+    });
+
+    it('uses the lighter error text colour for the dark validation border and message', () => {
+        const { getByRole, getByText } = render(
+            <ThemeProvider theme={darkTheme}>
+                <Input errorMsg="Invalid value" />
+            </ThemeProvider>
+        );
+        expect(getByRole('textbox')).toHaveStyle({ borderColor: darkTheme.colors.errorText });
+        expect(getByText('Invalid value')).toHaveStyle({ color: darkTheme.colors.errorText });
     });
 
     it('should respect errorMsg and show it as tooltip', async () => {

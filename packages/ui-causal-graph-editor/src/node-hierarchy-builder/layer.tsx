@@ -201,7 +201,7 @@ function Layer(props: LayerProps, ref: ForwardedRef<HTMLDivElement>): JSX.Elemen
                     aria-label="Delete Layer"
                     onClick={props.onDeleteLayer}
                     style={{
-                        color: theme.colors.error,
+                        color: theme.colors.errorText,
                     }}
                     styling="ghost"
                 >

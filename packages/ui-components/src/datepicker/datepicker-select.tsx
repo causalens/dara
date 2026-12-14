@@ -31,6 +31,7 @@ import ReactDOM from 'react-dom';
 import styled from '@darajs/styled-components';
 
 import DropdownList from '../shared/dropdown-list';
+import { fieldStyles } from '../shared/field-styles';
 import Tooltip from '../tooltip/tooltip';
 import { type InteractiveComponentProps, type Item } from '../types';
 import { Chevron } from '../utils';
@@ -68,13 +69,15 @@ const Wrapper = styled.div<WrapperProps>`
         }
 
         if (props.isErrored) {
-            return `border: 1px solid ${props.theme.colors.error};`;
+            return `border: 1px solid ${props.theme.colors.errorText};`;
         }
 
         return `
             border: 1px solid ${props.theme.colors.grey1};
         `;
     }}
+
+    ${fieldStyles}
 `;
 
 const SelectButton = styled.button`
@@ -151,7 +154,7 @@ const StyledDatepickerListItem = styled.span<DatepickerListItemStyleProps>`
 
     font-size: 0.75rem;
     font-weight: 300;
-    color: ${(props) => (props.isSelected ? '#FFF' : props.theme.colors.text)};
+    color: ${(props) => (props.isSelected ? props.theme.colors.primaryForeground : props.theme.colors.text)};
     text-overflow: ellipsis;
     white-space: nowrap;
 

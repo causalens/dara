@@ -5,7 +5,7 @@ import styled from '@darajs/styled-components';
 
 import Link, { type LinkProps } from './link';
 
-const StyledLink = styled(Link)`
+export const StyledMenuLink = styled(Link)`
     cursor: pointer;
 
     display: flex;
@@ -19,7 +19,7 @@ const StyledLink = styled(Link)`
 
     font-size: 0.875rem;
     font-weight: 700;
-    color: ${(props) => props.theme.colors.secondary};
+    color: ${(props) => props.theme.colors.secondaryText};
     text-decoration: none;
 
     :hover {
@@ -32,15 +32,15 @@ const StyledLink = styled(Link)`
 
     svg {
         margin-right: 0.6rem;
-        color: ${(props) => props.theme.colors.blue1};
+        color: inherit;
     }
 
     &[aria-current] {
-        color: ${(props) => props.theme.colors.blue1};
+        color: ${(props) => props.theme.colors.secondaryForeground};
         background-color: ${(props) => props.theme.colors.secondary};
     }
 `;
 
 export default function MenuLink(props: LinkProps): ReactNode {
-    return <StyledLink {...props}>{props.children}</StyledLink>;
+    return <StyledMenuLink {...props}>{props.children}</StyledMenuLink>;
 }

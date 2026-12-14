@@ -22,8 +22,8 @@ from inspect import isclass, isfunction
 from types import ModuleType
 from typing import (
     Any,
-    Literal,
     TypeVar,
+    overload,
 )
 
 from fastapi.middleware import Middleware
@@ -50,6 +50,7 @@ from dara.core.definitions import (
 from dara.core.interactivity.actions import ActionImpl, ResetVariables
 from dara.core.interactivity.any_variable import AnyVariable
 from dara.core.interactivity.client_variable import ClientVariable
+from dara.core.interactivity.plain_variable import Variable
 from dara.core.internal.encoder_registry import Encoder
 from dara.core.internal.import_discovery import (
     create_action_definition,
@@ -61,7 +62,7 @@ from dara.core.internal.scheduler import ScheduledJob, ScheduledJobFactory
 from dara.core.logging import dev_logger
 from dara.core.router import Router
 from dara.core.visual.components import RawString
-from dara.core.visual.themes import BaseTheme, ThemeDef
+from dara.core.visual.themes import BaseTheme, ColorScheme, Dark, Light, ThemeDef, ThemeMode, ThemeModes
 
 
 class Configuration(BaseModel):
@@ -90,7 +91,7 @@ class Configuration(BaseModel):
     task_module: str | None = None
     template: str
     template_renderers: dict[str, Callable[..., Template]]
-    theme: BaseTheme | str
+    theme: BaseTheme | ThemeModes | str
     title: str
     ws_handlers: dict[str, Callable[[str, Any], Any]]
     encoders: dict[type[Any], Encoder]
@@ -164,7 +165,7 @@ class ConfigurationBuilder:
     context_components: list[ComponentInstance]
     task_module: str | None
     _template: str
-    theme: BaseTheme
+    theme: BaseTheme | ThemeModes
     title: str
 
     def __init__(self):
@@ -533,26 +534,96 @@ class ConfigurationBuilder:
         self._middlewares.append(constructed_middleware)
         return constructed_middleware
 
+    @overload
     def set_theme(
         self,
-        main_theme: ThemeDef | ClientVariable | Literal['light'] | Literal['dark'] | None = None,
-        base_theme: Literal['light'] | Literal['dark'] | None = None,
-    ):
-        """
-        Sets the color theme of the app. Takes ThemeDef models for the app, and reverts
-        to the default themes if they are not supplied.
+        main_theme: ThemeDef | ClientVariable | ColorScheme | None = None,
+        base_theme: ColorScheme | None = None,
+    ) -> None: ...
 
-        :param main_theme: ThemeDef defining colors for the app, a string 'light' or 'dark' to use default Dara colors, or a Variable containing one of the before
+    @overload
+    def set_theme(
+        self,
+        *,
+        mode: ThemeMode | Variable | None = None,
+        light: ThemeDef | None = None,
+        dark: ThemeDef | None = None,
+    ) -> None: ...
+
+    def set_theme(
+        self,
+        main_theme: ThemeDef | ClientVariable | ColorScheme | None = None,
+        base_theme: ColorScheme | None = None,
+        *,
+        mode: ThemeMode | Variable | None = None,
+        light: ThemeDef | None = None,
+        dark: ThemeDef | None = None,
+    ) -> None:
         """
+        Choose a single app-controlled theme or let the viewer switch themes.
+
+        ```python
+        from dara.core import ConfigurationBuilder, Variable
+        from dara.core.visual.themes import ThemeColors, ThemeDef
+
+        config = ConfigurationBuilder()
+        choice = Variable('light')
+        custom_dark = ThemeDef(colors=ThemeColors(primaryText='#A5CCFF'))
+        config.set_theme(mode=choice, dark=custom_dark)
+        ```
+
+        Use `config.set_theme('dark')` for a fixed dark theme. To follow the OS until the
+        viewer chooses, use `config.set_theme(mode='system')`. The browser remembers
+        the viewer's choice across logins.
+
+        :param main_theme: 'light', 'dark', a ThemeDef, or a client variable containing one of these.
+        :param base_theme: Fills missing colours in a single custom theme.
+        :param mode: 'light', 'dark', 'system', or a plain Variable with one of those initial
+            values and no store. A literal creates a Variable for the built-in ThemeSwitch.
+            If you pass a Variable, Dara attaches its browser store to it when building the app.
+            When configuring a pair without a mode, the initial choice is 'light'.
+        :param light: Theme for light mode. Missing colours come from Light.
+        :param dark: Theme for dark mode. Missing colours come from Dark.
+        """
+        current = self.theme if isinstance(self.theme, ThemeModes) else None
+        if mode is not None or light is not None or dark is not None:
+            if main_theme is not None or base_theme is not None:
+                raise ValueError('Cannot combine main_theme or base_theme with mode, light or dark.')
+
+            if mode is None:
+                selection = current.main if current else Variable('light')
+            elif isinstance(mode, str):
+                selection = Variable(mode)
+            else:
+                selection = mode
+
+            self.theme = ThemeModes(
+                main=selection,
+                light=light if light is not None else (current.light if current else Light),
+                dark=dark if dark is not None else (current.dark if current else Dark),
+            )
+            return
+
+        if current and main_theme is None:
+            if base_theme is not None:
+                raise ValueError('base_theme requires a single theme. Pass main_theme to leave switchable mode.')
+            return
+
+        # A Variable starting at 'system' would silently render light: switching needs `mode`
+        initial = main_theme.default if isinstance(main_theme, Variable) else main_theme
+        if isinstance(initial, str) and initial not in ('dark', 'light'):
+            raise ValueError(
+                "main_theme must be 'light' or 'dark' for a fixed theme. Use mode='system' to follow the OS."
+            )
+
+        current_base = self.theme if isinstance(self.theme, BaseTheme) else BaseTheme(main='light')
         if isinstance(main_theme, str):
-            if main_theme in ('dark', 'light'):
-                self.theme.main = main_theme
-                return
-            raise ValueError(f'Got string for main_theme: {main_theme}. Must be equal to "dark" or "light"')
+            self.theme = BaseTheme(main=main_theme, base=current_base.base)
+            return
 
         self.theme = BaseTheme(
-            main=main_theme if main_theme is not None else self.theme.main,
-            base=base_theme if base_theme is not None else self.theme.base,
+            main=main_theme if main_theme is not None else current_base.main,
+            base=base_theme if base_theme is not None else current_base.base,
         )
 
     def on_startup(self, startup_function: Callable):
@@ -617,6 +688,9 @@ class ConfigurationBuilder:
         # Merge selected auth config's configuration
         all_startup_functions = [self.auth_config.startup_hook, *self.startup_functions]
         all_routes = [*self.auth_config.required_routes, *self.routes]
+
+        if isinstance(self.theme, ThemeModes):
+            self.theme.bind_store()
 
         return Configuration(
             actions=self._actions,

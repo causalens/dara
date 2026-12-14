@@ -29,7 +29,7 @@ const IconWrapper = styled.div`
 
 const ErrorIcon = styled.i`
     line-height: 21px;
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
 `;
 
 const ContentWrapper = styled.div`
@@ -43,7 +43,7 @@ const ErrorContent = styled.div`
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
 `;
 
 const ErrorTitle = styled.h3`
@@ -53,7 +53,7 @@ const ErrorTitle = styled.h3`
     font-size: 1rem;
     font-weight: bold;
     line-height: 1.375rem;
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
 `;
 
 const ErrorText = styled.span`
@@ -71,12 +71,10 @@ const RetryButton = styled.button`
 
     width: 40px;
     height: 40px;
-    border: none;
     border: 1px solid;
-    border-color: ${(props) => props.theme.colors.error};
     border-radius: 5px;
 
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
 
     background-color: inherit;
 
@@ -90,8 +88,10 @@ const RetryButton = styled.button`
     }
 
     &:hover {
-        border-color: ${(props) => props.theme.colors.errorHover};
-        color: ${(props) => props.theme.colors.errorHover};
+        color: ${({ theme }) =>
+            theme.themeType === 'dark'
+                ? `color-mix(in srgb, ${theme.colors.errorText}, ${theme.colors.text} 20%)`
+                : theme.colors.errorHover};
 
         i {
             transform: rotate(180deg);

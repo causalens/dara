@@ -118,7 +118,7 @@ const ItemLabel = styled.div`
 `;
 
 export const Hotkey = styled.div`
-    color: ${(props) => props.theme.colors.grey3};
+    color: ${({ theme }) => (theme.themeType === 'dark' ? theme.colors.mutedText : theme.colors.grey3)};
 `;
 
 /**

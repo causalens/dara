@@ -27,11 +27,14 @@ import styled, {
 interface Theme {
     colors: {
         primary: string;
+        primaryText: string;
+        primaryForeground: string;
         primaryHover: string;
         primaryDown: string;
 
         background: string;
         text: string;
+        mutedText: string;
 
         grey1: string;
         grey2: string;
@@ -56,18 +59,26 @@ interface Theme {
         chestnut: string;
 
         error: string;
+        errorText: string;
+        errorForeground: string;
         errorHover: string;
         errorDown: string;
 
         secondary: string;
+        secondaryText: string;
+        secondaryForeground: string;
         secondaryHover: string;
         secondaryDown: string;
 
         success: string;
+        successText: string;
+        successForeground: string;
         successHover: string;
         successDown: string;
 
         warning: string;
+        warningText: string;
+        warningForeground: string;
         warningHover: string;
         warningDown: string;
 
@@ -98,15 +109,20 @@ declare module 'styled-components' {
 const theme: Theme = {
     colors: {
         primary: '#3796F6',
+        primaryText: '#3796F6',
+        primaryForeground: '#FBFCFF',
         primaryHover: '#0079D4',
         primaryDown: '#0060AA',
 
         secondary: '#434B87',
+        secondaryText: '#434B87',
+        secondaryForeground: '#FBFCFF',
         secondaryHover: '#4E568E',
         secondaryDown: '#5A629C',
 
         background: '#F8F9FF',
         text: '#1E244D',
+        mutedText: '#8D9199',
 
         grey1: '#EEF1FA',
         grey2: '#DFE2EB',
@@ -131,14 +147,20 @@ const theme: Theme = {
         chestnut: '#974741',
 
         error: '#DA6087',
+        errorText: '#DA6087',
+        errorForeground: '#FBFCFF',
         errorHover: '#D14975',
         errorDown: '#C33462',
 
         success: '#2DB3BF',
+        successText: '#2DB3BF',
+        successForeground: '#FBFCFF',
         successHover: '#1CA6B2',
         successDown: '#149AA7',
 
         warning: '#DCB016',
+        warningText: '#DCB016',
+        warningForeground: '#FBFCFF',
         warningHover: '#D0A406',
         warningDown: '#C39800',
 
@@ -158,16 +180,21 @@ const theme: Theme = {
 
 const darkTheme: Theme = {
     colors: {
-        primary: '#2485E8',
-        primaryHover: '#4799EB',
-        primaryDown: '#5EA3E9',
+        primary: '#1C74D6',
+        primaryText: '#85BBFF',
+        primaryForeground: '#FFFFFF',
+        primaryHover: '#1A6BC6',
+        primaryDown: '#1660B6',
 
-        secondary: '#BEC5EE',
-        secondaryHover: '#CAD0F4',
-        secondaryDown: '#D3D8F4',
+        secondary: '#4C557C',
+        secondaryText: '#BEC5EE',
+        secondaryForeground: '#FBFCFF',
+        secondaryHover: '#565F89',
+        secondaryDown: '#414965',
 
         background: '#111314',
         text: '#EDEEFA',
+        mutedText: '#A5A9B1',
 
         grey1: '#32373D',
         grey2: '#43474E',
@@ -181,38 +208,44 @@ const darkTheme: Theme = {
         blue3: '#203750',
         blue4: '#204368',
 
-        violet: '#5E31DC',
+        violet: '#8466F0',
         turquoise: '#109C41',
         purple: '#D96FFF',
-        teal: '#00849F',
+        teal: '#119AB8',
         orange: '#DB6D5E',
-        plum: '#AB2178',
+        plum: '#D24A9E',
         carrot: '#E48015',
-        kale: '#277357',
-        chestnut: '#974741',
+        kale: '#3E9C78',
+        chestnut: '#C26A60',
 
-        error: '#CA456F',
-        errorHover: '#D1567E',
-        errorDown: '#D7688B',
+        error: '#C93F6A',
+        errorText: '#FF9DB7',
+        errorForeground: '#FFFFFF',
+        errorHover: '#BE345F',
+        errorDown: '#AF2F57',
 
         success: '#1A9FAC',
+        successText: '#69D6DE',
+        successForeground: '#252A31',
         successHover: '#27A9B6',
         successDown: '#34B4C0',
 
         warning: '#C8981F',
+        warningText: '#F4C65D',
+        warningForeground: '#252A31',
         warningHover: '#D7A526',
         warningDown: '#E2B235',
 
-        modalBg: 'rgba(19, 25, 35, 0.5)',
-        shadowLight: 'rgba(0, 0, 0, 0.1)',
-        shadowMedium: 'rgba(0, 0, 0, 0.1)',
+        modalBg: 'rgba(0, 0, 0, 0.6)',
+        shadowLight: 'rgba(0, 0, 0, 0.3)',
+        shadowMedium: 'rgba(0, 0, 0, 0.4)',
     },
     font: {
         size: '16px',
     },
     shadow: {
-        light: '0px 2px 4px rgba(0, 0, 0, 0.1)',
-        medium: '0px 2px 10px rgba(0, 0, 0, 0.1)',
+        light: '0px 2px 4px rgba(0, 0, 0, 0.3)',
+        medium: '0px 2px 10px rgba(0, 0, 0, 0.4)',
     },
     themeType: 'dark',
 };

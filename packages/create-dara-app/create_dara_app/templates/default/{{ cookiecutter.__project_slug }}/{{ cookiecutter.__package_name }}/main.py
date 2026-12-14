@@ -8,11 +8,15 @@ from {{cookiecutter.__package_name}}.pages.intro_page import intro_page
 # Create the configuration builder
 config = ConfigurationBuilder()
 
+# To follow the system theme and let viewers switch modes, uncomment both lines below.
+# config.set_theme(mode='system')
+
 
 # Root layout that displays a sidebar with links to the two pages
 def RootLayout():
     return SideBarFrame(
         content=Outlet(),
+        # theme_switch=True,
         side_bar=Stack(
             MenuLink(
                 Icon(icon=get_icon('newspaper')),

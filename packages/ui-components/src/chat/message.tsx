@@ -18,7 +18,7 @@ import { format, parseISO } from 'date-fns';
 import isEqual from 'lodash/isEqual';
 import * as React from 'react';
 
-import styled, { useTheme } from '@darajs/styled-components';
+import styled, { css, useTheme } from '@darajs/styled-components';
 import { PenToSquare, Trash } from '@darajs/ui-icons';
 
 import Button from '../button/button';
@@ -88,35 +88,32 @@ const MessageBody = styled.div`
 const EditedText = styled.span`
     align-self: end;
     font-size: 0.8rem;
-    color: ${(props) => props.theme.colors.grey4};
+    color: ${(props) => props.theme.colors.mutedText};
+`;
+
+const actionIcon = css`
+    cursor: pointer;
+    height: 0.8rem;
+    color: ${({ theme }) => theme.colors.secondaryText};
+
+    :hover {
+        color: ${({ theme }) =>
+            theme.themeType === 'dark'
+                ? `color-mix(in srgb, ${theme.colors.secondaryText}, ${theme.colors.text} 25%)`
+                : `${theme.colors.secondaryHover}CC`};
+    }
+
+    :active {
+        color: ${({ theme }) => (theme.themeType === 'dark' ? theme.colors.text : `${theme.colors.secondaryDown}99`)};
+    }
 `;
 
 const DeleteIcon = styled(Trash)`
-    cursor: pointer;
-    height: 0.8rem;
-    color: ${(props) => props.theme.colors.secondary};
-
-    :hover {
-        color: ${(props) => props.theme.colors.secondaryHover}CC;
-    }
-
-    :active {
-        color: ${(props) => props.theme.colors.secondaryDown}99;
-    }
+    ${actionIcon}
 `;
 
 const EditIcon = styled(PenToSquare)`
-    cursor: pointer;
-    height: 0.8rem;
-    color: ${(props) => props.theme.colors.secondary};
-
-    :hover {
-        color: ${(props) => props.theme.colors.secondaryHover}CC;
-    }
-
-    :active {
-        color: ${(props) => props.theme.colors.secondaryDown}99;
-    }
+    ${actionIcon}
 `;
 
 const EditButtons = styled.div`

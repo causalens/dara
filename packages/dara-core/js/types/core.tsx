@@ -18,9 +18,32 @@ export interface TaskResponse {
     task_id: string;
 }
 
-interface ConfigTheme {
+/** A single theme, optionally swapped at runtime through a Variable */
+export interface SingleConfigTheme {
     base?: 'dark' | 'light';
     main: 'dark' | 'light' | DefaultTheme | Variable<'dark' | 'light' | DefaultTheme>;
+}
+
+/** What the viewer picked: a fixed colour scheme, or whatever their OS uses */
+export type ThemeMode = 'light' | 'dark' | 'system';
+
+/** The colour scheme a page is showing */
+export type ColorScheme = 'light' | 'dark';
+
+/**
+ * A light and a dark theme the viewer switches between; colours each leaves out come from the default light or dark
+ * theme respectively. Partial themes arrive from Python with `null` for the colours they leave out.
+ */
+export interface ModesConfigTheme {
+    main: SingleVariable<ThemeMode, ThemeModeStore> & { default: ThemeMode; store: ThemeModeStore };
+    dark: Partial<DefaultTheme>;
+    light: Partial<DefaultTheme>;
+}
+
+export type ConfigTheme = SingleConfigTheme | ModesConfigTheme;
+
+export function isModesConfigTheme(configTheme: ConfigTheme): configTheme is ModesConfigTheme {
+    return 'light' in configTheme;
 }
 
 /**
@@ -198,6 +221,10 @@ export interface QueryParamStore extends PersistenceStore {
 
 export interface BrowserStore extends PersistenceStore {
     __typename: 'BrowserStore';
+}
+
+export interface ThemeModeStore extends PersistenceStore {
+    __typename: '_ThemeModeStore';
 }
 
 export interface PathParamStore extends PersistenceStore {

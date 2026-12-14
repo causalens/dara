@@ -46,7 +46,7 @@ const SearchBarIcon = styled(MagnifyingGlass)`
 
     height: 1.25rem;
 
-    color: ${(props) => props.theme.colors.grey4};
+    color: ${(props) => props.theme.colors.mutedText};
 `;
 
 export interface SearchBarProps extends InteractiveComponentProps<string> {

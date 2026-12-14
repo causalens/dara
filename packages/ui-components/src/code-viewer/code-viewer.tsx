@@ -17,22 +17,39 @@
 import Highlight, { type Language, defaultProps } from 'prism-react-renderer';
 import nightOwlLight from 'prism-react-renderer/themes/nightOwlLight';
 import vsDark from 'prism-react-renderer/themes/vsDark';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import styled, { darkTheme, theme, useTheme } from '@darajs/styled-components';
 import { Check, Copy } from '@darajs/ui-icons';
 import { copyToClipboard } from '@darajs/ui-utils';
 
 import { type InteractiveComponentProps } from '../types';
+import githubDark from './github-dark';
 
-const CodeViewerContainer = styled.div`
+/**
+ * How the block is drawn: `light` and `dark` are the fixed looks for an explicit `codeTheme`; `app-dark` follows a dark
+ * app theme, as a recessed panel in the page's own colours (after Nara) instead of a fixed grey box.
+ */
+type CodeLook = 'light' | 'dark' | 'app-dark';
+
+const CodeViewerContainer = styled.div<{ $look: CodeLook }>`
     display: flex;
     flex: 1 1 100%;
     flex-direction: column;
-    color: ${(props) => props.theme.colors.grey4};
+    color: ${(props) => props.theme.colors.mutedText};
+
+    ${(props) =>
+        props.$look === 'app-dark'
+            ? `
+        overflow: hidden;
+        border: 1px solid ${props.theme.colors.grey1};
+        border-radius: 0.25rem;
+        background-color: ${props.theme.colors.background};
+    `
+            : ''}
 `;
 
-const TopBar = styled.div<{ $isLightTheme?: boolean }>`
+const TopBar = styled.div<{ $look: CodeLook }>`
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -42,16 +59,25 @@ const TopBar = styled.div<{ $isLightTheme?: boolean }>`
 
     font-size: 0.875rem;
 
-    background-color: ${(props) => (props.$isLightTheme ? theme.colors.blue2 : darkTheme.colors.blue2)} !important;
+    ${(props) => {
+        if (props.$look === 'app-dark') {
+            return `border-bottom: 1px solid ${props.theme.colors.grey1};`;
+        }
+        const palette = props.$look === 'light' ? theme.colors : darkTheme.colors;
+        return `
+            background-color: ${palette.blue2} !important;
+            color: ${props.theme.themeType === 'dark' && props.$look === 'light' ? palette.grey5 : palette.mutedText};
+        `;
+    }}
 `;
 
-const CopyToClipboardContainer = styled.span`
+const CopyToClipboardContainer = styled.span<{ $look: CodeLook }>`
     :hover {
-        color: ${(props) => props.theme.colors.grey5};
+        color: ${({ $look, theme: appTheme }) => ($look === 'light' ? theme : $look === 'dark' ? darkTheme : appTheme).colors.grey5};
     }
 
     :active {
-        color: ${(props) => props.theme.colors.grey6};
+        color: ${({ $look, theme: appTheme }) => ($look === 'light' ? theme : $look === 'dark' ? darkTheme : appTheme).colors.grey6};
     }
 `;
 
@@ -69,14 +95,18 @@ export interface CodeViewerProps extends InteractiveComponentProps<string> {
     id?: string;
 }
 
-const StyledPre = styled.pre<{ $isLightTheme?: boolean }>`
+const StyledPre = styled.pre<{ $look: CodeLook }>`
     overflow-x: auto;
-
     margin: 0;
     padding: 1rem;
     border-radius: 0 0 0.25rem 0.25rem;
 
-    background-color: ${(props) => (props.$isLightTheme ? theme.colors.blue1 : darkTheme.colors.blue1)} !important;
+    ${(props) => {
+        if (props.$look === 'app-dark') {
+            return 'background-color: transparent !important;';
+        }
+        return `background-color: ${props.$look === 'light' ? theme.colors.blue1 : darkTheme.colors.blue1} !important;`;
+    }}
 `;
 
 function CodeViewer(props: CodeViewerProps): JSX.Element {
@@ -103,35 +133,31 @@ function CodeViewer(props: CodeViewerProps): JSX.Element {
         }
     }
 
-    const viewerTheme = useMemo(() => {
-        if (props.codeTheme) {
-            if (props.codeTheme === CodeComponentThemes.LIGHT) {
-                return nightOwlLight;
-            }
-            return vsDark;
-        }
-        if (themeCtx.themeType === 'dark') {
-            return vsDark;
-        }
-        return nightOwlLight;
-    }, [props.codeTheme, themeCtx.themeType]);
+    // An explicit codeTheme keeps its fixed look; otherwise follow the app's theme
+    let look: CodeLook = themeCtx.themeType === 'dark' ? 'app-dark' : 'light';
+    if (props.codeTheme) {
+        look = props.codeTheme === CodeComponentThemes.LIGHT ? 'light' : 'dark';
+    }
+    const viewerTheme = { light: nightOwlLight, dark: vsDark, 'app-dark': githubDark }[look];
 
     return (
         <CodeViewerContainer
+            $look={look}
             style={{
                 ...props.style,
             }}
             className={props.className}
             id={props.id}
         >
-            <TopBar $isLightTheme={props.codeTheme !== 'dark'}>
+            <TopBar $look={look}>
                 <span>{props.language}</span>
                 {isCopied ? (
-                    <CopyToClipboardContainer>
+                    <CopyToClipboardContainer $look={look}>
                         <Check /> Copied!
                     </CopyToClipboardContainer>
                 ) : (
                     <CopyToClipboardContainer
+                        $look={look}
                         tabIndex={0}
                         style={{ cursor: 'pointer' }}
                         onClick={() => copyCodeToClipboard(props.value!)}
@@ -145,7 +171,7 @@ function CodeViewer(props: CodeViewerProps): JSX.Element {
                 {({ className, style, tokens, getLineProps, getTokenProps }) => (
                     <StyledPre
                         className={className}
-                        $isLightTheme={props.codeTheme !== 'dark'}
+                        $look={look}
                         style={{
                             ...style,
                         }}

@@ -130,7 +130,7 @@ const HeaderCell = styled.div`
     :hover {
         /* stylelint-disable-next-line -- hard-coded classname */
         .tableSortArrow {
-            color: ${(props) => props.theme.colors.grey3};
+            color: ${({ theme }) => (theme.themeType === 'dark' ? theme.colors.mutedText : theme.colors.grey3)};
         }
     }
 `;
@@ -185,11 +185,11 @@ interface isSortedProp {
 }
 
 const SortIcon = styled(FontAwesomeIcon).withConfig({ shouldForwardProp })<isSortedProp>`
-    color: ${(props) => (props.isSorted ? props.theme.colors.grey3 : props.theme.colors.blue3)};
+    color: ${(props) => (props.isSorted ? (props.theme.themeType === 'dark' ? props.theme.colors.mutedText : props.theme.colors.grey3) : props.theme.colors.blue3)};
 `;
 
 const TooltipIcon = styled(FontAwesomeIcon)`
-    color: ${(props) => props.theme.colors.grey4};
+    color: ${(props) => props.theme.colors.mutedText};
 `;
 
 /**

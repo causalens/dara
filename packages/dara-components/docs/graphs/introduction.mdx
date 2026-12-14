@@ -154,16 +154,12 @@ Displays a node symbol, this can be useful to explain what different colors of n
 
 :::tip
 
-When configuring the color properties for legends, the following are supported:
+Use `theme.primary` or another `theme.<color>` key for a legend symbol that follows the active theme,
+including a custom theme.
 
-**Standard Colors** - You can use common color formats such as named colors ('red', 'blue', etc.),
-hexadecimal values ('#ff0000', '#0000ff'), RGB ('rgb(255, 0, 0)'), or any other CSS-compatible color specification.
-This is ideal for specific, custom color requirements.
-
-**Themed Colors** - These are specified with a `theme.` prefix, followed by the color key from the currently active theme palette.
-For example, `theme.primary`, `theme.secondary`, or any other predefined theme color. If the app has the light theme set these would be
-the primary, secondary of the Light theme. If the app was using the dark theme, then the dark theme equivalents would have been picked up.
-Or even if a custom theme was setup for the app the colors which had those names would be the ones selected by the legend.
+To match a node with a fixed color, use the same hex value for the node and its legend symbol.
+The graph renderer needs concrete colors, so the examples use `CurrentTheme.light`. Use `CurrentTheme.dark`
+for the dark palette. The CSS expressions in `CurrentTheme.colors` work in browser styles.
 
 :::
 
@@ -184,17 +180,17 @@ Displays a node symbol, this can be useful to explain what different colors of n
 ```python
 from dara.core.configuration import ConfigurationBuilder
 from cai_causal_graph import CausalGraph
-from dara.core.visual.themes.light import Light
+from dara.core.visual.themes import CurrentTheme
 from dara.components import CausalGraphViewer
 from dara.components.graphs.definitions import Legend, ArrowType, CenterSymbol
 
-# Create a causal graph with nodes of different colors
+colors = CurrentTheme.light
 cg = CausalGraph()
 cg.add_node(
-    'A', meta={'rendering_properties': {'color': Light.colors.warning, 'highlight_color': Light.colors.warningDown}}
+    'A', meta={'rendering_properties': {'color': colors.warning, 'highlight_color': colors.warningDown}}
 )
 cg.add_node(
-    'B', meta={'rendering_properties': {'color': Light.colors.success, 'highlight_color': Light.colors.successDown}}
+    'B', meta={'rendering_properties': {'color': colors.success, 'highlight_color': colors.successDown}}
 )
 cg.add_edge('A', 'B')
 cg.add_edge('B', 'C')
@@ -207,10 +203,8 @@ config.router.add_page(
         # Add additional legends to the graph
         additional_legends=[
             Legend.Spacer(),
-            # You can define the colors just as you would in any other component
-            Legend.Node(color=Light.colors.warning, label='Warning Node', highlight_color=Light.colors.warningDown),
-            # Alternative you can also directly pass a theme. to get them
-            Legend.Node(color='theme.success', label='Success Node', highlight_color='theme.successDown'),
+            Legend.Node(color=colors.warning, label='Warning Node', highlight_color=colors.warningDown),
+            Legend.Node(color=colors.success, label='Success Node', highlight_color=colors.successDown),
             Legend.Spacer(),
             Legend.Edge(
                 arrow_type=ArrowType.FILLED, center_symbol=CenterSymbol.QUESTION, label='Directed', color='theme.plum'
@@ -233,17 +227,17 @@ When updating these however you may only care for overwriting it for the `editor
 ```python
 from dara.core.configuration import ConfigurationBuilder
 from cai_causal_graph import CausalGraph
-from dara.core.visual.themes.light import Light
+from dara.core.visual.themes import CurrentTheme
 from dara.components import CausalGraphViewer, EditorMode
 from dara.components.graphs.definitions import Legend
 
-# Create a causal graph with nodes of different colors
+colors = CurrentTheme.light
 cg = CausalGraph()
 cg.add_node(
-    'A', meta={'rendering_properties': {'color': Light.colors.warning, 'highlight_color': Light.colors.warningDown}}
+    'A', meta={'rendering_properties': {'color': colors.warning, 'highlight_color': colors.warningDown}}
 )
 cg.add_node(
-    'B', meta={'rendering_properties': {'color': Light.colors.success, 'highlight_color': Light.colors.successDown}}
+    'B', meta={'rendering_properties': {'color': colors.success, 'highlight_color': colors.successDown}}
 )
 cg.add_edge('A', 'B')
 cg.add_edge('B', 'C')
@@ -256,10 +250,8 @@ config.router.add_page(
         # override the default legends with your own
         default_legends={
             EditorMode.DEFAULT: [
-                # You can define the colors just as you would in any other component
-                Legend.Node(color=Light.colors.warning, label='Warning Node', highlight_color=Light.colors.warningDown),
-                # Alternative you can also directly pass a theme. to get them
-                Legend.Node(color='theme.success', label='Success Node', highlight_color='theme.successDown'),
+                Legend.Node(color=colors.warning, label='Warning Node', highlight_color=colors.warningDown),
+                Legend.Node(color=colors.success, label='Success Node', highlight_color=colors.successDown),
             ]
         },
     ),

@@ -47,31 +47,53 @@ export const BaseButton = styled.button<BaseButtonProps>`
     transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
 `;
 
-/**
- * Gets outline style for button
- *
- * @param buttonColor outline and text color for button
- * @param disabled whether button is disabled
- * @param theme the current theme being used by the app
- */
-function getOutlinedButtonStyle(buttonColor: string, disabled: boolean | undefined, theme: DefaultTheme): string {
-    return `
-        color: ${disabled ? theme.colors.grey2 : buttonColor};
+type OutlineRole = 'primary' | 'secondary' | 'error' | 'plain';
 
+function getDisabledButtonStyle(theme: DefaultTheme, outline: boolean): string {
+    const { colors, themeType } = theme;
+    const dark = themeType === 'dark';
+    return `
+        color: ${dark ? colors.mutedText : colors.grey5};
+        background-color: ${outline ? colors.blue1 : dark ? colors.grey1 : colors.grey2};
+        ${outline ? `border: 1px solid ${colors.grey2};` : ''}
+    `;
+}
+
+function getOutlinedButtonStyle(role: OutlineRole, disabled: boolean | undefined, theme: DefaultTheme): string {
+    if (disabled) {
+        return getDisabledButtonStyle(theme, true);
+    }
+    const { colors } = theme;
+    const accent = role === 'plain' ? colors.grey6 : colors[role];
+    if (theme.themeType === 'dark') {
+        const foreground = role === 'plain' ? accent : colors[`${role}Text`];
+        return `
+            color: ${foreground};
+            background-color: rgb(255 255 255 / 4.5%);
+            border: 1px solid rgb(255 255 255 / 15%);
+
+            :hover:not(:disabled), :focus-visible:not(:disabled) {
+                background-color: rgb(255 255 255 / 7.5%);
+            }
+
+            :active:not(:disabled) {
+                color: color-mix(in srgb, ${foreground}, ${colors.text} 20%);
+                background-color: rgb(255 255 255 / 12%);
+            }
+        `;
+    }
+
+    return `
+        color: ${accent};
         background-color: transparent;
-        border: 1px solid
-            ${disabled ? theme.colors.grey2 : buttonColor};
+        border: 1px solid ${accent};
 
         :hover:not(:disabled) {
-            background-color: ${
-                theme.themeType === 'dark' ? transparentize(0.85, buttonColor) : transparentize(0.9, buttonColor)
-            };
+            background-color: ${transparentize(0.9, accent)};
         }
 
         :active:not(:disabled) {
-            background-color: ${
-                theme.themeType === 'dark' ? transparentize(0.7, buttonColor) : transparentize(0.8, buttonColor)
-            };
+            background-color: ${transparentize(0.8, accent)};
         }
     `;
 }
@@ -84,7 +106,7 @@ function getOutlinedButtonStyle(buttonColor: string, disabled: boolean | undefin
  * @param clickColor background color when clicking
  * @param disabled whether button is disabled
  * @param theme the current theme being used by the app
- * @param textColor optional text color to use instead of the default
+ * @param textColor foreground for this fill
  */
 function getFilledButtonStyle(
     buttonColor: string,
@@ -92,14 +114,15 @@ function getFilledButtonStyle(
     clickColor: string,
     disabled: boolean | undefined,
     theme: DefaultTheme,
-    textColor?: string
+    textColor: string
 ): string {
-    const color = textColor ?? theme.colors.blue1;
-
+    if (disabled) {
+        return getDisabledButtonStyle(theme, false);
+    }
     return `
-        color: ${color};
+        color: ${textColor};
 
-        background-color: ${disabled ? theme.colors.grey2 : buttonColor};
+        background-color: ${buttonColor};
 
         :hover:not(:disabled) {
             background-color: ${hoverColor};
@@ -115,31 +138,21 @@ interface StyledButtonProps {
     outline?: boolean;
 }
 
-const PrimaryButton = styled(BaseButton)<StyledButtonProps>`
-    ${(props) =>
-        props.outline
-            ? getOutlinedButtonStyle(props.theme.colors.primary, props.disabled, props.theme)
-            : getFilledButtonStyle(
-                  props.theme.colors.primary,
-                  props.theme.colors.primaryHover,
-                  props.theme.colors.primaryDown,
-                  props.disabled,
-                  props.theme
-              )}
-`;
-
-const SecondaryButton = styled(BaseButton)<StyledButtonProps>`
-    ${(props) =>
-        props.outline
-            ? getOutlinedButtonStyle(props.theme.colors.secondary, props.disabled, props.theme)
-            : getFilledButtonStyle(
-                  props.theme.colors.secondary,
-                  props.theme.colors.secondaryHover,
-                  props.theme.colors.secondaryDown,
-                  props.disabled,
-                  props.theme
-              )}
-`;
+function filledButton(role: 'primary' | 'secondary' | 'error') {
+    return styled(BaseButton)<StyledButtonProps>`
+        ${({ theme, disabled, outline }) =>
+            outline
+                ? getOutlinedButtonStyle(role, disabled, theme)
+                : getFilledButtonStyle(
+                      theme.colors[role],
+                      theme.colors[`${role}Hover`],
+                      theme.colors[`${role}Down`],
+                      disabled,
+                      theme,
+                      theme.colors[`${role}Foreground`]
+                  )}
+    `;
+}
 
 const GhostButton = styled(BaseButton)<StyledButtonProps>`
     ${(props) =>
@@ -149,27 +162,22 @@ const GhostButton = styled(BaseButton)<StyledButtonProps>`
             props.theme.colors.grey2,
             props.disabled,
             props.theme,
-            props.theme.colors.grey4
+            props.theme.colors.mutedText
         )}
-`;
 
-const ErrorButton = styled(BaseButton)<StyledButtonProps>`
-    ${(props) =>
-        props.outline
-            ? getOutlinedButtonStyle(props.theme.colors.error, props.disabled, props.theme)
-            : getFilledButtonStyle(
-                  props.theme.colors.error,
-                  props.theme.colors.errorHover,
-                  props.theme.colors.errorDown,
-                  props.disabled,
-                  props.theme
-              )}
+    ${({ theme }) =>
+        theme.themeType === 'dark' &&
+        `
+        :hover:not(:disabled), :active:not(:disabled) {
+            color: ${theme.colors.grey5};
+        }
+    `}
 `;
 
 const PlainButton = styled(BaseButton)<StyledButtonProps>`
     ${(props) =>
         props.outline
-            ? getOutlinedButtonStyle(props.theme.colors.grey6, props.disabled, props.theme)
+            ? getOutlinedButtonStyle('plain', props.disabled, props.theme)
             : getFilledButtonStyle(
                   'transparent',
                   props.theme.colors.grey1,
@@ -206,11 +214,11 @@ type Styling = 'primary' | 'secondary' | 'error' | 'ghost' | 'plain';
 
 /** Map of styling -> Button subclass */
 const stylingMap = {
-    error: ErrorButton,
+    error: filledButton('error'),
     ghost: GhostButton,
     plain: PlainButton,
-    primary: PrimaryButton,
-    secondary: SecondaryButton,
+    primary: filledButton('primary'),
+    secondary: filledButton('secondary'),
 } as const;
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -266,11 +274,13 @@ function Button(
 ): JSX.Element {
     const currentTheme = useTheme();
     const Component = stylingMap[styling];
-    const content = loading ? (
-        <StyledLoading color={outline ? currentTheme.colors.grey2 : currentTheme.colors.blue1} />
-    ) : (
-        children
-    );
+    const spinnerColor =
+        currentTheme.themeType === 'dark'
+            ? currentTheme.colors.text
+            : outline
+              ? currentTheme.colors.grey2
+              : currentTheme.colors.blue1;
+    const content = loading ? <StyledLoading color={spinnerColor} /> : children;
     const wrappedContent = href ? (
         <AnchorWrapper download={download} href={href}>
             {content}

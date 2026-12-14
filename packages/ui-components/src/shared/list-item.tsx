@@ -46,7 +46,7 @@ export const StyledListItem = styled.span<ListItemProps>`
     }
 
     :active {
-        color: ${(props) => props.theme.colors.blue1};
+        color: ${({ theme }) => (theme.themeType === 'dark' ? theme.colors.text : theme.colors.blue1)};
         background-color: ${(props) => props.theme.colors.blue4};
     }
 

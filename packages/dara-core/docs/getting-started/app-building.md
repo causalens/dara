@@ -151,27 +151,26 @@ We will cover creating menus and other routing features in detail in the [Routin
 
 ### Themes
 
-To set a theme, use the `set_theme` method on the `ConfigurationBuilder`. The default theme is `Light`.
+Dara uses light mode by default. To keep the app in dark mode, call `config.set_theme('dark')`.
 
-![Light Theme](../assets/styling/light_theme.png)
-
-In addition to the default there is the option of `Dark`.
+To follow the viewer's operating system and let them choose Light, System, or Dark, add a switch to a page.
 
 ```python
-from dara.core import ConfigurationBuilder
+from dara.core import ConfigurationBuilder, ThemeSwitch
 
 config = ConfigurationBuilder()
-
-config.set_theme('dark')
+config.set_theme(mode='system')
+config.router.add_page(path='settings', content=ThemeSwitch())
 ```
 
-![Dark Theme](../assets/styling/dark_theme.png)
+The browser remembers the viewer's choice. Here is the same app with the switch in its top bar and on the page.
 
-:::tip
+![Light mode with the Light option selected in both switches](../assets/styling/light_theme.png)
+![Dark mode with the Dark option selected in both switches](../assets/styling/dark_theme.png)
 
-Check out the [Custom Themes](../advanced/custom-themes.md) section to learn more about how you can customize the theme in your applications.
-
-:::
+See [Custom Themes](../advanced/custom-themes.md#light-and-dark-mode) to put the switch in a frame or supply
+your own themes. See [Consistent Styling](../best-practices/consistent-styling.md) for component colors that
+follow the selected theme.
 
 ### Next Steps
 

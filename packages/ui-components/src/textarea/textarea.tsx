@@ -20,6 +20,7 @@ import styled from '@darajs/styled-components';
 import { useIME } from '@darajs/ui-utils';
 
 import { Key } from '../constants';
+import { fieldStyles } from '../shared/field-styles';
 import { type InteractiveComponentProps } from '../types';
 
 const ErrorMessage = styled.span`
@@ -29,7 +30,7 @@ const ErrorMessage = styled.span`
     padding-left: 1rem;
 
     font-size: 0.75rem;
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
 `;
 
 interface PrimaryTextAreaProps {
@@ -45,7 +46,7 @@ const PrimaryTextArea = styled.textarea<PrimaryTextAreaProps>`
     height: 100%;
     min-height: 3.4rem;
     padding: 1rem;
-    border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.error : props.theme.colors.grey1)};
+    border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.errorText : props.theme.colors.grey1)};
     border-radius: 0.25rem;
 
     font-size: 1rem;
@@ -55,15 +56,15 @@ const PrimaryTextArea = styled.textarea<PrimaryTextAreaProps>`
     outline: 0;
 
     :hover:not(:disabled) {
-        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.error : props.theme.colors.grey2)};
+        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.errorText : props.theme.colors.grey2)};
     }
 
     :focus:not(:disabled) {
-        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.error : props.theme.colors.grey3)};
+        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.errorText : props.theme.colors.grey3)};
     }
 
     :active:not(:disabled) {
-        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.error : props.theme.colors.grey3)};
+        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.errorText : props.theme.colors.grey3)};
     }
 
     :disabled {
@@ -73,6 +74,8 @@ const PrimaryTextArea = styled.textarea<PrimaryTextAreaProps>`
     ::placeholder {
         font-style: italic;
     }
+
+    ${fieldStyles}
 `;
 
 export interface TextAreaProps extends InteractiveComponentProps<string> {

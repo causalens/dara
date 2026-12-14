@@ -20,20 +20,19 @@ from dara.components.common.base_component import ContentComponent
 
 class Icon(ContentComponent):
     """
-    An Icon Component that adds font-awesome icons to the framework. It accepts a color that can be any valid
-    css color, e.g. 'red', 'black' or a hex code '#fff'. Alternatively you can also use one of the colors defined
-    by the theme, this is shown in the example below:
+    Use `CurrentTheme.colors.primaryText` for an action icon that follows Dara's light and dark themes.
+    You can also pass any valid CSS color.
 
     ```python
 
     from dara.core.css import get_icon
     from dara.components.common import Icon
-    from dara.core.visual.themes.light import Light
+    from dara.core.visual.themes import CurrentTheme
 
 
     Icon(
         icon=get_icon('wrench'),
-        color=Light.colors.orange,
+        color=CurrentTheme.colors.primaryText,
     )
 
     ```

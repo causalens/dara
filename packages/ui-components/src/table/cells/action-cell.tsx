@@ -29,7 +29,7 @@ export enum Action {
 }
 
 const SelectCheck = styled(CheckSquare)`
-    color: ${(props) => props.theme.colors.primary};
+    color: ${(props) => props.theme.colors.primaryText};
 `;
 
 function getSelectIcon(row: { [k: string]: any }): (props: IconProps) => JSX.Element {
@@ -37,7 +37,7 @@ function getSelectIcon(row: { [k: string]: any }): (props: IconProps) => JSX.Ele
 }
 
 const SwitchOn = styled(ToggleOn)`
-    color: ${(props) => props.theme.colors.primary};
+    color: ${(props) => props.theme.colors.primaryText};
 `;
 
 function getSwitchIcon(row: { [k: string]: any }): (props: IconProps) => JSX.Element {

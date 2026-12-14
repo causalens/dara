@@ -19,7 +19,7 @@ const Banner = styled.div`
 
     font-size: 0.875rem;
     line-height: 1.4;
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
     text-align: center;
     letter-spacing: 0.01em;
 

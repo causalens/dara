@@ -2,6 +2,10 @@
 title: Changelog
 ---
 
+## NEXT
+
+- The starter app shows how to enable theme switching. Its icons, badges and source code follow the app theme.
+
 ## 1.30.0
 
 - Breaking: dropped support for Python 3.10 and now generate projects requiring Python `>=3.11,<3.15` with a `mise.toml` pinned to Python 3.11.

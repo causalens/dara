@@ -63,16 +63,19 @@ from dara.components import Input, Stack, Text
 
 # User preferences stored in browser local storage
 user_preferences = Variable(
-    default={'theme': 'light', 'language': 'en'},
+    default={'language': 'en', 'timezone': 'UTC'},
     store=BrowserStore()
 )
 
 page_content = Stack(
     Text('Your preferences are automatically saved locally'),
-    Input(value=user_preferences.get('theme')),
+    Input(value=user_preferences.get('language')),
     # State persists across page refreshes
 )
 ```
+
+For Light, System, and Dark mode, use the [theme mode variable](./custom-themes.md#sharing-the-mode-with-app-actions).
+Dara saves that preference automatically so it can apply the theme before login. Leave the variable's `store` unset.
 
 ### Key Features
 

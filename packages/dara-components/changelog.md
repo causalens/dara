@@ -2,6 +2,12 @@
 title: Changelog
 ---
 
+## NEXT
+
+- `Code` and `Plotly` charts and tables now follow dark mode by default. Explicit code themes, layout overrides and trace colours are preserved.
+- Plotly maps use translucent land and borders in both modes. Dark mode also adapts lakes and default Mapbox tiles. Set map colours on the figure's layout to keep them fixed.
+- Improved dark mode contrast for links (including visited links), card subtitles, filter icons, upload feedback and table comparisons.
+
 ## 1.30.0
 
 - Breaking: dropped support for Python 3.10 and now require Python `>=3.11,<3.15`, matching `dara-core`.

@@ -91,6 +91,7 @@ from dara.core.telemetry import (
     observe_internal_operation,
     shutdown_telemetry,
 )
+from dara.core.visual.themes.bootstrap import theme_bootstrap_script
 
 
 def _callable_name(func: Callable) -> str:
@@ -565,6 +566,7 @@ def _start_application(config: Configuration):
         context = {
             'dara_data': json_template_data,
             'single_origin': False,
+            'theme_bootstrap': theme_bootstrap_script(config.theme),
         }
         template_name = 'index.html'
 
