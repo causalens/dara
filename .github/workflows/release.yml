@@ -142,7 +142,7 @@ jobs:
             fi
           else
             ./tooling/scripts/bump_python_versions.sh "$version"
-            pnpm --filter '@darajs/*' version "$version" --no-git-tag-version
+            pnpm run version:js "$version"
             pnpm install --frozen-lockfile
             tooling/changelog-parser/main.js "$version" >/tmp/release-changelog.json
 
