@@ -126,6 +126,8 @@ jobs:
         run: mise run deps-project
       - name: Build JS packages
         run: mise run prepare
+      - name: Check npm release archives
+        run: python tooling/scripts/check-npm-packages.py
       - name: Read Cypress version
         id: cypress-version
         run: |

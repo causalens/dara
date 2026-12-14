@@ -28,7 +28,7 @@
     "format": "oxfmt js --write",
     "format:check": "oxfmt js --check",
     "lint:fix": "oxlint --type-aware --type-check --fix js tests cypress && stylelint --fix './js/**/*.tsx'",
-    "package": "yarn build && yarn publish --no-git-tag-version",
+    "package": "pnpm run build && pnpm publish",
     "test-watch": "vitest",
     "test": "vitest --run",
     "test:e2e": "start-server-and-test 'uv run --locked dara start --config cypress.dara.main:config' http://127.0.0.1:8000/static/index.js 'cypress run --e2e'"
