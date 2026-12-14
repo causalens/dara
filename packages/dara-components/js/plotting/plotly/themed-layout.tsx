@@ -1,16 +1,55 @@
-import merge from 'lodash/merge';
-import type { Layout } from 'plotly.js';
+import mergeWith from 'lodash/mergeWith';
+import type { Layout, Template } from 'plotly.js';
 
-import { type DefaultTheme } from '@darajs/styled-components';
+import { type DefaultTheme, theme as lightTheme } from '@darajs/styled-components';
 
 const TRANSPARENT = 'rgba(0,0,0,0)';
+
+// Plotly merges Dara's light template with its own defaults before serialisation.
+// Only replace those defaults and missing colours, preserving custom template overrides.
+const light = lightTheme.colors;
+const layoutDefaults: Record<string, string[]> = {
+    color: [light.text, '#2a3f5f'],
+    arrowcolor: ['#2a3f5f'],
+    bgcolor: [light.grey2, '#E5ECF6', 'white'],
+    backgroundcolor: ['#E5ECF6', 'white'],
+    bordercolor: [light.grey5],
+    gridcolor: [light.grey2, 'white'],
+    linecolor: ['white'],
+    zerolinecolor: [light.grey3, 'white'],
+    paper_bgcolor: ['rgba(255,255,255,0)', 'white'],
+    plot_bgcolor: ['rgba(255,255,255,0)', '#E5ECF6', 'white'],
+};
+
+function mergeColors<T extends object>(source: T | undefined, dark: object, defaults: Record<string, string[]>): T {
+    return mergeWith({}, source, dark, (current: unknown, next: unknown, key: string) => {
+        if (typeof next !== 'string' || current == null) {
+            return undefined;
+        }
+        return typeof current === 'string' && defaults[key]?.includes(current) ? next : current;
+    });
+}
+
+// Table text inherits layout.font, but the table trace defaults to white fills even without a template.
+type TableStyles = NonNullable<Template['data']>['table'];
+
+function tableStyles(tables: TableStyles, { colors }: DefaultTheme): TableStyles {
+    const line = { color: colors.grey3 };
+    const dark = {
+        header: { fill: { color: colors.grey1 }, line },
+        cells: { fill: { color: colors.blue1 }, line },
+    };
+    return (tables?.length ? tables : [{}]).map((table) =>
+        mergeColors(table, dark, { color: ['#C8D4E3', '#EBF0F8', 'white'] })
+    );
+}
 
 /**
  * Chart chrome (text, grid, axes, legend, hover labels, background) in the colours of a theme.
  *
  * Trace colours are left alone: they carry meaning the figure's author chose.
  */
-function chromeLayout(theme: DefaultTheme): Record<string, any> {
+function chromeLayout(theme: DefaultTheme): object {
     const { colors } = theme;
     const font = { color: colors.text };
     const axis = {
@@ -28,6 +67,8 @@ function chromeLayout(theme: DefaultTheme): Record<string, any> {
         plot_bgcolor: TRANSPARENT,
         font,
         title: { font },
+        annotationdefaults: { arrowcolor: colors.grey5 },
+        shapedefaults: { line: { color: colors.grey5 } },
         xaxis: axis,
         yaxis: axis,
         legend: { bgcolor: TRANSPARENT, font, title: { font } },
@@ -56,14 +97,15 @@ export function themedLayout(layout: Partial<Layout> | undefined, theme: Default
         return layout;
     }
 
-    const current: Record<string, any> = layout ?? {};
+    const current = layout ?? {};
     const template = typeof current.template === 'object' && current.template !== null ? current.template : {};
 
     return {
-        ...(current as Partial<Layout>),
+        ...current,
         template: {
             ...template,
-            layout: merge({}, template.layout, chromeLayout(theme)),
+            data: { ...template.data, table: tableStyles(template.data?.table, theme) },
+            layout: mergeColors(template.layout, chromeLayout(theme), layoutDefaults),
         },
         // The mode bar is not templated; style it unless the author did
         modebar: {

@@ -77,8 +77,9 @@ def WarningLabel(message: str) -> Text:
 
 ## Plotting Themes
 
-Dara's `Plotly` component adapts chart text, axes, grid lines, and backgrounds to dark mode in the browser.
-It preserves trace colors and explicit layout choices.
+Dara's `Plotly` component adapts chart text, axes, grid lines, and table backgrounds to dark mode in the browser.
+It replaces missing colors and known light template defaults. To keep a color fixed in both modes, set it
+directly on the figure's layout or trace.
 
 Python plotting libraries may require a concrete color such as a hex string. For a fixed trace color, use
 `CurrentTheme.light.primary` or `CurrentTheme.dark.primary`. If you already know the displayed scheme,

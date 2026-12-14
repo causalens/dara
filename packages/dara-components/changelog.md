@@ -4,7 +4,7 @@ title: Changelog
 
 ## NEXT
 
-- `Code` and `Plotly` now follow dark mode by default. Explicit code themes, chart layout overrides and trace colours are preserved.
+- `Code` and `Plotly` charts and tables now follow dark mode by default. Explicit code themes, layout overrides and trace colours are preserved.
 - Improved dark mode contrast for links, card subtitles, upload feedback and table comparisons.
 
 ## 1.30.0

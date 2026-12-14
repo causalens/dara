@@ -22,13 +22,70 @@ describe('themedLayout', () => {
         const themed: any = themedLayout(layout, darkTheme);
 
         expect(themed.title).toEqual({ text: 'Chart' });
-        expect(themed.template.data).toBe(layout.template.data);
+        expect(themed.template.data.bar).toBe(layout.template.data.bar);
         expect(themed.template.layout.colorway).toEqual(['#111111']);
         expect(themed.template.layout.font).toEqual({ color: darkTheme.colors.text, family: 'Manrope' });
         expect(themed.template.layout.xaxis.gridcolor).toBe(darkTheme.colors.grey2);
         expect(themed.template.layout.paper_bgcolor).toBe('rgba(0,0,0,0)');
         // The input is not mutated
         expect(layout.template.layout.font.color).toBe('#1E244D');
+    });
+
+    it('supplies dark table defaults when Plotly would otherwise use white cells', () => {
+        const themed: any = themedLayout(undefined, darkTheme);
+        const { colors } = darkTheme;
+        expect(themed.template.layout.font.color).toBe(colors.text);
+        expect(themed.template.data.table).toMatchObject([
+            {
+                header: { fill: { color: colors.grey1 }, line: { color: colors.grey3 } },
+                cells: { fill: { color: colors.blue1 }, line: { color: colors.grey3 } },
+            },
+        ]);
+    });
+
+    it('adapts stock Plotly table colours, arrows and shape outlines without mutating the template', () => {
+        const table = {
+            type: 'table',
+            header: { fill: { color: '#C8D4E3' }, line: { color: 'white' }, height: 40 },
+            cells: { fill: { color: '#EBF0F8' }, line: { color: 'white' } },
+        };
+        const layout: any = {
+            template: {
+                data: { table: [table] },
+                layout: {
+                    annotationdefaults: { arrowcolor: '#2a3f5f', arrowwidth: 2 },
+                    shapedefaults: { line: { color: '#2a3f5f' } },
+                },
+            },
+        };
+        const { colors } = darkTheme;
+        const themed: any = themedLayout(layout, darkTheme);
+        expect(themed.template.data.table[0]).toMatchObject({
+            header: { fill: { color: colors.grey1 }, line: { color: colors.grey3 }, height: 40 },
+            cells: { fill: { color: colors.blue1 }, line: { color: colors.grey3 } },
+        });
+        expect(themed.template.layout.annotationdefaults).toMatchObject({ arrowcolor: colors.grey5, arrowwidth: 2 });
+        expect(themed.template.layout.shapedefaults.line.color).toBe(colors.grey5);
+        expect(table.cells.fill.color).toBe('#EBF0F8');
+    });
+
+    it('preserves custom colours and cycles through all table styles in a template', () => {
+        const custom = {
+            font: { color: '#00AA00' },
+            xaxis: { gridcolor: 'cyan' },
+            hoverlabel: { bgcolor: 'red' },
+            annotationdefaults: { arrowcolor: 'orange' },
+            shapedefaults: { line: { color: 'purple' } },
+        };
+        const cells = { fill: { color: ['red', 'green'] }, font: { color: 'yellow' } };
+        const header = { fill: { color: '#123456' }, line: { color: '#abcdef' } };
+        const layout: any = { template: { layout: custom, data: { table: [{ cells }, { header }] } } };
+        const themed: any = themedLayout(layout, darkTheme);
+        expect(themed.template.layout).toMatchObject(custom);
+        expect(themed.template.data.table).toMatchObject([
+            { cells, header: { fill: { color: darkTheme.colors.grey1 } } },
+            { header, cells: { fill: { color: darkTheme.colors.blue1 } } },
+        ]);
     });
 
     it('keeps colours the author set on the layout and its mode bar', () => {
