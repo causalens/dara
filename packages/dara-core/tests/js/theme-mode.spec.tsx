@@ -227,6 +227,22 @@ describe('nested themes', () => {
         expect(container.lastElementChild).toHaveStyle({ colorScheme: scheme });
         expect(document.documentElement.style.colorScheme).toBe(outer);
     });
+
+    it('prefers base over the deprecated base_theme alias', () => {
+        const { getByTestId } = render(
+            <Wrapper>
+                <StyleRoot configTheme={{ main: 'light' }}>
+                    <div data-testid="themes">
+                        <NestedThemeProvider theme={{}} base_theme="dark">{[]}</NestedThemeProvider>
+                        <NestedThemeProvider theme={{}} base="light" base_theme="dark">{[]}</NestedThemeProvider>
+                    </div>
+                </StyleRoot>
+            </Wrapper>
+        );
+        const container = getByTestId('themes');
+        expect(container.firstElementChild).toHaveStyle({ colorScheme: 'dark' });
+        expect(container.lastElementChild).toHaveStyle({ colorScheme: 'light' });
+    });
 });
 
 describe('useDocumentScheme', () => {

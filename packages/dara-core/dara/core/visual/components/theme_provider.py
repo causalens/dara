@@ -19,7 +19,7 @@ class ThemeProvider(StyledComponentInstance):
     config = ConfigurationBuilder()
 
     # Define a theme by cloning Light and modifying it
-    theme = Light.model_copy()
+    theme = Light.model_copy(deep=True)
     theme.colors.text = 'red'
 
     def ThemePage():

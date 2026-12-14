@@ -58,7 +58,8 @@ config.router.add_page(
 
 The variable holds the viewer's choice. If the OS changes from light to dark while System is selected,
 the page switches to dark and `Text(mode)` still shows `system`. Use a plain variable without a separate
-persistence store. Its initial value supplies the default when there is no saved choice.
+persistence store. Its initial value supplies the default when there is no saved choice. Dara attaches the
+browser preference to this variable, so every component and action that uses it sees the saved choice.
 
 Use `mode` for a selection that `ThemeSwitch` and app actions share. For example, `mode='dark'` starts
 in dark mode and lets viewers switch. Use `main_theme` for a single theme that the app controls.
@@ -112,8 +113,9 @@ purple = AdaptiveTheme.from_themes(purple_light, purple_dark)
 
 Dara components use the configured pair automatically. For [styles written in Python](./styling-components.md#passing-custom-css),
 use `purple.colors` and `purple.surface` from the same pair. `CurrentTheme` always uses Dara's built-in palettes.
-For a single theme, `Palette.from_theme(theme)` fills in missing colors using the theme's `themeType`.
-If you set a base explicitly, pass it here too, for example `Palette.from_theme(theme, base_theme='dark')`.
+For a single theme, pass `Palette.from_theme` the same base you gave `set_theme`, for example
+`Palette.from_theme(theme, base_theme='dark')`. Without a base, missing colors come from `Light`, as they do in
+the browser. A theme's `themeType` does not change which colors fill the gaps.
 
 ### Color fallbacks
 

@@ -159,14 +159,24 @@ class ThemeModes(BaseModel):
 
     @field_validator('main')
     @classmethod
-    def bind_mode(cls, variable: Variable) -> Variable:
+    def check_mode(cls, variable: Variable) -> Variable:
         if variable.nested:
             raise ValueError('mode requires a top-level Variable.')
         if not isinstance(variable.default, str) or variable.default not in get_args(ThemeMode):
             raise ValueError("mode must be 'light', 'dark', 'system' or a Variable initialised to one of these.")
-        if isinstance(variable.store, _ThemeModeStore):
-            return variable
-        if variable.store is not None:
+        if variable.store is not None and not isinstance(variable.store, _ThemeModeStore):
             raise ValueError('Theme mode already persists across sessions. Pass a Variable without a store.')
-        # Keep the UID shared with app actions without mutating the caller's Variable.
-        return variable.model_copy(update={'store': _ThemeModeStore()})
+        return variable
+
+    def bind_store(self) -> None:
+        """
+        Attach the browser preference store to the mode variable.
+
+        `ConfigurationBuilder` calls this once it builds the app's final configuration, so a
+        pair that is replaced or never used leaves the caller's Variable untouched. The store is
+        set on the Variable itself rather than on a copy, so every component and action that
+        references it serialises the same definition. The browser registers a variable from the
+        first definition it sees, so a store-less copy could otherwise skip the saved preference.
+        """
+        if self.main.store is None:
+            self.main.store = _ThemeModeStore()

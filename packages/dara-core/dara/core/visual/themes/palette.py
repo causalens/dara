@@ -122,10 +122,10 @@ class Palette(BaseModel, frozen=True):
         ``blue1`` for labels on every light-theme fill and dark-theme secondary fills.
 
         :param theme: Any theme, complete or partial.
-        :param base_theme: The base passed to ``set_theme``. Defaults to the theme's
-            ``themeType``, or light if it has none.
+        :param base_theme: The base passed to ``set_theme`` or ``ThemeProvider``. Like the
+            browser, it defaults to light: ``themeType`` does not choose the fallback colours.
         """
-        dark = (base_theme if base_theme is not None else theme.themeType) == 'dark'
+        dark = base_theme == 'dark'
         base = _DARK_DEFAULTS if dark else _LIGHT_DEFAULTS
         given = theme.colors.model_dump(exclude_none=True) if theme.colors is not None else {}
         # Older custom themes used their own accents for labels. Keep those
@@ -216,7 +216,7 @@ class AdaptiveTheme(BaseModel, frozen=True):
 LightPalette = Palette.from_theme(Light)
 """Dara's light colours as hex."""
 
-DarkPalette = Palette.from_theme(Dark)
+DarkPalette = Palette.from_theme(Dark, base_theme='dark')
 """Dara's dark colours as hex."""
 
 CurrentTheme = AdaptiveTheme.from_palettes(LightPalette, DarkPalette)

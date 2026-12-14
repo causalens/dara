@@ -580,6 +580,8 @@ class ConfigurationBuilder:
         :param base_theme: Fills missing colours in a single custom theme.
         :param mode: 'light', 'dark', 'system', or a plain Variable with one of those initial
             values and no store. A literal creates a Variable for the built-in ThemeSwitch.
+            A Variable you pass becomes the saved preference itself: Dara attaches its browser
+            store to it, so components and actions using it see the viewer's choice.
             When configuring a pair without a mode, the initial choice is 'light'.
         :param light: Theme for light mode. Missing colours come from Light.
         :param dark: Theme for dark mode. Missing colours come from Dark.
@@ -608,15 +610,17 @@ class ConfigurationBuilder:
                 raise ValueError('base_theme requires a single theme. Pass main_theme to leave switchable mode.')
             return
 
-        current_base = self.theme if isinstance(self.theme, BaseTheme) else BaseTheme(main='light')
-
-        if isinstance(main_theme, str):
-            if main_theme in ('dark', 'light'):
-                self.theme = BaseTheme(main=main_theme, base=current_base.base)
-                return
+        # A Variable starting at 'system' would silently render light: switching needs `mode`
+        initial = main_theme.default if isinstance(main_theme, Variable) else main_theme
+        if isinstance(initial, str) and initial not in ('dark', 'light'):
             raise ValueError(
                 "main_theme must be 'light' or 'dark' for a fixed theme. Use mode='system' to follow the OS."
             )
+
+        current_base = self.theme if isinstance(self.theme, BaseTheme) else BaseTheme(main='light')
+        if isinstance(main_theme, str):
+            self.theme = BaseTheme(main=main_theme, base=current_base.base)
+            return
 
         self.theme = BaseTheme(
             main=main_theme if main_theme is not None else current_base.main,
@@ -685,6 +689,9 @@ class ConfigurationBuilder:
         # Merge selected auth config's configuration
         all_startup_functions = [self.auth_config.startup_hook, *self.startup_functions]
         all_routes = [*self.auth_config.required_routes, *self.routes]
+
+        if isinstance(self.theme, ThemeModes):
+            self.theme.bind_store()
 
         return Configuration(
             actions=self._actions,

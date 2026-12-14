@@ -43,8 +43,10 @@ def test_palette_fills_gaps_from_the_base_theme():
     assert partial.primary == '#000000'
     assert partial.grey5 == LightPalette.grey5
 
-    dark = Palette.from_theme(ThemeDef(colors=ThemeColors(primary='#000000'), themeType='dark'))
-    assert dark.grey5 == DarkPalette.grey5
+    # Like the browser, themeType alone does not pick the fallback colours
+    typed_dark = ThemeDef(colors=ThemeColors(primary='#000000'), themeType='dark')
+    assert Palette.from_theme(typed_dark).background == LightPalette.background
+    assert Palette.from_theme(typed_dark, base_theme='dark').grey5 == DarkPalette.grey5
 
     assert Palette.from_theme(ThemeDef()) == LightPalette
 
@@ -67,7 +69,7 @@ def test_fill_foregrounds(role):
     legacy = ThemeColors(blue1='#ABCDEF')
     assert getattr(Palette.from_theme(ThemeDef(colors=legacy)), field) == '#ABCDEF'
 
-    dark = Palette.from_theme(ThemeDef(colors=legacy, themeType='dark'))
+    dark = Palette.from_theme(ThemeDef(colors=legacy), base_theme='dark')
     assert getattr(dark, field) == ('#ABCDEF' if role == 'secondary' else getattr(DarkPalette, field))
 
     explicit = ThemeColors(blue1='#ABCDEF', **{field: '#123456'})
@@ -116,12 +118,16 @@ def test_set_theme_mode(initial, share_variable):
     assert config.theme.main.default == initial
     assert config.theme.light == Light
     assert config.theme.dark == Dark
+    assert config.theme.main.store is None
+    configuration = config._to_configuration()
+    assert configuration.theme is config.theme
     data = config.theme.model_dump()
     assert set(data) == {'main', 'light', 'dark'}
     assert data['main']['store'] == {'__typename': '_ThemeModeStore'}
     if share_variable:
-        assert choice.store is None
-        assert data['main']['uid'] == choice.uid
+        # The caller's Variable carries the store, so every reference serialises identically
+        assert config.theme.main is choice
+        assert choice.model_dump()['store'] == {'__typename': '_ThemeModeStore'}
     assert f'"defaultMode": "{initial}"' in theme_bootstrap_script(config.theme)
 
 
@@ -149,6 +155,41 @@ def test_custom_pair_preserves_mode_across_theme_updates():
     assert config.theme.main.default == 'dark'
     assert choice.default == 'system'
     assert config.theme.dark == custom
+
+
+def test_mode_variable_gets_its_store_only_from_the_built_configuration():
+    from dara.core.interactivity.actions import UpdateVariableImpl
+
+    choice = Variable('light')
+    # References made before set_theme must serialise with the store too
+    action = UpdateVariableImpl(variable=choice, value='dark')
+
+    replaced = ConfigurationBuilder()
+    replaced.set_theme(mode=choice)
+    replaced.set_theme('dark')
+    replaced._to_configuration()
+    assert choice.store is None
+
+    # Builders sharing the Variable agree on it, whichever is replaced later
+    first, second = ConfigurationBuilder(), ConfigurationBuilder()
+    first.set_theme(mode=choice)
+    second.set_theme(mode=choice)
+    first._to_configuration()
+    second.set_theme('dark')
+    second._to_configuration()
+    assert first.theme.main.store is not None
+    assert action.model_dump()['variable']['store'] == {'__typename': '_ThemeModeStore'}
+
+
+def test_invalid_theme_update_keeps_the_current_mode_variable():
+    config = ConfigurationBuilder()
+    choice = Variable('light')
+    config.set_theme(mode=choice)
+    with pytest.raises(ValueError):
+        config.set_theme(mode='sepia')  # type: ignore
+    with pytest.raises(ValueError):
+        config.set_theme(main_theme=Variable('system'))
+    assert config.theme.main is choice
 
 
 def test_main_theme_keeps_app_controlled_variables_independent_of_viewer_preferences():
@@ -185,6 +226,9 @@ def test_set_theme_rejects_mixed_styles():
         config.set_theme(mode='light', base_theme='dark')
     with pytest.raises(ValueError, match="mode='system'"):
         config.set_theme('system')
+    for initial in ('system', 'System'):
+        with pytest.raises(ValueError, match="mode='system'"):
+            config.set_theme(main_theme=Variable(initial))
 
 
 def test_set_theme_single_theme_after_modes():

@@ -8,6 +8,7 @@ title: Changelog
 - Added `ThemeSwitch` and `theme_switch=True` on `SideBarFrame` and `TopBarFrame`. App actions can share the mode `Variable`, and React components can use `useThemeMode()`.
 - Added `Palette`, `CurrentTheme`, `AdaptiveTheme`, `light_dark()` and `tint()` for styling across themes.
 - Updated `Dark` accent values for contrast. Fixed and switchable themes now set the browser's colour scheme, including inside `ThemeProvider`.
+- Fixed `ThemeProvider` ignoring `base`. Partial themes now fill missing colours from the chosen base.
 
 ## 1.30.1
 
