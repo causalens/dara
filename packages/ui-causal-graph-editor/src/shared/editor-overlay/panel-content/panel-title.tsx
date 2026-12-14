@@ -74,7 +74,7 @@ export function PanelTitle(props: PanelTitleProps): JSX.Element {
                     aria-label="Delete"
                     onClick={props.onDelete}
                     style={{
-                        color: theme.colors.error,
+                        color: theme.colors.errorText,
                         justifySelf: 'right',
                     }}
                     styling="ghost"

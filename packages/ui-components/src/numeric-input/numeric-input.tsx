@@ -32,7 +32,7 @@ const InputWrapper = styled.div<NumericInputProps>`
     width: 22ch;
     height: 2.5rem;
     padding-right: 0.5rem;
-    border: 1px solid ${(props) => (props.errorMsg ? props.theme.colors.error : props.theme.colors.grey1)};
+    border: 1px solid ${(props) => (props.errorMsg ? props.theme.colors.errorText : props.theme.colors.grey1)};
     border-radius: 0.25rem;
 
     background-color: ${(props) => props.theme.colors.grey1};
@@ -62,7 +62,7 @@ const InputWrapper = styled.div<NumericInputProps>`
                     return props.theme.colors.grey1;
                 }
                 if (props.errorMsg) {
-                    return props.theme.colors.error;
+                    return props.theme.colors.errorText;
                 }
                 return props.theme.colors.grey2;
             }};
@@ -78,7 +78,7 @@ const InputWrapper = styled.div<NumericInputProps>`
     }
 
     :focus-within:not(:disabled) {
-        border: 1px solid ${(props) => (props.errorMsg ? props.theme.colors.error : props.theme.colors.grey3)};
+        border: 1px solid ${(props) => (props.errorMsg ? props.theme.colors.errorText : props.theme.colors.grey3)};
 
         input {
             border: none;

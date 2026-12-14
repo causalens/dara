@@ -46,7 +46,7 @@ const PrimaryTextArea = styled.textarea<PrimaryTextAreaProps>`
     height: 100%;
     min-height: 3.4rem;
     padding: 1rem;
-    border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.error : props.theme.colors.grey1)};
+    border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.errorText : props.theme.colors.grey1)};
     border-radius: 0.25rem;
 
     font-size: 1rem;
@@ -56,15 +56,15 @@ const PrimaryTextArea = styled.textarea<PrimaryTextAreaProps>`
     outline: 0;
 
     :hover:not(:disabled) {
-        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.error : props.theme.colors.grey2)};
+        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.errorText : props.theme.colors.grey2)};
     }
 
     :focus:not(:disabled) {
-        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.error : props.theme.colors.grey3)};
+        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.errorText : props.theme.colors.grey3)};
     }
 
     :active:not(:disabled) {
-        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.error : props.theme.colors.grey3)};
+        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.errorText : props.theme.colors.grey3)};
     }
 
     :disabled {

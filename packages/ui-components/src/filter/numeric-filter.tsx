@@ -59,17 +59,17 @@ const StyledInput = styled(Input)<StyledInputProps>`
 
     input {
         width: ${(props) => (props.showTwoInputs ? '106px' : '100%')};
-        border: 1px solid ${(props) => (props.showError ? props.theme.colors.error : props.theme.colors.background)};
+        border: 1px solid ${(props) => (props.showError ? props.theme.colors.errorText : props.theme.colors.background)};
         background-color: ${(props) => props.theme.colors.background};
 
         :hover:not(:disabled) {
-            border: 1px solid ${(props) => (props.showError ? props.theme.colors.error : props.theme.colors.grey3)};
+            border: 1px solid ${(props) => (props.showError ? props.theme.colors.errorText : props.theme.colors.grey3)};
             background-color: ${(props) => props.theme.colors.background};
         }
 
         :active:not(:disabled),
         :focus:not(:disabled) {
-            border: 1px solid ${(props) => (props.showError ? props.theme.colors.error : props.theme.colors.grey3)};
+            border: 1px solid ${(props) => (props.showError ? props.theme.colors.errorText : props.theme.colors.grey3)};
         }
     }
 `;

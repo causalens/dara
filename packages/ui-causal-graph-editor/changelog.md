@@ -2,6 +2,10 @@
 title: Changelog
 ---
 
+## NEXT
+
+- Improved the contrast of delete icons in dark mode.
+
 ## 1.29.3
 
 - Internal: Upgraded build tooling to Vite 8 for faster builds.

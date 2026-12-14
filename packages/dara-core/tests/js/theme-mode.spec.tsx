@@ -47,6 +47,7 @@ describe('resolveTheme', () => {
         expect(resolveTheme('dark')).toBe(darkTheme);
         expect(theme.colors.primaryForeground).toBe('#FBFCFF');
         expect(darkTheme.colors.primaryForeground).toBe('#FFFFFF');
+        expect(darkTheme.colors.errorForeground).toBe('#FFFFFF');
     });
 
     const fills = ['primary', 'secondary', 'error', 'success', 'warning'] as const;

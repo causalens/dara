@@ -37,7 +37,7 @@ const ErrorBadge = styled.i`
     right: -0.8rem;
 
     #badge-circle {
-        color: ${(props) => props.theme.colors.error};
+        color: ${(props) => props.theme.colors.errorText};
     }
 `;
 

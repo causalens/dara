@@ -79,7 +79,7 @@ const Wrapper = styled.div<WrapperProps>`
         }
 
         if (props.isErrored) {
-            return `border: 1px solid ${props.theme.colors.error};`;
+            return `border: 1px solid ${props.theme.colors.errorText};`;
         }
 
         return `

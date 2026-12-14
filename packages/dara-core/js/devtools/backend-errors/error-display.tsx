@@ -38,7 +38,7 @@ const CollapseContent = styled.div`
 `;
 
 const ErrorSign = styled.i`
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
 `;
 
 const ErrorDescription = styled.div`

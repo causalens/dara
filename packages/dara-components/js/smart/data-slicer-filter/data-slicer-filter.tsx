@@ -54,10 +54,13 @@ const AddFilterButton = styled(Button)`
 `;
 
 const RemoveFilterButton = styled(Cross)`
-    color: ${(props) => props.theme.colors.error};
+    color: ${(props) => props.theme.colors.errorText};
 
     :hover {
-        color: ${(props) => props.theme.colors.errorHover};
+        color: ${({ theme }) =>
+            theme.themeType === 'dark'
+                ? `color-mix(in srgb, ${theme.colors.errorText}, ${theme.colors.text} 20%)`
+                : theme.colors.errorHover};
     }
 `;
 

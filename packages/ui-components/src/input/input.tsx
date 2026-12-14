@@ -35,7 +35,7 @@ const PrimaryInput = styled.input<PrimaryInputProps>`
     width: 100%;
     height: 100%;
     padding: 0 1rem;
-    border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.error : props.theme.colors.grey1)};
+    border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.errorText : props.theme.colors.grey1)};
     border-radius: 0.25rem;
 
     font-size: 1rem;
@@ -46,7 +46,7 @@ const PrimaryInput = styled.input<PrimaryInputProps>`
 
     :active:not(:disabled),
     :focus:not(:disabled) {
-        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.error : props.theme.colors.grey3)};
+        border: 1px solid ${(props) => (props.isErrored ? props.theme.colors.errorText : props.theme.colors.grey3)};
     }
 
     :hover:not(:disabled) {

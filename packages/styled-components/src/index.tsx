@@ -215,11 +215,11 @@ const darkTheme: Theme = {
         kale: '#3E9C78',
         chestnut: '#C26A60',
 
-        error: '#D9577F',
+        error: '#C93F6A',
         errorText: '#FF9DB7',
-        errorForeground: '#111314',
-        errorHover: '#DC6187',
-        errorDown: '#E06A8F',
+        errorForeground: '#FFFFFF',
+        errorHover: '#BE345F',
+        errorDown: '#AF2F57',
 
         success: '#1A9FAC',
         successText: '#69D6DE',

@@ -4,7 +4,7 @@ title: Changelog
 
 ## NEXT
 
-- Improved dark mode contrast for controls and progress bars. Custom themes now need `mutedText`, accent text and foreground colours.
+- Improved dark mode contrast for controls and progress bars. Error buttons now use white text on a deeper pink. Custom themes now need `mutedText`, accent text and foreground colours.
 - `CodeViewer` now follows the app theme unless you set `codeTheme`.
 
 ## 1.29.3
