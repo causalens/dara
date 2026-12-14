@@ -5,6 +5,7 @@ import { type ReactNode, useMemo } from 'react';
 import { ThemeProvider, darkTheme, theme, useTheme } from '@darajs/styled-components';
 
 import SideBarFrame from '../../js/components/side-bar-frame';
+import NestedThemeProvider from '../../js/components/theme-provider';
 import ThemeSwitch from '../../js/components/theme-switch';
 import TopBarFrame from '../../js/components/top-bar-frame';
 import { useVariable } from '../../js/shared/interactivity';
@@ -205,6 +206,26 @@ describe('theme variable', () => {
         fireEvent.click(screen.getByText('light/light'));
         expect(screen.getByText('dark/dark')).toBeVisible();
         expect(window.localStorage.getItem(THEME_MODE_STORAGE_KEY)).toBe('system');
+    });
+});
+
+describe('nested themes', () => {
+    it.each(['light', 'dark'] as const)('scopes adaptive CSS to a %s subtree', (scheme) => {
+        const outer = scheme === 'dark' ? 'light' : 'dark';
+        const { getByTestId } = render(
+            <Wrapper>
+                <StyleRoot configTheme={{ main: outer }}>
+                    <div data-testid="themes">
+                        <NestedThemeProvider theme={scheme}>{[]}</NestedThemeProvider>
+                        <NestedThemeProvider theme={{}} base={scheme}>{[]}</NestedThemeProvider>
+                    </div>
+                </StyleRoot>
+            </Wrapper>
+        );
+        const container = getByTestId('themes');
+        expect(container.firstElementChild).toHaveStyle({ colorScheme: scheme });
+        expect(container.lastElementChild).toHaveStyle({ colorScheme: scheme });
+        expect(document.documentElement.style.colorScheme).toBe(outer);
     });
 });
 

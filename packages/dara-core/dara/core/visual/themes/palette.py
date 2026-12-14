@@ -29,8 +29,8 @@ def light_dark(light: str, dark: str) -> str:
     """
     Return a CSS colour that shows ``light`` in light mode and ``dark`` in dark mode.
 
-    The browser picks a side from the ``color-scheme`` of the element, which Dara
-    sets on ``<html>``. Without it (an app with no dark theme) the light side wins.
+    Dara sets ``color-scheme`` on the page for fixed and switchable themes.
+    Inside a nested ``ThemeProvider``, the browser uses the local scheme.
 
     :param light: CSS colour for light mode.
     :param dark: CSS colour for dark mode.
@@ -114,7 +114,7 @@ class Palette(BaseModel, frozen=True):
     shadowMedium: str
 
     @classmethod
-    def from_theme(cls, theme: ThemeDef) -> 'Palette':
+    def from_theme(cls, theme: ThemeDef, *, base_theme: ColorScheme | None = None) -> 'Palette':
         """
         Read the complete palette of a theme.
 
@@ -122,8 +122,10 @@ class Palette(BaseModel, frozen=True):
         ``blue1`` for labels on every light-theme fill and dark-theme secondary fills.
 
         :param theme: Any theme, complete or partial.
+        :param base_theme: The base passed to ``set_theme``. Defaults to the theme's
+            ``themeType``, or light if it has none.
         """
-        dark = theme.themeType == 'dark'
+        dark = (base_theme if base_theme is not None else theme.themeType) == 'dark'
         base = _DARK_DEFAULTS if dark else _LIGHT_DEFAULTS
         given = theme.colors.model_dump(exclude_none=True) if theme.colors is not None else {}
         # Older custom themes used their own accents for labels. Keep those
@@ -198,8 +200,8 @@ class AdaptiveTheme(BaseModel, frozen=True):
         :param dark: Theme for dark mode.
         """
         return cls.from_palettes(
-            Palette.from_theme(light.model_copy(update={'themeType': 'light'})),
-            Palette.from_theme(dark.model_copy(update={'themeType': 'dark'})),
+            Palette.from_theme(light, base_theme='light'),
+            Palette.from_theme(dark, base_theme='dark'),
         )
 
     def palette(self, scheme: ColorScheme) -> Palette:

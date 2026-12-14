@@ -21,8 +21,9 @@ config.router.add_page(path='settings', content=ThemeSwitch())
 The default mode applies until the viewer picks a mode. In System mode, Dara follows changes to the operating
 system's color scheme. The browser remembers the choice across logins and shares it across tabs.
 
-Dara sets `color-scheme` and `data-theme` on `<html>` before the first paint. The loading screen, login page,
-and app routes all use the same scheme.
+Dara sets `color-scheme` and `data-theme` on `<html>` for fixed and switchable themes. With switching enabled,
+the browser applies the scheme before the first paint, including on the loading and login screens.
+Inside a nested `ThemeProvider`, adaptive CSS colors follow that provider's scheme.
 
 To put the switch in the navigation, set `theme_switch=True` on your `SideBarFrame` or `TopBarFrame`.
 `ThemeSwitch` renders nothing in an app with a single theme. Custom JavaScript components can read or change the mode with
@@ -112,6 +113,7 @@ purple = AdaptiveTheme.from_themes(purple_light, purple_dark)
 Dara components use the configured pair automatically. For [styles written in Python](./styling-components.md#passing-custom-css),
 use `purple.colors` and `purple.surface` from the same pair. `CurrentTheme` always uses Dara's built-in palettes.
 For a single theme, `Palette.from_theme(theme)` fills in missing colors using the theme's `themeType`.
+If you set a base explicitly, pass it here too, for example `Palette.from_theme(theme, base_theme='dark')`.
 
 ### Color fallbacks
 

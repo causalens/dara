@@ -49,6 +49,18 @@ def test_palette_fills_gaps_from_the_base_theme():
     assert Palette.from_theme(ThemeDef()) == LightPalette
 
 
+@pytest.mark.parametrize('scheme, expected', [('light', LightPalette), ('dark', DarkPalette)])
+def test_palette_uses_the_configured_base_for_partial_themes(scheme, expected):
+    partial = ThemeDef(colors=ThemeColors(primary='#123456'))
+    config = ConfigurationBuilder()
+    config.set_theme(partial, base_theme=scheme)
+    palette = Palette.from_theme(partial, base_theme=config.theme.base)
+    assert palette.background == expected.background
+    assert palette.primaryForeground == expected.primaryForeground
+    assert palette.primaryText == '#123456'
+    assert partial.themeType is None
+
+
 @pytest.mark.parametrize('role', ['primary', 'secondary', 'error', 'success', 'warning'])
 def test_fill_foregrounds(role):
     field = f'{role}Foreground'

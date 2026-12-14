@@ -7,7 +7,7 @@ title: Changelog
 - Added Light, System and Dark modes for built-in and custom themes. Opt in with `config.set_theme(mode='system')`. Dara remembers the choice.
 - Added `ThemeSwitch` and `theme_switch=True` on `SideBarFrame` and `TopBarFrame`. App actions can share the mode `Variable`, and React components can use `useThemeMode()`.
 - Added `Palette`, `CurrentTheme`, `AdaptiveTheme`, `light_dark()` and `tint()` for styling across themes.
-- Improved dark theme contrast and added separate text and foreground colours for custom themes.
+- Updated `Dark` accent values for contrast. Fixed and switchable themes now set the browser's colour scheme, including inside `ThemeProvider`.
 
 ## 1.30.1
 
