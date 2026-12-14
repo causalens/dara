@@ -4,6 +4,7 @@ import type { Layout, Template } from 'plotly.js';
 import { type DefaultTheme, theme as lightTheme } from '@darajs/styled-components';
 
 const TRANSPARENT = 'rgba(0,0,0,0)';
+const NEUTRAL_LINE = 'rgba(128,128,128,0.6)';
 
 // Plotly merges Dara's light template with its own defaults before serialisation.
 // Only replace those defaults and missing colours, preserving custom template overrides.
@@ -15,6 +16,9 @@ const layoutDefaults: Record<string, string[]> = {
     backgroundcolor: ['#E5ECF6', 'white'],
     bordercolor: [light.grey5],
     gridcolor: [light.grey2, 'white'],
+    lakecolor: ['white'],
+    landcolor: ['#E5ECF6'],
+    subunitcolor: ['white'],
     linecolor: ['white'],
     zerolinecolor: [light.grey3, 'white'],
     paper_bgcolor: ['rgba(255,255,255,0)', 'white'],
@@ -77,7 +81,17 @@ function chromeLayout(theme: DefaultTheme): object {
         scene: { xaxis: sceneAxis, yaxis: sceneAxis, zaxis: sceneAxis },
         polar: { bgcolor: TRANSPARENT, radialaxis: axis, angularaxis: axis },
         ternary: { bgcolor: TRANSPARENT, aaxis: axis, baxis: axis, caxis: axis },
-        geo: { bgcolor: TRANSPARENT },
+        // Land and borders match the theme-neutral colours of Dara's Python template, for stock
+        // Plotly templates. Lakes show the page background, as Plotly's white lakes do in light mode.
+        geo: {
+            bgcolor: TRANSPARENT,
+            landcolor: 'rgba(128,128,128,0.2)',
+            lakecolor: colors.background,
+            subunitcolor: 'rgba(128,128,128,0.5)',
+            countrycolor: NEUTRAL_LINE,
+            coastlinecolor: NEUTRAL_LINE,
+            framecolor: NEUTRAL_LINE,
+        },
     };
 }
 
@@ -99,13 +113,18 @@ export function themedLayout(layout: Partial<Layout> | undefined, theme: Default
 
     const current = layout ?? {};
     const template = typeof current.template === 'object' && current.template !== null ? current.template : {};
+    const templateLayout = mergeColors(template.layout, chromeLayout(theme), layoutDefaults);
+    // Plotly's stock template asks for light Mapbox tiles; only that default is swapped
+    if (templateLayout.mapbox?.style === 'light') {
+        templateLayout.mapbox = { ...templateLayout.mapbox, style: 'dark' };
+    }
 
     return {
         ...current,
         template: {
             ...template,
             data: { ...template.data, table: tableStyles(template.data?.table, theme) },
-            layout: mergeColors(template.layout, chromeLayout(theme), layoutDefaults),
+            layout: templateLayout,
         },
         // The mode bar is not templated; style it unless the author did
         modebar: {

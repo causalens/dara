@@ -88,6 +88,37 @@ describe('themedLayout', () => {
         ]);
     });
 
+    it('replaces stock Plotly map colours and Mapbox tiles, keeping custom choices', () => {
+        const stock: any = {
+            template: {
+                layout: {
+                    geo: { bgcolor: 'white', landcolor: '#E5ECF6', lakecolor: 'white', subunitcolor: 'white' },
+                    mapbox: { style: 'light' },
+                },
+            },
+        };
+        const themed: any = themedLayout(stock, darkTheme);
+        const line = 'rgba(128,128,128,0.6)';
+        expect(themed.template.layout.geo).toEqual({
+            bgcolor: 'rgba(0,0,0,0)',
+            landcolor: 'rgba(128,128,128,0.2)',
+            lakecolor: darkTheme.colors.background,
+            subunitcolor: 'rgba(128,128,128,0.5)',
+            countrycolor: line,
+            coastlinecolor: line,
+            framecolor: line,
+        });
+        expect(themed.template.layout.mapbox).toEqual({ style: 'dark' });
+        expect(stock.template.layout.mapbox.style).toBe('light');
+
+        const custom: any = {
+            template: { layout: { geo: { landcolor: 'tan' }, mapbox: { style: 'carto-positron' } } },
+        };
+        const kept: any = themedLayout(custom, darkTheme);
+        expect(kept.template.layout.geo.landcolor).toBe('tan');
+        expect(kept.template.layout.mapbox.style).toBe('carto-positron');
+    });
+
     it('keeps colours the author set on the layout and its mode bar', () => {
         const themed: any = themedLayout({ paper_bgcolor: 'white', modebar: { color: 'red' } } as any, darkTheme);
         expect(themed.paper_bgcolor).toBe('white');

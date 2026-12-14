@@ -78,6 +78,7 @@ def WarningLabel(message: str) -> Text:
 ## Plotting Themes
 
 Dara's `Plotly` component adapts chart text, axes, grid lines, and table backgrounds to dark mode in the browser.
+Maps use translucent land and border colors that work in both modes, and lakes follow the page background.
 It replaces missing colors and known light template defaults. To keep a color fixed in both modes, set it
 directly on the figure's layout or trace.
 
