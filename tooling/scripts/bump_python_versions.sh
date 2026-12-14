@@ -40,7 +40,7 @@ rewrite_python_versions() {
 
 case "$mode" in
     patch|minor|major)
-        pnpm --filter '@darajs/*' version "$mode" --no-git-tag-version
+        pnpm run version:js "$mode"
         NEW="$(node -p 'require("./packages/dara-core/package.json").version')"
         rewrite_python_versions "$NEW"
         ;;

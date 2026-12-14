@@ -126,8 +126,6 @@ jobs:
         run: mise run deps-project
       - name: Build JS packages
         run: mise run prepare
-      - name: Check npm release archives
-        run: python tooling/scripts/check-npm-packages.py
       - name: Read Cypress version
         id: cypress-version
         run: |
@@ -147,6 +145,15 @@ jobs:
           pnpm run test:e2e
         env:
           CYPRESS_SCREENSHOT_ON_RUN_FAILURE: true
+      - name: Exercise release versioning and check npm archives
+        run: |
+          # Run last because the Python bump intentionally leaves tracked changes before pnpm runs.
+          version=0.0.0
+          ./tooling/scripts/bump_python_versions.sh "$version"
+          pnpm run version:js "$version"
+          pnpm install --frozen-lockfile
+          test "$(jq -r .version packages/dara-core/package.json)" = "$version"
+          python tooling/scripts/check-npm-packages.py
       - name: Upload Cypress screenshots
         if: failure()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
