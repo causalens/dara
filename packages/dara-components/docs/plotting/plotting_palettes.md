@@ -2,7 +2,8 @@
 title: Plotting Palettes
 ---
 
-Dara offers the following 6 custom palettes to be used in your plots, these can be seen in more detail below:
+These palettes provide fixed colors for your data. Switching the app theme leaves those colors unchanged.
+See [Default theme](./introduction.mdx#default-theme) for how Plotly adapts chart backgrounds and labels.
 
 | Light Theme Palettes      | Dark Theme Palettes | Max number of colours available |
 | ----------- | ----------- | ----------- |

@@ -33,5 +33,5 @@ class TopBarFrame(ComponentInstance):
     top_bar_position: str | None = None
     top_bar_height: str | None = None
     theme_switch: bool = False
-    """Show a `ThemeSwitch` next to the logout button; needs an app with light and dark themes."""
+    """Show a `ThemeSwitch` next to Logout. Enable switching with `config.set_theme(mode='system')`."""
     model_config = ConfigDict(extra='forbid')

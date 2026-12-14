@@ -1,21 +1,19 @@
 """
 Complete palettes, and colours that follow the page between light and dark.
 
-Dara applies its theme in the browser, but Python code that reads
-``Light.colors.grey5`` copies a fixed hex value into the page, so it stays light
-when the app switches to dark. ``CurrentTheme`` has the same shape as ``Light``
-and ``Dark``; each colour is a CSS ``light-dark()`` expression that the browser
-resolves from the page's ``color-scheme``, which Dara's root sets from the theme
-in effect. Python-built and Dara-built parts of the page therefore always agree::
+Use ``CurrentTheme.colors`` for CSS that follows Dara's built-in light and dark
+themes. The browser resolves each ``light-dark()`` expression using the local
+``color-scheme``. For a custom pair, use ``AdaptiveTheme.from_themes(light, dark)``.
 
+Example::
+
+    from dara.components import Stack
     from dara.core.visual.themes import CurrentTheme, tint
 
     Stack(raw_css={'background': tint(CurrentTheme.colors.primary, 10), 'color': CurrentTheme.colors.text})
 
-Values from ``CurrentTheme.colors`` are CSS expressions, not hex: code that
-calculates with a colour, or hands it to a library that parses colours itself
-(Plotly, matplotlib), reads hex from ``CurrentTheme.light``/``CurrentTheme.dark``
-or ``CurrentTheme.palette(scheme)`` instead.
+For libraries that need fixed hex values, use ``CurrentTheme.light``,
+``CurrentTheme.dark`` or ``CurrentTheme.palette(scheme)``.
 """
 
 from pydantic import BaseModel

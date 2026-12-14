@@ -166,36 +166,33 @@ You should use:
 
 ### Default theme
 
-You can choose a default theme for all your plotting components using the following
+Dara's `Plotly` component follows the app theme automatically. When a viewer switches modes,
+the browser updates chart text, axes, grid lines and table backgrounds. Trace colors stay the same.
+
+```python
+import plotly.express as px
+from dara.components import Plotly, Stack
+from dara.core import ConfigurationBuilder, ThemeSwitch
+
+config = ConfigurationBuilder()
+config.set_theme(mode='system')
+
+fig = px.scatter(px.data.iris(), x='sepal_width', y='sepal_length', color='species')
+config.router.add_page(path='iris', content=Stack(ThemeSwitch(), Plotly(figure=fig)))
+```
+
+To keep a specific color in both modes, set it directly on the figure's layout or trace.
+Plotly needs concrete colors such as `CurrentTheme.light.primary` or `CurrentTheme.dark.primary`
+from `dara.core.visual.themes`. The browser resolves the CSS expressions in `CurrentTheme.colors`
+after Python has built the figure.
+
+For app-wide defaults, pass a [Plotly template](https://plotly.com/javascript/reference/#layout)
+or [Bokeh theme](https://docs.bokeh.org/en/latest/docs/reference/themes.html#theme) as a dictionary
+before creating the components.
 
 ```python
 from dara.components.plotting import set_default_bokeh_theme, set_default_plotly_theme
 
-# provide theme object as expected by bokeh Document, see docs https://docs.bokeh.org/en/2.4.1/docs/reference/document.html#bokeh.document.Document.theme
-set_default_bokeh_theme({ ... })
-
-set_default_plotly_theme({ ... })
+set_default_bokeh_theme({'attrs': {'Axis': {'axis_line_width': 2}}})
+set_default_plotly_theme({'layout': {'font': {'size': 14}}})
 ```
-
-The `set_default_bokeh_theme` and `set_default_plotly_theme` takes a dictionary representation of the theme that each plotting library takes.
-
-For example, you can use the following default Dara dark theme for Plotly:
-
-```python
-import plotly.express as px
-from dara.components import Plotly, set_default_plotly_theme
-from dara.components.plotting.plotly import dark_theme
-
-
-df = px.data.iris()  # Using built-in Iris dataset
-fig = px.scatter(df, x='sepal_width', y='sepal_length', color='species', title='Iris Dataset Scatter Plot')
-
-
-set_default_plotly_theme(theme=dark_theme)
-Plotly(figure=fig, min_height=500)
-```
-
-You can also modify the default themes for each plotting library by modifying the theme dictionary.
-You can find the documentation for themes in the links below:
-- For [Bokeh](https://docs.bokeh.org/en/latest/docs/reference/themes.html#theme)
-- For [Plotly](https://plotly.com/javascript/reference/#layout)

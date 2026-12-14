@@ -34,5 +34,5 @@ class SideBarFrame(ComponentInstance):
     side_bar_width: str | None = None
     powered_by_causalens: bool | None = False
     theme_switch: bool = False
-    """In apps with light and dark themes, style the navigation and group Theme and Logout in the sidebar footer."""
+    """Show a `ThemeSwitch` in the sidebar footer alongside Logout. Enable switching with `config.set_theme(mode='system')`."""
     model_config = ConfigDict(extra='forbid')
