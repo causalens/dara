@@ -1091,10 +1091,10 @@ importers:
         version: 5.1.34
       oxfmt:
         specifier: ^0.74.0
-        version: 0.74.0(vite-plus@1.10.0(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.27.7)(jsdom@27.4.0)(msw@2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2))(oxlint-tsgolint@7.0.2009))
+        version: 0.74.0(vite-plus@1.10.0(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(@vitest/ui@5.1.2)(esbuild@0.27.7)(jsdom@27.4.0)(msw@2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2))(oxlint-tsgolint@7.0.2009))
       oxlint:
         specifier: ^1.75.0
-        version: 1.75.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.10.0(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.27.7)(jsdom@27.4.0)(msw@2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2))(oxlint-tsgolint@7.0.2009))
+        version: 1.75.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.10.0(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(@vitest/ui@5.1.2)(esbuild@0.27.7)(jsdom@27.4.0)(msw@2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2))(oxlint-tsgolint@7.0.2009))
       oxlint-tsgolint:
         specifier: ^7.0.2009
         version: 7.0.2009
@@ -1107,9 +1107,12 @@ importers:
       typescript:
         specifier: npm:@typescript/typescript6@^6.0.2
         version: '@typescript/typescript6@6.0.2'
+      vite:
+        specifier: npm:@voidzero-dev/vite-plus-core@8.4.2000
+        version: '@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(esbuild@0.27.7)'
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@24.13.3)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(jsdom@27.4.0)(msw@2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2))(vite@8.1.6(@types/node@24.13.3)(esbuild@0.27.7))
+        version: 5.1.2(@types/node@24.13.3)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(esbuild@0.27.7))(jsdom@27.4.0)(msw@2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2))
 
   packages/ui-notifications:
     dependencies:
@@ -1310,10 +1313,10 @@ importers:
         version: 27.4.0
       oxfmt:
         specifier: ^0.74.0
-        version: 0.74.0(vite-plus@1.10.0(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.27.7)(jsdom@27.4.0)(msw@2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2))(oxlint-tsgolint@7.0.2009))
+        version: 0.74.0(vite-plus@1.10.0(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(@vitest/ui@5.1.2)(esbuild@0.27.7)(jsdom@27.4.0)(msw@2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2))(oxlint-tsgolint@7.0.2009))
       oxlint:
         specifier: ^1.75.0
-        version: 1.75.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.10.0(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(@vitest/ui@5.1.2(vitest@5.1.2))(esbuild@0.27.7)(jsdom@27.4.0)(msw@2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2))(oxlint-tsgolint@7.0.2009))
+        version: 1.75.0(oxlint-tsgolint@7.0.2009)(vite-plus@1.10.0(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(@vitest/ui@5.1.2)(esbuild@0.27.7)(jsdom@27.4.0)(msw@2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2))(oxlint-tsgolint@7.0.2009))
       oxlint-tsgolint:
         specifier: ^7.0.2009
         version: 7.0.2009
@@ -1326,9 +1329,12 @@ importers:
       typescript:
         specifier: npm:@typescript/typescript6@^6.0.2
         version: '@typescript/typescript6@6.0.2'
+      vite:
+        specifier: npm:@voidzero-dev/vite-plus-core@8.4.2000
+        version: '@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(esbuild@0.27.7)'
       vitest:
         specifier: 5.1.2
-        version: 5.1.2(@types/node@24.13.3)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2(vitest@5.1.2))(jsdom@27.4.0)(msw@2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2))(vite@8.1.6(@types/node@24.13.3)(esbuild@0.27.7))
+        version: 5.1.2(@types/node@24.13.3)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(esbuild@0.27.7))(jsdom@27.4.0)(msw@2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2))
 
 packages:
 
@@ -9734,7 +9740,8 @@ snapshots:
 
   '@oxc-project/types@0.127.0': {}
 
-  '@oxc-project/types@0.139.0': {}
+  '@oxc-project/types@0.139.0':
+    optional: true
 
   '@oxc-project/types@0.162.0': {}
 
@@ -11983,6 +11990,7 @@ snapshots:
     optionalDependencies:
       msw: 2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2)
       vite: 8.1.6(@types/node@24.13.3)(esbuild@0.27.7)
+    optional: true
 
   '@vitest/pretty-format@3.2.4':
     dependencies:
@@ -16296,6 +16304,7 @@ snapshots:
       '@rolldown/binding-wasm32-wasi': 1.1.5
       '@rolldown/binding-win32-arm64-msvc': 1.1.5
       '@rolldown/binding-win32-x64-msvc': 1.1.5
+    optional: true
 
   rspack-resolver@1.1.2:
     optionalDependencies:
@@ -17455,6 +17464,7 @@ snapshots:
       '@types/node': 24.13.3
       esbuild: 0.27.7
       fsevents: 2.3.3
+    optional: true
 
   vitest-websocket-mock@0.7.0(vitest@5.1.2):
     dependencies:
@@ -17533,6 +17543,7 @@ snapshots:
       jsdom: 27.4.0
     transitivePeerDependencies:
       - msw
+    optional: true
 
   vitest@5.1.2(@types/node@24.13.3)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.2000(@types/node@24.13.3)(@typescript/typescript6@6.0.2)(esbuild@0.27.7))(jsdom@27.4.0)(msw@2.10.5(@types/node@24.13.3)(@typescript/typescript6@6.0.2)):
     dependencies:
