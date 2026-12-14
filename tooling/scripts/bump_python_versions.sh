@@ -5,18 +5,18 @@
 #   bump_python_versions.sh <exact-version>
 #       Rewrite the version in the root and Python package pyprojects
 #       (including the workspace sibling version pins) and refresh uv.lock.
-#       Used by the release workflow before the lerna version bump.
+#       Used by the release workflow before the pnpm version bump.
 #
 #   bump_python_versions.sh patch|minor|major
-#       Run the full local release-prep bump: lerna version for the JS
-#       packages, pnpm lockfile update, then the Python rewrite above.
+#       Run the full local release-prep bump: pnpm version for the JS
+#       packages, then the Python rewrite above.
 #       Used by the version-patch/minor/major mise tasks.
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 
 mode="${1:?Usage: bump_python_versions.sh <exact-version>|patch|minor|major}"
-OLD="$(node -p 'require("./lerna.json").version')"
+OLD="$(node -p 'require("./packages/dara-core/package.json").version')"
 
 rewrite_python_versions() {
     local NEW="$1"
@@ -40,9 +40,8 @@ rewrite_python_versions() {
 
 case "$mode" in
     patch|minor|major)
-        pnpm lerna version "$mode" --no-private --no-git-tag-version --force-publish --exact --yes
-        pnpm i --lockfile-only
-        NEW="$(node -p 'require("./lerna.json").version')"
+        pnpm --filter '@darajs/*' version "$mode" --no-git-tag-version
+        NEW="$(node -p 'require("./packages/dara-core/package.json").version')"
         rewrite_python_versions "$NEW"
         ;;
     *)

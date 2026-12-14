@@ -1,6 +1,6 @@
 ## Repo Basics
 
-- This is a Python 3.11 monorepo (supported range 3.11–3.14) managed by uv workspaces + mise. JavaScript packages are managed by pnpm + lerna.
+- This is a Python 3.11 monorepo (supported range 3.11–3.14) managed by uv workspaces + mise. JavaScript packages are managed by pnpm workspaces.
 - Python dependencies live in each package's `pyproject.toml` under the uv workspace rooted at the repo-level `pyproject.toml`. Do not edit `uv.lock` by hand - run `uv lock`.
 - After changing dependencies or checking out the repo, run `mise run uv-sync` which installs everything into the root `.venv` from `uv.lock`.
 
@@ -70,5 +70,5 @@ Example:
 
 - `mise` manages the toolchain (python, uv) and repository tasks; see `mise.toml` and `mise.lock`.
 - `uv` manages Python packages and the lockfile (`uv.lock`).
-- `pnpm` + `lerna` manage JavaScript packages (`pnpm-lock.yaml`, `lerna.json`).
+- `pnpm` manages JavaScript packages (`pnpm-lock.yaml`, `pnpm-workspace.yaml`).
 - Wheels for the publishable Python packages build with `mise run package` and release from the tag-driven release workflow.

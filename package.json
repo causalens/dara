@@ -6,8 +6,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "glob": "^11.1.0",
-    "lerna": "^9.0.0"
+    "glob": "^14.0.9"
   },
   "devDependencies": {
     "@darajs/oxlint-config": "workspace:*",
