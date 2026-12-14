@@ -57,13 +57,13 @@ config.router.add_page(
 ```
 
 The variable holds the viewer's choice. If the OS changes from light to dark while System is selected,
-the page switches to dark and `Text(mode)` still shows `system`. Use a plain variable without a separate
-persistence store. Its initial value supplies the default when there is no saved choice. Dara attaches the
-browser preference to this variable, so every component and action that uses it sees the saved choice.
+the page switches to dark and `Text(mode)` still shows `system`. Use a plain variable without a store.
+When Dara builds the app, it attaches the browser preference store to that variable. The initial value
+applies when the browser has no saved choice.
 
-Use `mode` for a selection that `ThemeSwitch` and app actions share. For example, `mode='dark'` starts
-in dark mode and lets viewers switch. Use `main_theme` for a single theme that the app controls.
-Passing `main_theme=Variable('dark')` keeps that variable under app control and ignores saved preferences.
+Use `mode` for all three switchable choices, including `mode=Variable('system')`.
+Use `main_theme` for a single theme that the app controls. For example, `main_theme=Variable('dark')`
+ignores saved preferences. You cannot combine `main_theme` or `base_theme` with `mode`, `light`, or `dark`.
 
 ## Writing Your Own Theme
 
@@ -113,9 +113,10 @@ purple = AdaptiveTheme.from_themes(purple_light, purple_dark)
 
 Dara components use the configured pair automatically. For [styles written in Python](./styling-components.md#passing-custom-css),
 use `purple.colors` and `purple.surface` from the same pair. `CurrentTheme` always uses Dara's built-in palettes.
-For a single theme, pass `Palette.from_theme` the same base you gave `set_theme`, for example
-`Palette.from_theme(theme, base_theme='dark')`. Without a base, missing colors come from `Light`, as they do in
-the browser. A theme's `themeType` does not change which colors fill the gaps.
+
+For a single partial theme, `themeType` controls the color scheme. Missing colors come from `Light` unless
+you specify a base. To inherit dark colors, use `base_theme='dark'` with `config.set_theme()` and
+`Palette.from_theme()`, or `base='dark'` on a nested `ThemeProvider`.
 
 ### Color fallbacks
 

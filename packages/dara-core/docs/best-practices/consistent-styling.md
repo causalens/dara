@@ -78,9 +78,12 @@ def WarningLabel(message: str) -> Text:
 ## Plotting Themes
 
 Dara's `Plotly` component adapts chart text, axes, grid lines, and table backgrounds to dark mode in the browser.
-Maps use translucent land and border colors that work in both modes, and lakes follow the page background.
 It replaces missing colors and known light template defaults. To keep a color fixed in both modes, set it
 directly on the figure's layout or trace.
+
+Dara's map template uses translucent land and borders in both modes. Lakes stay white in light mode and
+use the page background in dark mode. In dark mode, Dara also changes the default Mapbox tile style from
+`light` to `dark`. Set map colors or a tile style directly on the figure's layout to override these defaults.
 
 Python plotting libraries may require a concrete color such as a hex string. For a fixed trace color, use
 `CurrentTheme.light.primary` or `CurrentTheme.dark.primary`. If you already know the displayed scheme,

@@ -9,29 +9,22 @@ ThemeProviderDef = JsComponentDef(name='ThemeProvider', js_module='@darajs/core'
 
 class ThemeProvider(StyledComponentInstance):
     """
-    ThemeProvider can be used to provide a different theme to a subtree of components.
+    Apply a theme to a subtree. Set `base` to choose which theme supplies missing colors.
 
     ```python
-    from dara.core import ConfigurationBuilder
+    from dara.components import Stack, Text
     from dara.core.visual.components import ThemeProvider
-    from dara.core.visual.themes import Light
+    from dara.core.visual.themes import CurrentTheme, ThemeColors, ThemeDef
 
-    config = ConfigurationBuilder()
-
-    # Define a theme by cloning Light and modifying it
-    theme = Light.model_copy(deep=True)
-    theme.colors.text = 'red'
-
-    def ThemePage():
-        return Stack(
-            Text('This text is default color'),
-            ThemeProvider(
-                Text('This text is red'),
-                theme=theme
-            )
-        )
-
-    config.router.add_page(path='theme', content=ThemePage)
+    Stack(
+        Text('This text uses the app theme'),
+        ThemeProvider(
+            Text('This text uses the local theme', background=CurrentTheme.surface),
+            theme=ThemeDef(colors=ThemeColors(text='#FFB9DF')),
+            base='dark',
+        ),
+    )
+    ```
     """
 
     theme: ThemeDef | ClientVariable | Literal['light', 'dark']

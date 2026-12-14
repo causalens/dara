@@ -13,13 +13,13 @@ class ThemeSwitch(StyledComponentInstance):
     and a dark theme; with a single theme it renders nothing.
 
     ```python
+    from dara.components import Stack, Text
     from dara.core import ConfigurationBuilder, ThemeSwitch
 
     config = ConfigurationBuilder()
     config.set_theme(mode='system')
 
-    def Header():
-        return Stack(Text('My app'), ThemeSwitch(), direction='horizontal')
+    header = Stack(Text('My app'), ThemeSwitch(), direction='horizontal')
     ```
 
     `SideBarFrame` and `TopBarFrame` can show one for you with `theme_switch=True`.

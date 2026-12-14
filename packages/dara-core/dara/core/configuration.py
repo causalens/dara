@@ -563,25 +563,24 @@ class ConfigurationBuilder:
         Choose a single app-controlled theme or let the viewer switch themes.
 
         ```python
-        from dara.core import Variable
+        from dara.core import ConfigurationBuilder, Variable
+        from dara.core.visual.themes import ThemeColors, ThemeDef
 
-        config.set_theme('dark')  # Fixed dark theme
-        config.set_theme(mode='system')  # Follow the OS until the viewer chooses
-
-        # Share the selection with app actions and supply custom themes
+        config = ConfigurationBuilder()
         choice = Variable('light')
-        config.set_theme(mode=choice, light=MyLight, dark=MyDark)
+        custom_dark = ThemeDef(colors=ThemeColors(primaryText='#A5CCFF'))
+        config.set_theme(mode=choice, dark=custom_dark)
         ```
 
-        Use `main_theme` and `base_theme` for a single theme. For switching, use
-        `mode`, `light` and `dark`. The browser remembers the viewer's choice across logins.
+        Use `config.set_theme('dark')` for a fixed dark theme. To follow the OS until the
+        viewer chooses, use `config.set_theme(mode='system')`. The browser remembers
+        the viewer's choice across logins.
 
         :param main_theme: 'light', 'dark', a ThemeDef, or a client variable containing one of these.
         :param base_theme: Fills missing colours in a single custom theme.
         :param mode: 'light', 'dark', 'system', or a plain Variable with one of those initial
             values and no store. A literal creates a Variable for the built-in ThemeSwitch.
-            A Variable you pass becomes the saved preference itself: Dara attaches its browser
-            store to it, so components and actions using it see the viewer's choice.
+            If you pass a Variable, Dara attaches its browser store to it when building the app.
             When configuring a pair without a mode, the initial choice is 'light'.
         :param light: Theme for light mode. Missing colours come from Light.
         :param dark: Theme for dark mode. Missing colours come from Dark.
