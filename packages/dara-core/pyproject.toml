@@ -79,7 +79,6 @@ dara-core = "dara.core._assets:asset_manifest"
 docusaurus_internal = "docusaurus_internal:DocusaurusRenderer"
 
 [tool.uv.sources]
-fastapi-vite-dara = { git = "https://github.com/causalens/fastapi-vite.git", tag = "v0.4.1" }
 create-dara-app = { workspace = true }
 dara-components = { workspace = true }
 

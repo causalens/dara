@@ -738,7 +738,7 @@ requires-dist = [
     { name = "dara-components", marker = "extra == 'all'", editable = "packages/dara-components" },
     { name = "exceptiongroup", specifier = ">=1.1.3,<2.0.0" },
     { name = "fastapi", specifier = ">=0.136.3,<0.137.0" },
-    { name = "fastapi-vite-dara", git = "https://github.com/causalens/fastapi-vite.git?tag=v0.4.1" },
+    { name = "fastapi-vite-dara", specifier = "==0.4.1" },
     { name = "h11", specifier = ">=0.16.0" },
     { name = "httpx", specifier = ">=0.23.0" },
     { name = "jinja2", specifier = ">=2.1.1,<3.2.0" },
@@ -890,11 +890,15 @@ wheels = [
 [[package]]
 name = "fastapi-vite-dara"
 version = "0.4.1"
-source = { git = "https://github.com/causalens/fastapi-vite.git?tag=v0.4.1#b51aff9c260ed50a1b3f61615f30e3987927b20f" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fastapi" },
     { name = "jinja2" },
     { name = "pydantic" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/cc/e2/47d7d280c0e1be55c74f31438af43b13cfd23ec8e9bc094f184ed8d7e8be/fastapi_vite_dara-0.4.1.tar.gz", hash = "sha256:3e83001547c668995a1ad657675f14ffb66a37026562d27a0a8fa6370c8317d4", size = 6264, upload-time = "2026-12-14T16:09:29.355Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c6/0d/444c2300b7f950b3f01d3f1d03d296576ecb5594f241146dbaeedb94706b/fastapi_vite_dara-0.4.1-py3-none-any.whl", hash = "sha256:07ba6ea026a5f4a0159271dbecfdf30928a49390fb1d73e9bf00c588d9c46918", size = 7602, upload-time = "2026-12-14T16:09:28.336Z" },
 ]
 
 [[package]]
