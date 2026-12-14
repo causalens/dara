@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from dara.core.js_tooling.dev_server import (
     DEV_SERVER_INFO_PATH,
     DevServerInfo,
+    DevServerInfoResponse,
     DevServerSettings,
     check_dev_server,
 )
@@ -62,7 +63,7 @@ async def test_check_dev_server_accepts_matching_server(tmp_path):
         return_value=Response(200, json={'info': expected.encode()})
     )
 
-    assert await check_dev_server(expected) is None
+    assert await check_dev_server(expected) == DevServerInfoResponse(info=expected.encode(), single_origin=False)
 
 
 @pytest.mark.anyio
@@ -72,7 +73,7 @@ async def test_check_dev_server_reports_wrong_project(tmp_path):
     expected = DevServerInfo.from_static_files_dir('dist', cwd=tmp_path / 'expected')
     actual = DevServerInfo.from_static_files_dir('dist', cwd=tmp_path / 'actual')
     respx.get(f'{expected.origin}{DEV_SERVER_INFO_PATH}').mock(
-        return_value=Response(200, json={'info': actual.encode()})
+        return_value=Response(200, json={'info': actual.encode(), 'single_origin': True})
     )
 
     mismatch = await check_dev_server(expected)
@@ -180,8 +181,10 @@ async def test_handshake_bypasses_public_proxy(tmp_path):
     settings = DevServerSettings(public_origin='https://vite.feature.example.test', port=3100)
     expected = DevServerInfo.from_static_files_dir('dist', cwd=tmp_path, settings=settings)
     route = respx.get(f'http://localhost:3100{DEV_SERVER_INFO_PATH}').mock(
-        return_value=Response(200, json={'info': expected.encode()})
+        return_value=Response(200, json={'info': expected.encode(), 'single_origin': True})
     )
 
-    assert await check_dev_server(expected, origin=settings.local_origin) is None
+    assert await check_dev_server(expected, origin=settings.local_origin) == DevServerInfoResponse(
+        info=expected.encode(), single_origin=True
+    )
     assert route.called

@@ -108,6 +108,7 @@ class DevServerInfoResponse(BaseModel):
     """Response returned by Dara's Vite development server endpoint."""
 
     info: str
+    single_origin: bool = False
 
 
 class UnidentifiedDevServerMismatch(BaseModel):
@@ -152,8 +153,10 @@ Then run it from:
 DevServerMismatch = UnidentifiedDevServerMismatch | WrongDevServerMismatch
 
 
-async def check_dev_server(expected: DevServerInfo, *, origin: str | None = None) -> DevServerMismatch | None:
-    """Check the configured Vite server and return a mismatch when it is not suitable for this application."""
+async def check_dev_server(
+    expected: DevServerInfo, *, origin: str | None = None
+) -> DevServerInfoResponse | DevServerMismatch:
+    """Read the running Vite server’s mode only after matching its project to this application."""
     try:
         async with httpx.AsyncClient(timeout=1) as client:
             response = await client.get(f'{origin or expected.origin}{DEV_SERVER_INFO_PATH}')
@@ -166,4 +169,4 @@ async def check_dev_server(expected: DevServerInfo, *, origin: str | None = None
     if actual.static_files_dir != expected.static_files_dir:
         return WrongDevServerMismatch(expected=expected, actual=actual)
 
-    return None
+    return payload

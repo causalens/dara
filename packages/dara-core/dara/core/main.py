@@ -74,7 +74,7 @@ from dara.core.internal.settings import get_settings
 from dara.core.internal.tasks import TaskManager
 from dara.core.internal.utils import enforce_sso, import_config
 from dara.core.internal.websocket import WebsocketManager
-from dara.core.js_tooling.dev_server import DevServerInfo, DevServerSettings, check_dev_server
+from dara.core.js_tooling.dev_server import DevServerInfo, DevServerInfoResponse, DevServerSettings, check_dev_server
 from dara.core.js_tooling.js_utils import (
     BuildCache,
     BuildMode,
@@ -584,18 +584,23 @@ def _start_application(config: Configuration):
         @app.get('/{full_path:path}', include_in_schema=False, response_class=_TemplateResponse)
         async def serve_app(full_path: str, request: Request):
             if expected_dev_server is not None:
-                mismatch = await check_dev_server(
+                server = await check_dev_server(
                     expected_dev_server,
                     origin=dev_server_settings.local_origin if dev_server_settings is not None else None,
                 )
-                if mismatch is not None:
+                if not isinstance(server, DevServerInfoResponse):
                     return jinja_templates.TemplateResponse(
                         request,
                         'dev_server_mismatch.html',
                         context={
-                            'mismatch': mismatch,
+                            'mismatch': server,
                             'origin': expected_dev_server.origin,
                         },
+                    )
+
+                if server.single_origin:
+                    return jinja_templates.TemplateResponse(
+                        request, template_name, context={**context, 'single_origin': True, 'static_url': '/static/'}
                     )
 
             return jinja_templates.TemplateResponse(request, template_name, context=context)

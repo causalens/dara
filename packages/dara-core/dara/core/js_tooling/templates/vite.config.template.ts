@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
 
-function daraDevServerPlugin(): Plugin {
+function daraDevServerPlugin(singleOrigin: boolean): Plugin {
     return {
         name: 'dara-dev-server',
         apply: 'serve',
@@ -16,7 +16,7 @@ function daraDevServerPlugin(): Plugin {
                 }
 
                 response.setHeader('Content-Type', 'application/json');
-                response.end(JSON.stringify({ info }));
+                response.end(JSON.stringify({ info, single_origin: singleOrigin }));
             });
         },
     };
@@ -29,14 +29,15 @@ export default defineConfig(({ command }) => {
     const publicUrl = new URL(
         process.env.VITE_SERVER_ORIGIN ?? `${devServerProtocol}://${devServerHost}:${devServerPort}`
     );
-    const devServerOrigin = publicUrl.origin;
+    const singleOrigin = command === 'serve' && process.env.DARA_DEV_SINGLE_ORIGIN === 'true';
+    const devServerOrigin = singleOrigin ? undefined : publicUrl.origin;
     const allowedOrigins = JSON.parse(process.env.VITE_SERVER_ALLOWED_ORIGINS ?? '[]') as string[];
 
     return {
         // Dev assets must stay under /static/ even though production asset URLs are resolved at runtime.
-        base: command === 'serve' ? `${devServerOrigin}/static/` : '',
+        base: command === 'serve' ? `${devServerOrigin ?? ''}/static/` : '',
         plugins: [
-            daraDevServerPlugin(),
+            daraDevServerPlugin(singleOrigin),
             react({
                 jsxRuntime: 'classic',
             }),
@@ -64,6 +65,16 @@ export default defineConfig(({ command }) => {
             port: devServerPort,
             host: process.env.VITE_SERVER_BIND_HOST ?? 'localhost',
             strictPort: true,
+            // Keep Vite modules, its HMR socket and the project handshake local.
+            // Preserve the incoming Host so backend redirects use the public origin.
+            proxy: singleOrigin
+                ? {
+                      '^/(?!static/|__dara__/dev-server-info(?:[/?]|$))': {
+                          target: process.env.DARA_DEV_BACKEND_URL,
+                          ws: true,
+                      },
+                  }
+                : undefined,
             allowedHosts: process.env.VITE_SERVER_ORIGIN ? [publicUrl.hostname] : [],
             cors: allowedOrigins.length > 0 ? { origin: allowedOrigins } : undefined,
             ws: process.env.VITE_SERVER_ORIGIN

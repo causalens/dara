@@ -39,7 +39,45 @@ describe('Dara Vite development server', () => {
         expect(config.server?.ws).toBeUndefined();
     });
 
-    it('does not use the development server origin for production builds', () => {
+    it('keeps the two-origin default when only a backend URL is configured', () => {
+        vi.stubEnv('DARA_DEV_BACKEND_URL', 'http://localhost:8200');
+        expect(getConfig().server?.proxy).toBeUndefined();
+        expect(getConfig().base).toBe('http://localhost:3000/static/');
+    });
+
+    it('proxies application requests and sockets without claiming Vite routes', () => {
+        vi.stubEnv('DARA_DEV_SINGLE_ORIGIN', 'true');
+        vi.stubEnv('DARA_DEV_BACKEND_URL', 'http://localhost:8200');
+        vi.stubEnv('VITE_SERVER_ORIGIN', 'https://app.example.test');
+
+        const config = getConfig();
+        expect(config.base).toBe('/static/');
+        expect(config.server?.origin).toBeUndefined();
+        expect(config.server?.allowedHosts).toEqual(['app.example.test']);
+        expect(config.server?.ws).toEqual({ host: 'app.example.test', protocol: 'wss', clientPort: 443 });
+        const rules = Object.entries(config.server?.proxy ?? {});
+        expect(rules).toHaveLength(1);
+        const [pattern, options] = rules[0]!;
+        expect(options).toEqual({ target: 'http://localhost:8200', ws: true });
+        const route = new RegExp(pattern);
+        for (const path of ['/', '/reports/view?id=1', '/api/auth/session', '/api/core/ws', '/static-page']) {
+            expect(path).toMatch(route);
+        }
+        for (const path of [
+            '/static/@vite/client',
+            '/static/@react-refresh',
+            '/static/_entry.tsx',
+            '/static/?token=abc',
+            '/__dara__/dev-server-info',
+        ]) {
+            expect(path).not.toMatch(route);
+        }
+    });
+
+    it('does not use the development server origin or proxy for production builds', () => {
+        vi.stubEnv('DARA_DEV_SINGLE_ORIGIN', 'true');
+        vi.stubEnv('DARA_DEV_BACKEND_URL', 'http://localhost:8200');
+        expect(getConfig('build').server?.proxy).toBeUndefined();
         expect(getConfig('build').base).toBe('');
     });
 
@@ -77,7 +115,8 @@ describe('Dara Vite development server', () => {
         });
     });
 
-    it('serves the Dara project identity', async () => {
+    it.each([false, true])('reports the project identity and single-origin mode (%s)', async (singleOrigin) => {
+        vi.stubEnv('DARA_DEV_SINGLE_ORIGIN', String(singleOrigin));
         vi.stubEnv('VITE_DARA_DEV_SERVER_INFO', 'encoded-project-info');
 
         const config = getConfig();
@@ -105,6 +144,8 @@ describe('Dara Vite development server', () => {
         handler({}, response);
 
         expect(response.setHeader).toHaveBeenCalledWith('Content-Type', 'application/json');
-        expect(response.end).toHaveBeenCalledWith(JSON.stringify({ info: 'encoded-project-info' }));
+        expect(response.end).toHaveBeenCalledWith(
+            JSON.stringify({ info: 'encoded-project-info', single_origin: singleOrigin })
+        );
     });
 });

@@ -2,6 +2,10 @@
 title: Changelog
 ---
 
+## NEXT
+
+- Added `dara dev --single-origin` to serve the app and hot-reloaded JavaScript through one development URL.
+
 ## 1.30.1
 
 - Fixed file downloads being blocked as pop-ups after slow actions and failing when the app is served under a base path.

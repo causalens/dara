@@ -4,7 +4,7 @@
         <meta charset="utf-8" />
         <title>decisionApp</title>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link id="favicon" rel="icon" type="image/x-icon" href="{{ static_url }}/favicon.ico" />
+        <link id="favicon" rel="icon" type="image/x-icon" href="{{ static_url }}favicon.ico" />
 
         <!-- inline style block to show a spinner before js & css loads -->
         <style>
@@ -113,7 +113,19 @@
 
         {{ common_tags | safe }}
 
+        {% if single_origin %}
+        {# fastapi-vite always adds a server origin to HMR URLs. Resolve these on the page origin instead. #}
+        <script type="module">
+            import { injectIntoGlobalHook } from "{{ static_url }}@react-refresh";
+            injectIntoGlobalHook(window);
+            window.$RefreshReg$ = () => {};
+            window.$RefreshSig$ = () => (type) => type;
+        </script>
+        <script type="module" src="{{ static_url }}@vite/client"></script>
+        <script type="module" src="{{ static_url }}{{ entry }}"></script>
+        {% else %}
         {{ vite_hmr_client() }} {{ vite_asset(entry) }}
+        {% endif %}
     </head>
 
     <body>
