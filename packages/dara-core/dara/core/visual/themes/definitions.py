@@ -15,9 +15,9 @@ See the License for the specific language governing permissions and
 limitations under the License.
 """
 
-from typing import Literal, Self
+from typing import Literal, get_args
 
-from pydantic import Field, model_validator
+from pydantic import field_validator
 
 from dara.core.base_definitions import DaraBaseModel as BaseModel
 from dara.core.interactivity.client_variable import ClientVariable
@@ -144,7 +144,7 @@ class ThemeModes(BaseModel):
     """
     A light and a dark theme that the person viewing the app can switch between.
 
-    Set it with `ConfigurationBuilder.set_theme(light=..., dark=..., default_mode=...)`.
+    Set it with `ConfigurationBuilder.set_theme(mode=..., light=..., dark=...)`.
     The app's root resolves the mode (following the OS for `'system'`), remembers
     the person's choice in their browser, and sets `color-scheme` and `data-theme`
     on `<html>` so CSS colours from `CurrentTheme` follow along.
@@ -154,18 +154,19 @@ class ThemeModes(BaseModel):
     """Theme used in light mode; colours it leaves out come from `Light`."""
     dark: ThemeDef
     """Theme used in dark mode; colours it leaves out come from `Dark`."""
-    default_mode: ThemeMode
-    """Mode used until the person picks one."""
-    main: Variable = Field(default_factory=lambda data: Variable(data['default_mode']))
-    """The selected mode. Actions and the built-in switch write to the same variable."""
+    main: Variable
+    """The mode variable shared by app actions and the built-in switch."""
 
-    @model_validator(mode='after')
-    def bind_mode(self) -> Self:
-        if self.main.nested or not isinstance(self.main.default, str) or self.main.default != self.default_mode:
-            raise ValueError('A theme mode needs a plain Variable whose initial value matches default_mode')
-        if self.main.store is None:
-            # Keep the UID shared with app actions without mutating the caller's Variable.
-            self.main = self.main.model_copy(update={'store': _ThemeModeStore()})
-        elif not isinstance(self.main.store, _ThemeModeStore):
+    @field_validator('main')
+    @classmethod
+    def bind_mode(cls, variable: Variable) -> Variable:
+        if variable.nested:
+            raise ValueError('mode requires a top-level Variable.')
+        if not isinstance(variable.default, str) or variable.default not in get_args(ThemeMode):
+            raise ValueError("mode must be 'light', 'dark', 'system' or a Variable initialised to one of these.")
+        if isinstance(variable.store, _ThemeModeStore):
+            return variable
+        if variable.store is not None:
             raise ValueError('Theme mode already persists across sessions. Pass a Variable without a store.')
-        return self
+        # Keep the UID shared with app actions without mutating the caller's Variable.
+        return variable.model_copy(update={'store': _ThemeModeStore()})

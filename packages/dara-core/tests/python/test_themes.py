@@ -94,50 +94,53 @@ def test_set_theme_defaults_to_a_single_light_theme():
     assert config.theme == BaseTheme(main='light')
 
 
-def test_set_theme_modes():
+@pytest.mark.parametrize('initial', ['light', 'dark', 'system'])
+@pytest.mark.parametrize('share_variable', [False, True])
+def test_set_theme_mode(initial, share_variable):
     config = ConfigurationBuilder()
-    config.set_theme(default_mode='system')
+    choice = Variable(initial) if share_variable else initial
+    config.set_theme(mode=choice)
     assert isinstance(config.theme, ThemeModes)
-    assert config.theme.main.default == config.theme.default_mode == 'system'
+    assert config.theme.main.default == initial
     assert config.theme.light == Light
     assert config.theme.dark == Dark
-    uid = config.theme.main.uid
-
-    custom = ThemeDef(colors=ThemeColors(primary='#000000'))
-    config.set_theme(dark=custom)
-    assert config.theme.main.uid == uid
-    assert config.theme.main.default == 'system'
-    assert config.theme.dark == custom
-    config.set_theme(default_mode='dark')
-    assert config.theme.main.uid == uid
-    assert config.theme.main.default == 'dark'
-
-    config = ConfigurationBuilder()
-    config.set_theme(light=custom)
-    assert isinstance(config.theme, ThemeModes)
-    assert config.theme.main.default == 'light'
-    assert config.theme.dark == Dark
-    assert config.theme.light == custom
-
-
-@pytest.mark.parametrize('initial', ['light', 'dark', 'system'])
-def test_set_theme_variable(initial):
-    config = ConfigurationBuilder()
-    mode = Variable(initial)
-    config.set_theme(main_theme=mode, light=Light, dark=Dark)
-    assert isinstance(config.theme, ThemeModes)
-    assert config.theme.default_mode == initial
-    assert mode.store is None
     data = config.theme.model_dump()
-    assert data['main'] == {**mode.model_dump(), 'store': {'__typename': '_ThemeModeStore'}}
-    assert data['main']['uid'] == mode.uid
+    assert set(data) == {'main', 'light', 'dark'}
+    assert data['main']['store'] == {'__typename': '_ThemeModeStore'}
+    if share_variable:
+        assert choice.store is None
+        assert data['main']['uid'] == choice.uid
     assert f'"defaultMode": "{initial}"' in theme_bootstrap_script(config.theme)
 
 
-def test_system_variable_opts_in_but_legacy_variables_remain_app_controlled():
+def test_custom_pair_preserves_mode_across_theme_updates():
     config = ConfigurationBuilder()
-    config.set_theme(main_theme=Variable('system'))
+    custom = ThemeDef(colors=ThemeColors(primary='#000000'))
+    config.set_theme(light=custom)
     assert isinstance(config.theme, ThemeModes)
+    assert config.theme.main.default == 'light'
+    assert config.theme.light == custom
+    assert config.theme.dark == Dark
+
+    choice = Variable('system')
+    config.set_theme(mode=choice, dark=custom)
+    assert config.theme.main.uid == choice.uid
+    assert config.theme.light == custom
+    assert config.theme.dark == custom
+    config.set_theme(light=Light)
+    assert config.theme.main.uid == choice.uid
+    assert config.theme.main.default == 'system'
+    assert config.theme.light == Light
+    assert config.theme.dark == custom
+
+    config.set_theme(mode='dark')
+    assert config.theme.main.default == 'dark'
+    assert choice.default == 'system'
+    assert config.theme.dark == custom
+
+
+def test_main_theme_keeps_app_controlled_variables_independent_of_viewer_preferences():
+    config = ConfigurationBuilder()
     for initial in ('light', 'dark', Light):
         variable = Variable(initial)
         config.set_theme(main_theme=variable)
@@ -145,26 +148,42 @@ def test_system_variable_opts_in_but_legacy_variables_remain_app_controlled():
         assert config.theme.main is variable
         assert theme_bootstrap_script(config.theme) == ''
 
+    config.set_theme(ThemeDef(), base_theme='dark')
+    assert config.theme == BaseTheme(main=ThemeDef(), base='dark')
 
-def test_mode_requires_one_writable_preference():
+
+def test_mode_requires_a_plain_variable_with_valid_initial_value():
     config = ConfigurationBuilder()
-    with pytest.raises(ValueError, match='default_mode'):
-        config.set_theme(main_theme=Variable('light'), default_mode='dark')
     with pytest.raises(ValueError, match='without a store'):
-        config.set_theme(main_theme=Variable('light', store=BrowserStore()), dark=Dark)
-    with pytest.raises(ValueError, match='default_mode'):
-        config.set_theme(main_theme=Variable('sepia'), light=Light)
+        config.set_theme(mode=Variable('light', store=BrowserStore()))
+    with pytest.raises(ValueError, match='top-level'):
+        config.set_theme(mode=Variable({'mode': 'dark'}).get('mode'))
+    for invalid in ('sepia', Variable('sepia'), Variable(None), Variable(Light)):
+        with pytest.raises(ValueError, match='mode must be'):
+            config.set_theme(mode=invalid)
 
 
 def test_set_theme_rejects_mixed_styles():
     config = ConfigurationBuilder()
-    with pytest.raises(ValueError):
-        config.set_theme('dark', default_mode='system')
+    with pytest.raises(ValueError, match='main_theme'):
+        config.set_theme('dark', mode='system')
+    with pytest.raises(ValueError, match='main_theme'):
+        config.set_theme(main_theme=Variable('light'), light=Light, dark=Dark)
+    with pytest.raises(ValueError, match='base_theme'):
+        config.set_theme(mode='light', base_theme='dark')
+    with pytest.raises(ValueError, match="mode='system'"):
+        config.set_theme('system')
 
 
 def test_set_theme_single_theme_after_modes():
     config = ConfigurationBuilder()
-    config.set_theme(default_mode='dark')
+    config.set_theme(mode='dark')
+    modes = config.theme
+    config.set_theme()
+    assert config.theme is modes
+    with pytest.raises(ValueError, match='base_theme'):
+        config.set_theme(base_theme='dark')
+    assert config.theme is modes
     config.set_theme('dark')
     assert config.theme == BaseTheme(main='dark')
 
@@ -172,7 +191,7 @@ def test_set_theme_single_theme_after_modes():
 def test_bootstrap_script_only_for_modes():
     assert theme_bootstrap_script(BaseTheme(main='dark')) == ''
 
-    script = theme_bootstrap_script(ThemeModes(light=Light, dark=Dark, default_mode='system'))
+    script = theme_bootstrap_script(ThemeModes(light=Light, dark=Dark, main=Variable('system')))
     payload = json.loads(script[script.rindex('})(') + 3 : -2])
     assert payload == {
         'key': THEME_MODE_STORAGE_KEY,
@@ -183,5 +202,5 @@ def test_bootstrap_script_only_for_modes():
 
 def test_bootstrap_script_cannot_close_its_element():
     hostile = ThemeDef(colors=ThemeColors(background='</script><script>alert(1)</script>'))
-    script = theme_bootstrap_script(ThemeModes(light=hostile, dark=Dark, default_mode='light'))
+    script = theme_bootstrap_script(ThemeModes(light=hostile, dark=Dark, main=Variable('light')))
     assert '</script>' not in script

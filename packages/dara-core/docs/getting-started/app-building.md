@@ -159,7 +159,7 @@ To follow the viewer's operating system and let them choose Light, System, or Da
 from dara.core import ConfigurationBuilder, ThemeSwitch
 
 config = ConfigurationBuilder()
-config.set_theme(default_mode='system')
+config.set_theme(mode='system')
 config.router.add_page(path='settings', content=ThemeSwitch())
 ```
 

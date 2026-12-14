@@ -49,7 +49,7 @@ def theme_bootstrap_script(theme: BaseTheme | ThemeModes | str) -> str:
     adaptive = AdaptiveTheme.from_themes(theme.light, theme.dark)
     data = {
         'key': THEME_MODE_STORAGE_KEY,
-        'defaultMode': theme.default_mode,
+        'defaultMode': theme.main.default,
         'background': {'light': adaptive.light.background, 'dark': adaptive.dark.background},
     }
     # Escape HTML delimiters so a colour string can never close the <script> element

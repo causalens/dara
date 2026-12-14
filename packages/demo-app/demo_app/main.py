@@ -15,7 +15,7 @@ from demo_app.pages.theme_page import theme_page
 # Create the configuration builder
 config = ConfigurationBuilder()
 # Light and dark themes the viewer can switch between, following their OS until they pick one
-config.set_theme(default_mode='system')
+config.set_theme(mode='system')
 
 if os.getenv('DARA_DEMO_AUTH') == 'oidc':
     from dara.core.auth.oidc import OIDCAuthConfig

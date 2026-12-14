@@ -35,16 +35,15 @@ export type ColorScheme = 'light' | 'dark';
  * theme respectively. Partial themes arrive from Python with `null` for the colours they leave out.
  */
 export interface ModesConfigTheme {
-    main: SingleVariable<ThemeMode, ThemeModeStore>;
+    main: SingleVariable<ThemeMode, ThemeModeStore> & { default: ThemeMode; store: ThemeModeStore };
     dark: Partial<DefaultTheme>;
-    default_mode: ThemeMode;
     light: Partial<DefaultTheme>;
 }
 
 export type ConfigTheme = SingleConfigTheme | ModesConfigTheme;
 
 export function isModesConfigTheme(configTheme: ConfigTheme): configTheme is ModesConfigTheme {
-    return 'default_mode' in configTheme;
+    return 'light' in configTheme;
 }
 
 /**

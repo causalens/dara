@@ -29,10 +29,10 @@ import InsecureOriginBanner from './insecure-origin-banner';
 export function StyleRoot({ configTheme, children }: { configTheme: ConfigTheme; children: ReactNode }): JSX.Element {
     const [main, setMain] = useVariable<ThemeMode | DefaultTheme>(configTheme.main);
     const switchable = isModesConfigTheme(configTheme);
-    const mode = parseMode(main) ?? (switchable ? configTheme.default_mode : 'light');
+    const mode = switchable ? (parseMode(main) ?? configTheme.main.default) : 'light';
     const scheme = useColorScheme(mode);
     const theme = useMemo(() => {
-        const source = switchable ? configTheme[scheme] : main === 'system' ? scheme : main;
+        const source = switchable ? configTheme[scheme] : main === 'system' ? 'light' : main;
         const resolved = resolveTheme(source, switchable ? scheme : configTheme.base);
         return switchable ? { ...resolved, themeType: scheme } : resolved;
     }, [configTheme, main, scheme, switchable]);

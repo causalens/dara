@@ -37,7 +37,7 @@ The same process applies to plugins, however plugins are just plain functions so
 <details>
 <summary><h3 style={{margin: '0px 0px 0px 0px'}}>How do I customize the appearance of my app?</h3></summary>
 
-- To [choose a theme](./getting-started/app-building.md#themes), use `config.set_theme('dark')` for a fixed dark theme or `config.set_theme(default_mode='system')` with `ThemeSwitch()` to let viewers choose.
+- To [choose a theme](./getting-started/app-building.md#themes), use `config.set_theme('dark')` for a fixed dark theme or `config.set_theme(mode='system')` with `ThemeSwitch()` to let viewers choose.
 - To change the app's colors, fonts, or shadows, [define a custom theme](./advanced/custom-themes.md#writing-your-own-theme).
 - To style individual components, [choose colors that work in both modes](./best-practices/consistent-styling.md) and [apply them with properties or CSS](./advanced/styling-components.md).
 

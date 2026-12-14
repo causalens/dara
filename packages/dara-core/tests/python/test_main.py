@@ -779,7 +779,7 @@ async def test_theme_bootstrap_script(monkeypatch: pytest.MonkeyPatch, with_mode
     builder.add_component(component=LocalJsComponent, local=True)
     builder.add_page(name='Js Test', content=LocalJsComponent(), icon='Hdd')
     if with_modes:
-        builder.set_theme(default_mode='system')
+        builder.set_theme(mode='system')
     config = create_app(builder)
 
     with monkeypatch.context() as m:
@@ -794,7 +794,7 @@ async def test_theme_bootstrap_script(monkeypatch: pytest.MonkeyPatch, with_mode
     assert parser.dara_data is not None
 
     if with_modes:
-        assert parser.dara_data['theme']['default_mode'] == 'system'
+        assert set(parser.dara_data['theme']) == {'main', 'light', 'dark'}
         assert parser.dara_data['theme']['main']['__typename'] == 'Variable'
         assert parser.dara_data['theme']['main']['default'] == 'system'
         assert parser.dara_data['theme']['main']['store']['__typename'] == '_ThemeModeStore'

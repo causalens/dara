@@ -19,7 +19,7 @@ const FREEZE_MS = 220;
  * The theme mode as seen by components.
  *
  * An app with a single theme is not switchable: it only reports the scheme of that theme. An app configured with
- * `set_theme(light=..., dark=..., default_mode=...)` is switchable and exposes the viewer's mode and a setter.
+ * `set_theme(light=..., dark=..., mode=...)` is switchable and exposes the viewer's mode and a setter.
  */
 export type ThemeModeState =
     | { switchable: false; scheme: ColorScheme }

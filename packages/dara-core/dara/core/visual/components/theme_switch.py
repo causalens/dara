@@ -16,7 +16,7 @@ class ThemeSwitch(StyledComponentInstance):
     from dara.core import ConfigurationBuilder, ThemeSwitch
 
     config = ConfigurationBuilder()
-    config.set_theme(default_mode='system')
+    config.set_theme(mode='system')
 
     def Header():
         return Stack(Text('My app'), ThemeSwitch(), direction='horizontal')

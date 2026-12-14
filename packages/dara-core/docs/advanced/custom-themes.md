@@ -8,13 +8,13 @@ component, see [Consistent Styling](../best-practices/consistent-styling.md#choo
 ## Light and Dark Mode
 
 Dara starts in light mode by default. Use `config.set_theme('dark')` for a fixed dark theme.
-To let viewers choose Light, System, or Dark, set a default mode and add a `ThemeSwitch`.
+To let viewers choose Light, System, or Dark, pass `mode` and add a `ThemeSwitch`.
 
 ```python
 from dara.core import ConfigurationBuilder, ThemeSwitch
 
 config = ConfigurationBuilder()
-config.set_theme(default_mode='system')
+config.set_theme(mode='system')
 config.router.add_page(path='settings', content=ThemeSwitch())
 ```
 
@@ -34,7 +34,7 @@ horizontally when space is tight. If viewers routinely need to scroll to find a 
 
 ### Sharing the mode with app actions
 
-The switch reads and writes a Dara `Variable`. With `default_mode='system'`, Dara creates that variable for you.
+The switch reads and writes a Dara `Variable`. With `mode='system'`, Dara creates that variable for you.
 Pass your own variable to let other components or actions read and change the selection.
 
 ```python
@@ -42,8 +42,8 @@ from dara.components import Button, Stack, Text
 from dara.core import ConfigurationBuilder, ThemeSwitch, Variable
 
 config = ConfigurationBuilder()
-mode = Variable('system')
-config.set_theme(main_theme=mode)
+mode = Variable('light')
+config.set_theme(mode=mode)
 
 config.router.add_page(
     path='settings',
@@ -59,9 +59,9 @@ The variable holds the viewer's choice. If the OS changes from light to dark whi
 the page switches to dark and `Text(mode)` still shows `system`. Use a plain variable without a separate
 persistence store. Its initial value supplies the default when there is no saved choice.
 
-A variable starting at `'system'` enables switching on its own. For an initial `'light'` or `'dark'`, also pass
-a theme pair or a matching `default_mode`. Existing calls that pass only a light, dark or custom theme
-variable keep their app-controlled behavior.
+Use `mode` for a selection that `ThemeSwitch` and app actions share. For example, `mode='dark'` starts
+in dark mode and lets viewers switch. Use `main_theme` for a single theme that the app controls.
+Passing `main_theme=Variable('dark')` keeps that variable under app control and ignores saved preferences.
 
 ## Writing Your Own Theme
 
@@ -89,8 +89,8 @@ config.set_theme(main_theme=purple_light, base_theme='light')
 ```
 
 To let viewers switch themes, pair `purple_light` with a dark theme. You can also supply just one side.
-Dara fills in missing values from the corresponding built-in theme. The initial mode defaults to light
-unless you supply a mode variable or `default_mode`.
+Dara fills in missing values from the corresponding built-in theme. If you omit `mode` when configuring a pair,
+the initial mode is light.
 
 ```python
 from dara.core.visual.themes import AdaptiveTheme
@@ -105,7 +105,7 @@ purple_dark = ThemeDef(
     ),
     themeType='dark',
 )
-config.set_theme(light=purple_light, dark=purple_dark, default_mode='system')
+config.set_theme(mode='system', light=purple_light, dark=purple_dark)
 purple = AdaptiveTheme.from_themes(purple_light, purple_dark)
 ```
 

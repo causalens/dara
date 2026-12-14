@@ -115,10 +115,9 @@ function ModeConsumer({ variable }: { variable: SingleVariable<ThemeMode> }): JS
 }
 
 function renderModes(uid: string, initial: ThemeMode): void {
-    const variable: SingleVariable<ThemeMode> = { __typename: 'Variable', uid, default: initial, nested: [] };
+    const variable = { __typename: 'Variable', uid, default: initial, nested: [] } satisfies SingleVariable<ThemeMode>;
     const config: ModesConfigTheme = {
         main: { ...variable, store: { __typename: '_ThemeModeStore' } },
-        default_mode: initial,
         light: theme,
         dark: darkTheme,
     };
@@ -154,6 +153,18 @@ describe('theme variable', () => {
         fireEvent.click(screen.getByRole('radio', { name: 'System' }));
         expect(screen.getByText('system/light')).toBeVisible();
         expect(window.localStorage.getItem(THEME_MODE_STORAGE_KEY)).toBe('system');
+    });
+
+    it('lets a mode variable starting at light switch to System and recover its initial value', () => {
+        mockSystemScheme(true);
+        renderModes('mode-initial-light', 'light');
+        expect(screen.getByText('light/light')).toBeVisible();
+        fireEvent.click(screen.getByRole('radio', { name: 'System' }));
+        expect(screen.getByText('system/dark')).toBeVisible();
+        act(() => {
+            window.dispatchEvent(new StorageEvent('storage', { key: THEME_MODE_STORAGE_KEY, newValue: null }));
+        });
+        expect(screen.getByText('light/light')).toBeVisible();
     });
 
     it('loads the stored preference before rendering and syncs changes from other tabs', () => {
