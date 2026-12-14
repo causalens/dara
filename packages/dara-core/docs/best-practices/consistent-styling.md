@@ -35,6 +35,7 @@ For a status like “Saved”, use `successText` on a card or a faint tint. If t
 | Body text on a page or card | `text` |
 | Secondary labels and placeholders | `mutedText` |
 | Links and action icons on a page or card | `primaryText` |
+| Visited links and secondary action icons | `secondaryText` |
 | Status labels on a page, card, or subtle tint | `successText`, `warningText`, `errorText` |
 | Solid primary or secondary buttons | `primaryForeground`, `secondaryForeground` |
 | Solid status badges | `successForeground`, `warningForeground`, `errorForeground` |

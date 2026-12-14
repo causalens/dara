@@ -46,9 +46,9 @@ export const frameRow = css`
 
 // Scope these defaults to frames with an enabled theme switch.
 export const frameNavigation = css`
-    --frame-accent: ${({ theme }) => (theme.themeType === 'dark' ? theme.colors.primaryText : theme.colors.secondary)};
+    --frame-accent: ${({ theme }) => (theme.themeType === 'dark' ? theme.colors.primaryText : theme.colors.secondaryText)};
 
-    color: color-mix(in srgb, ${({ theme }) => theme.colors.text} 55%, ${({ theme }) => theme.colors.secondary});
+    color: color-mix(in srgb, ${({ theme }) => theme.colors.text} 55%, ${({ theme }) => theme.colors.secondaryText});
 
     ${StyledMenuLink}, ${MenuItem}, ${LogoutLink} {
         ${frameRow}

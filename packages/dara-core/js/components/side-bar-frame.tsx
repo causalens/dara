@@ -41,7 +41,7 @@ const SideBarBase = styled.div.withConfig({ shouldForwardProp })<SideBarProps>`
 
 const ClassicSideBar = styled(SideBarBase)`
     padding: 2rem 1rem 1.5rem;
-    color: ${(props) => props.theme.colors.secondary};
+    color: ${(props) => props.theme.colors.secondaryText};
     background: ${(props) => {
         return `radial-gradient(circle closest-corner at 10% 50%, ${transparentize(
             0.4,

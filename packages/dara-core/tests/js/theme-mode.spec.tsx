@@ -58,17 +58,14 @@ describe('resolveTheme', () => {
         }
     });
 
-    it.each(['primary', 'error', 'success', 'warning'] as const)(
-        'keeps %s labels legible on dark surfaces and tints',
-        (role) => {
-            const { colors } = darkTheme;
-            const label = colors[`${role}Text`];
-            for (const surface of [colors.background, colors.blue1, colors.grey1]) {
-                expect(getContrast(label, surface)).toBeGreaterThanOrEqual(4.5);
-                expect(getContrast(label, mix(0.12, colors[role], surface))).toBeGreaterThanOrEqual(4.5);
-            }
+    it.each(fills)('keeps %s labels legible on dark surfaces and tints', (role) => {
+        const { colors } = darkTheme;
+        const label = colors[`${role}Text`];
+        for (const surface of [colors.background, colors.blue1, colors.grey1]) {
+            expect(getContrast(label, surface)).toBeGreaterThanOrEqual(4.5);
+            expect(getContrast(label, mix(0.12, colors[role], surface))).toBeGreaterThanOrEqual(4.5);
         }
-    );
+    });
 
     it('keeps dark placeholders legible at rest and on the brighter hover surface', () => {
         const { colors } = darkTheme;
@@ -92,13 +89,20 @@ describe('resolveTheme', () => {
         expect(resolved.primaryForeground).toBe(darkTheme.colors.primaryForeground);
     });
 
+    it('keeps a legacy dark theme’s light secondary accent and its dark label together', () => {
+        const colors = { secondary: '#CCDDEE', blue1: '#222233' };
+        const resolved = resolveTheme({ colors } as any, 'dark').colors;
+        expect(resolved.secondaryText).toBe(colors.secondary);
+        expect(resolved.secondaryForeground).toBe(colors.blue1);
+        const custom = { ...colors, secondaryText: '#BBCCDD', secondaryForeground: '#101014' };
+        expect(resolveTheme({ colors: custom } as any, 'dark').colors).toMatchObject(custom);
+    });
+
     it.each(fills)('resolves legacy and explicit %s foregrounds', (role) => {
         const field = `${role}Foreground` as const;
         const legacy = { colors: { blue1: '#ABCDEF', [field]: null } } as any;
         expect(resolveTheme(legacy, 'light').colors[field]).toBe('#ABCDEF');
-        expect(resolveTheme(legacy, 'dark').colors[field]).toBe(
-            role === 'secondary' ? '#ABCDEF' : darkTheme.colors[field]
-        );
+        expect(resolveTheme(legacy, 'dark').colors[field]).toBe(darkTheme.colors[field]);
 
         const custom = { colors: { blue1: '#ABCDEF', [field]: '#123456' } } as any;
         expect(resolveTheme(custom, 'light').colors[field]).toBe('#123456');

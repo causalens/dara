@@ -63,6 +63,19 @@ def test_palette_uses_the_configured_base_for_partial_themes(scheme, expected):
     assert partial.themeType is None
 
 
+def test_legacy_dark_secondary_colors():
+    colors = ThemeColors(secondary='#CCDDEE', blue1='#222233')
+    palette = Palette.from_theme(ThemeDef(colors=colors), base_theme='dark')
+    assert palette.secondaryText == colors.secondary
+    assert palette.secondaryForeground == colors.blue1
+
+    colors.secondaryText = '#BBCCDD'
+    colors.secondaryForeground = '#101014'
+    custom = Palette.from_theme(ThemeDef(colors=colors), base_theme='dark')
+    assert custom.secondaryText == colors.secondaryText
+    assert custom.secondaryForeground == colors.secondaryForeground
+
+
 @pytest.mark.parametrize('role', ['primary', 'secondary', 'error', 'success', 'warning'])
 def test_fill_foregrounds(role):
     field = f'{role}Foreground'
@@ -70,7 +83,7 @@ def test_fill_foregrounds(role):
     assert getattr(Palette.from_theme(ThemeDef(colors=legacy)), field) == '#ABCDEF'
 
     dark = Palette.from_theme(ThemeDef(colors=legacy), base_theme='dark')
-    assert getattr(dark, field) == ('#ABCDEF' if role == 'secondary' else getattr(DarkPalette, field))
+    assert getattr(dark, field) == getattr(DarkPalette, field)
 
     explicit = ThemeColors(blue1='#ABCDEF', **{field: '#123456'})
     adaptive = AdaptiveTheme.from_themes(ThemeDef(colors=explicit), ThemeDef(colors=legacy))

@@ -41,7 +41,7 @@ function badgeText({ theme, color, outline }: BadgeProps & { theme: DefaultTheme
     for (const role of ['primary', 'secondary', 'error', 'success', 'warning'] as const) {
         if (color === colors[role]) {
             if (outline) {
-                return role === 'secondary' ? colors.secondary : colors[`${role}Text`];
+                return colors[`${role}Text`];
             }
             return colors[`${role}Foreground`];
         }

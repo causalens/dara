@@ -44,6 +44,7 @@ class ThemeColors(BaseModel):
     primaryHover: str | None = None
     primaryDown: str | None = None
     secondary: str | None = None
+    secondaryText: str | None = None
     secondaryForeground: str | None = None
     secondaryHover: str | None = None
     secondaryDown: str | None = None

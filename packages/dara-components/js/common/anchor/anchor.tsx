@@ -29,7 +29,7 @@ interface AnchorProps extends StyledComponentProps {
 
 const StyledA = injectCss(styled.a<DefaultTheme>`
     :visited {
-        color: ${(props) => props.theme.colors.secondary};
+        color: ${(props) => props.theme.colors.secondaryText};
     }
 
     :link {

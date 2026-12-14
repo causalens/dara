@@ -39,7 +39,7 @@ const TopBar = styled.div.withConfig({ shouldForwardProp })<TopBarProps>`
     max-height: 350px;
     padding: 2rem 3rem;
 
-    color: ${(props) => props.theme.colors.secondary};
+    color: ${(props) => props.theme.colors.secondaryText};
 
     background: ${(props) => {
         return `

@@ -65,6 +65,7 @@ declare module 'styled-components' {
             errorDown: string;
 
             secondary: string;
+            secondaryText: string;
             secondaryForeground: string;
             secondaryHover: string;
             secondaryDown: string;

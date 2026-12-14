@@ -30,6 +30,7 @@ Light = ThemeDef(
         primaryHover='#0079D4',
         primaryDown='#0060AA',
         secondary='#434B87',
+        secondaryText='#434B87',
         secondaryForeground='#FBFCFF',
         secondaryHover='#4E568E',
         secondaryDown='#5A629C',

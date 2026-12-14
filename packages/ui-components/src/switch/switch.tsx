@@ -63,7 +63,7 @@ const SwitchHandle = styled.span<EnabledProp>`
     height: 1.25rem;
     border-radius: 0.625rem;
 
-    background-color: ${(props) => props.theme.colors.blue1};
+    background-color: ${({ enabled, theme }) => (enabled ? theme.colors.blue1 : theme.colors.secondaryForeground)};
 
     transition: left 100ms linear;
 `;

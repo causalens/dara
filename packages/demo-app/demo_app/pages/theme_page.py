@@ -101,7 +101,7 @@ def theme_page() -> ComponentInstance:
                     hug=True,
                 ),
                 Stack(
-                    Input(placeholder='Type something'),
+                    Input(placeholder='Type here'),
                     Select(items=['one', 'two', 'three'], value=choice),
                     CheckboxGroup(items=[Item(label='Checked', value='a')], value=Variable(['a'])),
                     Switch(value=Variable(True)),
@@ -111,7 +111,7 @@ def theme_page() -> ComponentInstance:
                 ),
                 ButtonBar(items=[Item(label='Day', value='d'), Item(label='Week', value='w')]),
                 Paragraph(
-                    Text('Body text in the theme text colour, with a '),
+                    Text('Body text in the theme text colour, with a\u00a0'),
                     Text('grey caption', raw_css={'color': CurrentTheme.colors.mutedText}),
                 ),
                 hug=True,

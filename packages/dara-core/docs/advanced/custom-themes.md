@@ -123,9 +123,11 @@ you specify a base. To inherit dark colors, use `base_theme='dark'` with `config
 Explicit values take priority. To preserve the appearance of existing custom themes, Dara also uses these
 fallbacks before filling gaps from the base theme.
 
-- Changing `primary`, `error`, `success`, or `warning` supplies the matching `Text` color if omitted.
+- Changing `primary`, `secondary`, `error`, `success`, or `warning` supplies the matching `Text` color if omitted.
 - Changing `grey4` supplies `mutedText` if omitted.
-- A custom `blue1` supplies missing `Foreground` colors in light mode. In dark mode it supplies only `secondaryForeground`.
+- A custom `blue1` supplies missing `Foreground` colors in light mode.
+- In dark mode, overriding the `secondary` fill defaults its label to `blue1` for compatibility with older light
+  fills. For a dark custom fill, set a light `secondaryForeground` and `secondaryText` explicitly.
 
 ## Updating a theme at runtime
 

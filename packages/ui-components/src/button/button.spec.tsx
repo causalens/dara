@@ -13,10 +13,11 @@ const colors = {
 };
 
 describe('button foregrounds', () => {
-    it('uses the accent text on an unselected dark button and the foreground on a solid fill', () => {
+    it.each(['primary', 'secondary'] as const)('pairs dark %s button bar labels with their backgrounds', (role) => {
         const { getByText } = render(
             <ThemeProvider theme={darkTheme}>
                 <ButtonBar
+                    styling={role}
                     items={[
                         { label: 'Day', value: 'd' },
                         { label: 'Week', value: 'w' },
@@ -24,8 +25,18 @@ describe('button foregrounds', () => {
                 />
             </ThemeProvider>
         );
-        expect(getByText('Day')).toHaveStyle({ color: darkTheme.colors.primaryForeground });
-        expect(getByText('Week')).toHaveStyle({ color: darkTheme.colors.primaryText });
+        expect(getByText('Day')).toHaveStyle({ color: darkTheme.colors[`${role}Foreground`] });
+        expect(getByText('Week')).toHaveStyle({ color: darkTheme.colors[`${role}Text`] });
+    });
+
+    it('keeps the dark secondary fill distinct from lavender text on neutral surfaces', () => {
+        const { getByRole } = render(
+            <ThemeProvider theme={darkTheme}>
+                <Button styling="secondary">Cancel</Button>
+            </ThemeProvider>
+        );
+        expect(getByRole('button')).toHaveStyle({ backgroundColor: '#4C557C', color: '#FBFCFF' });
+        expect(darkTheme.colors.secondaryText).toBe('#BEC5EE');
     });
 
     it.each(['primary', 'secondary', 'error'] as const)('pairs the %s fill with its own foreground', (role) => {
@@ -55,7 +66,7 @@ describe('button foregrounds', () => {
 });
 
 describe('outlined buttons', () => {
-    it.each(['primary', 'error'] as const)('uses %s text on a dark outline', (role) => {
+    it.each(['primary', 'secondary', 'error'] as const)('uses %s text on a dark outline', (role) => {
         const { getByRole } = render(
             <ThemeProvider theme={darkTheme}>
                 <Button styling={role} outline>

@@ -30,7 +30,8 @@ export default function resolveTheme(
         const colors = omitBy(configTheme.colors, isNull) as Partial<DefaultTheme['colors']>;
 
         // Match Palette.from_theme. Legacy themes used the accent itself for text.
-        for (const role of ['primary', 'error', 'success', 'warning'] as const) {
+        const roles = ['primary', 'secondary', 'error', 'success', 'warning'] as const;
+        for (const role of roles) {
             if (colors[role] !== undefined && colors[role] !== original.colors[role]) {
                 colors[`${role}Text`] ??= colors[role];
             }
@@ -38,14 +39,17 @@ export default function resolveTheme(
         if (colors.grey4 !== undefined && colors.grey4 !== original.colors.grey4) {
             colors.mutedText ??= colors.grey4;
         }
-        if (colors.blue1) {
-            colors.secondaryForeground ??= colors.blue1;
-            if (baseTheme !== 'dark') {
-                colors.primaryForeground ??= colors.blue1;
-                colors.errorForeground ??= colors.blue1;
-                colors.successForeground ??= colors.blue1;
-                colors.warningForeground ??= colors.blue1;
+        if (baseTheme !== 'dark' && colors.blue1) {
+            for (const role of roles) {
+                colors[`${role}Foreground`] ??= colors.blue1;
             }
+        } else if (
+            baseTheme === 'dark' &&
+            colors.secondary !== undefined &&
+            colors.secondary !== original.colors.secondary
+        ) {
+            // Legacy secondary fills were light, with blue1 labels. A custom surface alone should not darken labels.
+            colors.secondaryForeground ??= colors.blue1 ?? original.colors.blue1;
         }
 
         return {

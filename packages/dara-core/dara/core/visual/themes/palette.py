@@ -67,6 +67,7 @@ class Palette(BaseModel, frozen=True):
     primaryHover: str
     primaryDown: str
     secondary: str
+    secondaryText: str
     secondaryForeground: str
     secondaryHover: str
     secondaryDown: str
@@ -117,7 +118,7 @@ class Palette(BaseModel, frozen=True):
         Read the complete palette of a theme.
 
         Missing colours come from the base theme. Older custom themes used
-        ``blue1`` for labels on every light-theme fill and dark-theme secondary fills.
+        ``blue1`` for labels on light-theme fills and custom dark-theme secondary fills.
 
         :param theme: Any theme, complete or partial.
         :param base_theme: The base passed to ``set_theme`` or ``ThemeProvider``. Like the
@@ -128,18 +129,17 @@ class Palette(BaseModel, frozen=True):
         given = theme.colors.model_dump(exclude_none=True) if theme.colors is not None else {}
         # Older custom themes used their own accents for labels. Keep those
         # overrides while allowing unchanged built-in fills to use the new text colours.
-        for role in ('primary', 'error', 'success', 'warning'):
+        roles = ('primary', 'secondary', 'error', 'success', 'warning')
+        for role in roles:
             if role in given and given[role] != base[role]:
                 given.setdefault(f'{role}Text', given[role])
         if 'grey4' in given and given['grey4'] != base['grey4']:
             given.setdefault('mutedText', given['grey4'])
-        if 'blue1' in given:
-            given.setdefault('secondaryForeground', given['blue1'])
-            if not dark:
-                given.setdefault('primaryForeground', given['blue1'])
-                given.setdefault('errorForeground', given['blue1'])
-                given.setdefault('successForeground', given['blue1'])
-                given.setdefault('warningForeground', given['blue1'])
+        if not dark and 'blue1' in given:
+            for role in roles:
+                given.setdefault(f'{role}Foreground', given['blue1'])
+        elif dark and 'secondary' in given and given['secondary'] != base['secondary']:
+            given.setdefault('secondaryForeground', given.get('blue1', base['blue1']))
         return cls.model_validate({**base, **given})
 
 

@@ -26,7 +26,7 @@ export const MenuItem = styled(NavLink)<MenuItemProps>`
 
     font-size: 0.875rem;
     font-weight: 700;
-    color: ${(props) => props.theme.colors.secondary};
+    color: ${(props) => props.theme.colors.secondaryText};
     text-decoration: none;
 
     :hover {

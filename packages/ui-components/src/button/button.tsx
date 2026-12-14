@@ -53,7 +53,7 @@ function getOutlinedButtonStyle(role: OutlineRole, disabled: boolean | undefined
     const { colors } = theme;
     const accent = role === 'plain' ? colors.grey6 : colors[role];
     if (theme.themeType === 'dark') {
-        const foreground = role === 'primary' || role === 'error' ? colors[`${role}Text`] : accent;
+        const foreground = role === 'plain' ? accent : colors[`${role}Text`];
         return `
             color: ${disabled ? colors.grey3 : foreground};
             background-color: rgb(255 255 255 / 4.5%);

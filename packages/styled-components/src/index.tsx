@@ -65,6 +65,7 @@ interface Theme {
         errorDown: string;
 
         secondary: string;
+        secondaryText: string;
         secondaryForeground: string;
         secondaryHover: string;
         secondaryDown: string;
@@ -114,6 +115,7 @@ const theme: Theme = {
         primaryDown: '#0060AA',
 
         secondary: '#434B87',
+        secondaryText: '#434B87',
         secondaryForeground: '#FBFCFF',
         secondaryHover: '#4E568E',
         secondaryDown: '#5A629C',
@@ -184,10 +186,11 @@ const darkTheme: Theme = {
         primaryHover: '#1A6BC6',
         primaryDown: '#1660B6',
 
-        secondary: '#BEC5EE',
-        secondaryForeground: '#252A31',
-        secondaryHover: '#CAD0F4',
-        secondaryDown: '#D3D8F4',
+        secondary: '#4C557C',
+        secondaryText: '#BEC5EE',
+        secondaryForeground: '#FBFCFF',
+        secondaryHover: '#565F89',
+        secondaryDown: '#414965',
 
         background: '#111314',
         text: '#EDEEFA',
