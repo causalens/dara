@@ -2,7 +2,7 @@
 title: Changelog
 ---
 
-## NEXT
+## 1.31.0
 
 - Added `dara dev --single-origin` to serve the app and hot-reloaded JavaScript through one development URL.
 - Updated React Router and other dependencies to address security vulnerabilities.

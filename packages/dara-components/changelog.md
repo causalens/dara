@@ -2,7 +2,7 @@
 title: Changelog
 ---
 
-## NEXT
+## 1.31.0
 
 - `Code` and `Plotly` charts and tables now follow dark mode by default. Explicit code themes, layout overrides and trace colours are preserved.
 - Plotly maps use translucent land and borders in both modes. Dark mode also adapts lakes and default Mapbox tiles. Set map colours on the figure's layout to keep them fixed.

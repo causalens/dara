@@ -2,7 +2,7 @@
 title: Changelog
 ---
 
-## NEXT
+## 1.31.0
 
 - The starter app shows how to enable theme switching. Its icons, badges and source code follow the app theme.
 

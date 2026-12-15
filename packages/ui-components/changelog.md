@@ -2,7 +2,7 @@
 title: Changelog
 ---
 
-## NEXT
+## 1.31.0
 
 - Improved disabled button and button bar contrast in both modes.
 - Improved dark mode contrast for controls and progress bars. Secondary and error buttons now use light labels on deeper indigo and pink fills. Custom themes now need `mutedText`, accent text and foreground colours.

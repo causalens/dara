@@ -2,7 +2,7 @@
 title: Changelog
 ---
 
-## NEXT
+## 1.31.0
 
 - Improved the contrast of delete icons and target node labels in dark mode.
 
